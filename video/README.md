@@ -70,3 +70,15 @@ STILLS=1 node video/rebranding.mjs                                 # só quadros
 Os projetos que aparecem ficam em `REEL_PROJECTS`, no topo de `rebranding.mjs`. As cenas usam a geometria da marca (`brand/scripts/geometry.mjs`) e as capturas de `public/projetos`. Resultado: `video/out/rebranding/reels-rebranding-thierry-studio.mp4`. A trilha é escolhida por quem publica; confira os direitos de uso da música no Instagram.
 
 A grade segue frases de 4 compassos: nome antigo nas batidas 0–4, wordmark 4–12, projetos 12–36 (um compasso cada), três faixas em movimento 36–48, sistema 48–60 e chamada final nas 10 batidas finais. Para sincronizar, faça a entrada da batida da música cair na batida 4: `INICIO` = instante dessa entrada − 4 batidas. Com "Territory", do The Blaze (120 BPM, versão do vídeo oficial, batida em 2:20,11), fica `BPM=120 INICIO=138.11`; o arquivo da música não entra no repositório.
+
+## Reels "Um dia do seu negócio" (para impulsionar)
+
+Tela de bloqueio no estilo da marca que recebe seis notificações de exemplo ao longo de um dia (pedido pelo catálogo, agendamento pelo site, avisos do agente de IA no WhatsApp), seguida da frase "Seu negócio funcionando enquanto você faz outra coisa.", dos três serviços e da chamada para o WhatsApp. 17 s, 1080 × 1920, 30 fps.
+
+```bash
+node video/notificacoes.mjs                       # vídeo mudo
+MUSICA=trilha.mp3 node video/notificacoes.mjs     # com uma trilha livre de direitos
+STILLS=1 node video/notificacoes.mjs              # só quadros de conferência
+```
+
+As notificações ficam em `NOTES`, no topo de `notificacoes.mjs`, e são exemplos genéricos: sem cliente, valor ou resultado real. O vídeo sai sem trilha porque publicação impulsionada não aceita música comercial; a música é escolhida no acervo do Instagram. Resultado: `video/out/notificacoes/reels-notificacoes-thierry-studio.mp4`.
