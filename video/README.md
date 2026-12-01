@@ -55,3 +55,16 @@ VIDEO=agente REUSAR_VOZ=1 bash video/build-motion.sh # remonta sem gerar a voz d
 ```
 
 `VOZ_GRATIS=1` usa o modelo gratuito da HeyGen (`heygen-voice-1-turbo-free`), que não gasta crédito de API mas tem limite diário. O roteiro fica em `narrar-motion.mjs` (`SCRIPTS.agente`) e as cenas em `agente.html`. Resultado: `video/out/agente/reels-agente-thierry.mp4`.
+
+## Reels "agentes de IA e sites" (vídeo de produto)
+
+Reels vertical (1080×1920) de ~33 s, sem narração, no estilo de vídeo de lançamento: frases curtas que entram palavra por palavra, peças de tela flutuando sem moldura, câmera sempre em movimento e cortes secos na batida da trilha. A história: são 23h e uma cliente chama no WhatsApp, o agente de IA responde e marca a consulta, o resumo do dia mostra os atendimentos, depois um site é montado e publicado, e o fecho traz o prazo real do site (primeira versão em 35 horas, no ar em até 5 dias) e o contato.
+
+```bash
+cd video/reels-agentes-sites
+node trilha.mjs ../out/agentes-sites/trilha.wav 112                 # trilha sintetizada, 112 batidas por minuto
+node render.cjs --quadros cenas --saida ../out/agentes-sites/quadros  # fotos de cada cena para conferir (folha.jpg)
+node render.cjs --trilha ../out/agentes-sites/trilha.wav --saida ../out/agentes-sites/reels-agentes-sites-thierry.mp4
+```
+
+As cenas ficam em `reels-agentes-sites/index.html`: cada `<section>` dura `data-dur` batidas e os tempos dos itens (`data-b`) também são em batidas. As mesmas durações estão em `CENAS`, no `trilha.mjs`; mudou uma, mude a outra. Nada é gravado da tela: a página desenha o quadro de cada instante (`window.setTime`) e o `render.cjs` fotografa e junta com o ffmpeg, então não use `transition`, `animation` nem `setTimeout`. `window.FPS = 30` gera na metade do tempo, para testar. As fontes (Space Grotesk e Inter, licença OFL) ficam em `fontes/`. Clientes, conversas e números das telas são de exemplo; o prazo e o endereço do site vêm de `app/utils/offer.ts` e do `nuxt.config.ts`.

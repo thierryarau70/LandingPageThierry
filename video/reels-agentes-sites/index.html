@@ -1,0 +1,408 @@
+<!doctype html>
+<html lang="pt-BR" data-largura="1080" data-altura="1920">
+  <head>
+    <meta charset="UTF-8" />
+    <style>
+      /*
+        Reels "agentes de IA e sites" (1080 × 1920). Nada é gravado da tela: window.setTime(segundos) desenha o quadro
+        daquele instante e o render.cjs tira a foto de cada quadro. Por isso NÃO use transition, animation nem
+        setTimeout: tudo sai do tempo. Os tempos (data-b, data-dur…) são em batidas da trilha.
+        Área segura do Instagram: o que importa fica entre y = 260 e y = 1500.
+      */
+      @font-face { font-family: "Space Grotesk"; font-weight: 500; src: url("fontes/space-grotesk-latin-500-normal.woff2") format("woff2"); }
+      @font-face { font-family: "Space Grotesk"; font-weight: 700; src: url("fontes/space-grotesk-latin-700-normal.woff2") format("woff2"); }
+      @font-face { font-family: "Inter"; font-weight: 500; src: url("fontes/inter-latin-500-normal.woff2") format("woff2"); }
+      @font-face { font-family: "Inter"; font-weight: 600; src: url("fontes/inter-latin-600-normal.woff2") format("woff2"); }
+      @font-face { font-family: "Inter"; font-weight: 700; src: url("fontes/inter-latin-700-normal.woff2") format("woff2"); }
+      @font-face { font-family: "Inter"; font-weight: 800; src: url("fontes/inter-latin-800-normal.woff2") format("woff2"); }
+      :root {
+        /* as cores do site (app/assets/css) */
+        --marca: #5745cb;
+        --marca-2: #394fb1;
+        --marca-clara: #a99cff;    /* o roxo do modo escuro do site */
+        --marca-clara-2: #7fb2ff;
+        --suave: #eae7fa;
+        --tinta: #182947;
+        --apagado: #596981;
+        --linha: #dce2ef;
+        --papel: #f5f7fc;
+        --noite: #0c0e1a;
+        --ok: #16a34a;
+        --titulo: "Space Grotesk", sans-serif;
+        --fonte: "Inter", sans-serif;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { overflow: hidden; background: #000; }
+      #root { position: relative; overflow: hidden; font-family: var(--fonte); color: var(--tinta); background: #000; }
+      .cena { position: absolute; inset: 0; overflow: hidden; visibility: hidden; }
+      .preto { background: var(--noite); color: #eef0fa; }
+      .branco { background: #fff; }
+      .claro { background: var(--papel); }
+      .cor { background: linear-gradient(160deg, #8273ee, var(--marca) 42%, #3f2fa8 80%, var(--marca-2)); color: #fff; }
+      .camera { position: absolute; left: 0; top: 0; width: 100%; height: 100%; transform-origin: 0 0; will-change: transform; }
+      [data-b] { opacity: 0; will-change: transform, opacity, filter; }
+      em { font-style: normal; background: linear-gradient(100deg, var(--marca), var(--marca-2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+      .preto em { background-image: linear-gradient(100deg, var(--marca-clara), var(--marca-clara-2)); }
+      svg { display: block; }
+
+      /* Frases no centro (poucas palavras, uma ideia por vez) */
+      .frase { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); text-align: center; font-family: var(--titulo); font-size: 146px; font-weight: 700; letter-spacing: -0.05em; line-height: 1.1; }
+      .frase .w { display: inline-block; white-space: pre; }
+      .frase.grande { font-size: 196px; }
+
+      /* Bolhas da cor da marca (abertura e promessa) */
+      .bolha { position: absolute; left: 0; top: 0; width: 600px; height: 600px; margin: -300px 0 0 -300px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #9a8cf5, var(--marca) 52%, var(--marca-2)); filter: blur(16px); will-change: transform; }
+
+      /* ---- Conversa: o agente atende às 23h ---- */
+      .quem { position: absolute; left: 110px; top: 300px; display: flex; align-items: center; gap: 24px; }
+      .quem i { display: grid; place-items: center; width: 100px; height: 100px; border-radius: 50%; background: #fff; color: var(--marca); font: 700 48px var(--titulo); font-style: normal; }
+      .quem b { display: block; font-size: 44px; font-weight: 700; letter-spacing: -0.02em; }
+      .quem small { display: block; margin-top: 2px; font-size: 30px; font-weight: 500; color: rgb(255 255 255 / 0.78); }
+      .balao { position: absolute; padding: 30px 40px; font-size: 46px; font-weight: 600; line-height: 1.26; letter-spacing: -0.015em; white-space: nowrap; box-shadow: 0 24px 50px rgb(16 10 60 / 0.25); }
+      .balao.cliente { left: 110px; background: #fff; color: var(--tinta); border-radius: 44px 44px 44px 12px; transform-origin: 0 100%; }
+      .balao.agente { left: 240px; width: 730px; background: #12162b; color: #fff; border-radius: 44px 44px 12px 44px; transform-origin: 100% 100%; }
+      .balao .rotulo { display: flex; align-items: center; gap: 12px; margin-bottom: 10px; font-size: 25px; font-weight: 700; letter-spacing: 0.08em; color: var(--marca-clara); }
+      .balao .rotulo::before { content: ""; width: 14px; height: 14px; border-radius: 50%; background: #4ade80; }
+      .digitando { position: absolute; left: 790px; top: 640px; display: flex; gap: 14px; padding: 36px 42px; border-radius: 44px 44px 12px 44px; background: #12162b; }
+      .digitando i { width: 20px; height: 20px; border-radius: 50%; background: #fff; }
+      .cursor-texto { display: inline-block; width: 4px; height: 0.95em; margin-left: 4px; background: var(--marca-clara); vertical-align: -0.1em; }
+      .marcada { position: absolute; left: 110px; top: 1080px; width: 860px; padding: 40px 44px; border-radius: 48px; background: #fff; color: var(--tinta); box-shadow: 0 40px 90px rgb(16 10 60 / 0.35); }
+      .marcada .linha { display: flex; align-items: center; gap: 28px; }
+      .marcada .visto { flex: none; display: grid; place-items: center; width: 104px; height: 104px; border-radius: 50%; background: #e3f6ea; }
+      .marcada h3 { font: 700 54px var(--titulo); letter-spacing: -0.04em; line-height: 1.1; }
+      .marcada p { margin-top: 6px; font-size: 34px; font-weight: 500; color: var(--apagado); }
+      .selos { display: inline-grid; margin-top: 30px; }
+      .selo { grid-area: 1 / 1; justify-self: start; display: inline-flex; align-items: center; gap: 12px; height: 64px; padding: 0 28px; border-radius: 999px; font-size: 30px; font-weight: 700; white-space: nowrap; }
+      .selo.espera { background: #fdf1d8; color: #9a6400; }
+      .selo.certo { background: #e3f6ea; color: #14803b; }
+
+      /* ---- Resumo do dia ---- */
+      .coluna { position: absolute; left: 130px; top: 380px; width: 820px; display: grid; gap: 18px; }
+      .destaque { padding: 44px 50px 40px; border-radius: 48px; color: #fff; background: linear-gradient(140deg, #6a59dc, var(--marca) 50%, var(--marca-2)); box-shadow: 0 34px 70px rgb(87 69 203 / 0.35); }
+      .destaque small { display: block; font-size: 36px; font-weight: 600; }
+      .destaque strong { display: block; margin-top: 4px; font: 700 210px/1 var(--titulo); letter-spacing: -0.05em; font-variant-numeric: tabular-nums; }
+      .destaque span { display: block; font-size: 32px; font-weight: 500; color: rgb(255 255 255 / 0.8); }
+      .peca { display: flex; align-items: center; justify-content: space-between; gap: 18px; height: 132px; padding: 0 36px; border-radius: 34px; background: #fff; box-shadow: 0 0 0 2px var(--linha), 0 16px 36px rgb(24 41 71 / 0.06); font-size: 34px; white-space: nowrap; }
+      .peca b { font-size: 38px; font-weight: 700; letter-spacing: -0.02em; }
+      .peca span { display: inline-flex; align-items: center; gap: 12px; font-weight: 600; color: #14803b; }
+
+      /* ---- O site sendo publicado ---- */
+      .barra { position: absolute; left: 110px; top: 330px; width: 860px; height: 116px; display: flex; align-items: center; gap: 20px; padding: 0 24px 0 36px; border-radius: 58px; background: #fff; color: var(--tinta); font-size: 44px; font-weight: 700; letter-spacing: -0.02em; box-shadow: 0 24px 50px rgb(16 10 60 / 0.25); }
+      .barra .cursor-texto, .pagina .cursor-texto { background: var(--marca); }
+      .barra .selos { margin: 0 0 0 auto; }
+      .barra .selo { justify-self: end; }
+      .selo.rascunho { background: #eef1f8; color: var(--apagado); }
+      .selo.certo::before, .selo.rascunho::before { content: ""; width: 14px; height: 14px; border-radius: 50%; background: currentColor; }
+      .pagina { position: absolute; left: 110px; top: 486px; width: 860px; height: 760px; padding: 50px 56px; border-radius: 48px; background: #fff; color: var(--tinta); box-shadow: 0 40px 90px rgb(16 10 60 / 0.35); }
+      .pagina .menu { display: flex; align-items: center; gap: 16px; font-size: 30px; font-weight: 700; }
+      .pagina .menu::before { content: ""; width: 34px; height: 34px; border-radius: 11px; background: var(--marca); }
+      .pagina .menu i { margin-left: auto; width: 70px; height: 12px; border-radius: 6px; background: var(--linha); }
+      .pagina .menu i + i { margin-left: 0; width: 50px; }
+      .pagina h3 { height: 172px; margin-top: 50px; font: 700 78px/1.1 var(--titulo); letter-spacing: -0.05em; white-space: nowrap; }
+      .pagina p { margin-top: 26px; font-size: 34px; font-weight: 500; color: var(--apagado); }
+      .pagina .chamar { display: inline-flex; align-items: center; gap: 18px; height: 100px; margin-top: 36px; padding: 0 40px; border-radius: 24px; background: var(--ok); color: #fff; font-size: 36px; font-weight: 700; transform-origin: 0 50%; }
+      .itens { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 40px; }
+      .itens span { display: inline-flex; align-items: center; gap: 12px; height: 62px; padding: 0 24px; border-radius: 999px; background: var(--suave); color: var(--marca); font-size: 28px; font-weight: 700; white-space: nowrap; }
+      .publicar { position: absolute; left: 110px; top: 1290px; width: 860px; height: 124px; display: grid; place-items: center; border-radius: 38px; background: #12162b; color: #fff; font-size: 42px; font-weight: 700; box-shadow: 0 24px 50px rgb(16 10 60 / 0.3); }
+      .publicar > * { grid-area: 1 / 1; display: inline-flex; align-items: center; gap: 16px; }
+      .publicar.ligado { background: var(--ok); }
+
+      /* Cursor e o anel do clique */
+      .seta { position: absolute; left: 0; top: 0; width: 64px; height: 64px; z-index: 5; filter: drop-shadow(0 8px 12px rgb(0 0 0 / 0.4)); }
+      .clique { position: absolute; left: 0; top: 0; width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 50%; border: 6px solid #fff; opacity: 0; z-index: 4; }
+
+      /* ---- Promessa e final ---- */
+      .pilha { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+      #promessa .antes { font-size: 50px; font-weight: 600; letter-spacing: -0.02em; color: #c9cdea; }
+      #promessa .numero { margin-top: 10px; font: 700 520px/0.92 var(--titulo); letter-spacing: -0.07em; white-space: nowrap; }
+      #promessa .horas { font: 700 170px/1 var(--titulo); letter-spacing: -0.05em; }
+      #promessa .depois { margin-top: 60px; padding: 22px 46px; border-radius: 999px; box-shadow: inset 0 0 0 3px rgb(169 156 255 / 0.55); font-size: 42px; font-weight: 600; color: #dcd7ff; white-space: nowrap; }
+      #final .logo { display: grid; place-items: center; width: 240px; height: 240px; padding-bottom: 16px; border-radius: 66px; background: var(--marca); color: #fff; font: 700 150px/1 var(--titulo); letter-spacing: -0.08em; box-shadow: 0 34px 80px rgb(87 69 203 / 0.45); }
+      #final .nome { margin-top: 50px; font: 700 136px/1.05 var(--titulo); letter-spacing: -0.055em; white-space: nowrap; }
+      #final .faz { margin-top: 20px; font-size: 58px; font-weight: 600; letter-spacing: -0.02em; color: var(--apagado); white-space: nowrap; }
+      #final .site { margin-top: 80px; padding: 36px 62px; border-radius: 999px; background: var(--tinta); color: #fff; font-size: 58px; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; }
+      #final .convite { display: flex; align-items: center; gap: 18px; margin-top: 50px; font-size: 46px; font-weight: 700; color: #14803b; white-space: nowrap; }
+    </style>
+  </head>
+  <body>
+    <div id="root">
+      <!-- Cada cena dura data-dur batidas (as mesmas durações estão em trilha.mjs). Frases: 4. Telas: 8 a 12. -->
+
+      <section id="abertura" class="cena preto" data-dur="4">
+        <div class="bolha" data-bolha="-180,2080,0.6, 170,1700,1.6"></div>
+        <div class="bolha" data-bolha="1260,-160,0.6, 930,230,1.7"></div>
+        <p class="frase palavras" data-b="0.3" data-passo="0.45">São 23h.<br><em>Seu cliente</em><br><em>chamou.</em></p>
+      </section>
+
+      <section class="cena branco" data-dur="4">
+        <p class="frase grande palavras" data-b="0.3" data-passo="0.7">Quem<br><em>responde?</em></p>
+      </section>
+
+      <!-- Conversa: a cliente chama, o agente digita a resposta e marca a consulta -->
+      <section id="conversa" class="cena cor" data-dur="12">
+        <div class="camera">
+          <div class="quem" data-b="0" data-fx="cima"><i>A</i><div><b>Ana Souza</b><small>WhatsApp · 23:04</small></div></div>
+          <div class="balao cliente" style="top: 470px" data-b="0.5" data-fx="pop">Oi! Tem horário amanhã?</div>
+          <div class="digitando" data-b="2.1" data-fx="pop" data-sai="3.1"><i></i><i></i><i></i></div>
+          <div class="balao agente" style="top: 640px; height: 226px" data-b="3.1" data-fx="cima" data-d="0.35">
+            <div class="rotulo">AGENTE DE IA</div>
+            <!-- "|" dentro de data-digita quebra a linha -->
+            <span data-digita="Temos sim, Ana!|Amanhã às 14h ou 16h30?" data-b0="3.3" data-b1="5.3"></span>
+          </div>
+          <div class="balao cliente" style="top: 916px" data-b="6.2" data-fx="pop">Às 14h, por favor!</div>
+          <div class="marcada" data-b="8" data-fx="pop" data-d="0.6">
+            <div class="linha">
+              <span class="visto"><svg width="58" height="58" viewBox="0 0 24 24"><path pathLength="1" data-traco="9.2,9.9" d="M4.5 12.5l5 5L19.5 7" fill="none" stroke="#16a34a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+              <div><h3>Consulta marcada</h3><p>Amanhã · 14:00 · Ana Souza</p></div>
+            </div>
+            <div class="selos">
+              <span class="selo espera" data-b="8.2" data-fx="fade" data-sai="9.2">agendando…</span>
+              <span class="selo certo" data-b="9.2" data-fx="pop">confirmada na agenda</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="cena preto" data-dur="4">
+        <p class="frase palavras" data-b="0.2" data-passo="0.36">Seu agente<br>de IA <em>atende</em><br><em>por você.</em></p>
+      </section>
+
+      <!-- Resumo do dia: câmera perto do número que conta, depois afasta e os atendimentos entram -->
+      <section id="resumo" class="cena claro" data-dur="8">
+        <div class="camera">
+          <div class="coluna">
+            <div class="destaque" data-b="0" data-fx="pop"><small>Atendidos hoje pelo agente</small>
+              <strong data-conta="37" data-cb="0.3" data-cd="2.9">0</strong><span>clientes, sem você pegar no celular</span></div>
+            <div class="peca" data-b="4.2"><b>Ana Souza</b><span><svg width="34" height="34" viewBox="0 0 24 24"><path d="M4.5 12.5l5 5L19.5 7" fill="none" stroke="#16a34a" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Consulta marcada</span></div>
+            <div class="peca" data-b="4.7"><b>Carlos Lima</b><span><svg width="34" height="34" viewBox="0 0 24 24"><path d="M4.5 12.5l5 5L19.5 7" fill="none" stroke="#16a34a" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Orçamento enviado</span></div>
+            <div class="peca" data-b="5.2"><b>Bia Rocha</b><span><svg width="34" height="34" viewBox="0 0 24 24"><path d="M4.5 12.5l5 5L19.5 7" fill="none" stroke="#16a34a" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Pagamento confirmado</span></div>
+            <div class="peca" data-b="5.7"><b>Davi Nunes</b><span><svg width="34" height="34" viewBox="0 0 24 24"><path d="M4.5 12.5l5 5L19.5 7" fill="none" stroke="#16a34a" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg>Dúvida respondida</span></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="cena branco" data-dur="4">
+        <p class="frase palavras" data-b="0.2" data-passo="0.4">E o seu site?<br><em>Também faço.</em></p>
+      </section>
+
+      <!-- Site: endereço digitado, a página se monta, o cursor clica em publicar e o selo vira "no ar" -->
+      <section id="site" class="cena cor" data-dur="12">
+        <div class="camera">
+          <div class="barra" data-b="0" data-fx="cima">
+            <svg width="40" height="40" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.6" fill="#182947"/><path d="M8.2 10.5V8a3.8 3.8 0 0 1 7.6 0v2.5" fill="none" stroke="#182947" stroke-width="2.2"/></svg>
+            <b data-digita="seunegocio.com.br" data-b0="0.5" data-b1="2.2"></b>
+            <span class="selos">
+              <span class="selo rascunho" data-b="0.2" data-fx="fade" data-sai="8.6">rascunho</span>
+              <span class="selo certo" data-b="8.6" data-fx="pop">no ar</span>
+            </span>
+          </div>
+          <div class="pagina" data-b="2.6" data-fx="cima" data-d="0.6">
+            <div class="menu">Seu Negócio<i></i><i></i></div>
+            <h3><span data-digita="Seu negócio|aberto 24 horas." data-b0="3" data-b1="4.8"></span></h3>
+            <p data-b="5">Seus clientes chamam direto do site.</p>
+            <div class="chamar" data-b="5.5" data-fx="pop">Chamar no WhatsApp <svg width="34" height="34" viewBox="0 0 24 24"><path d="M5 12h13M12.5 6l6 6-6 6" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+            <div class="itens">
+              <span data-b="6">Carrega rápido</span>
+              <span data-b="6.4">Feito para o celular</span>
+              <span data-b="6.8">Domínio .com.br incluso</span>
+            </div>
+          </div>
+          <div class="publicar" data-b="7" data-fx="cima" data-liga="8.6">
+            <span data-b="7" data-fx="fade" data-sai="8.6">Publicar site</span>
+            <span data-b="8.6" data-fx="pop"><svg width="44" height="44" viewBox="0 0 24 24"><path d="M4.5 12.5l5 5L19.5 7" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Site no ar</span>
+          </div>
+          <span class="clique"></span>
+          <svg class="seta" viewBox="0 0 24 24"><path d="M4 2l15 9-6.5 1.6L9 19z" fill="#111" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>
+        </div>
+      </section>
+
+      <!-- Promessa: o prazo real do site (app/utils/offer.ts: firstVersionHours e deliveryDays) -->
+      <section id="promessa" class="cena preto" data-dur="6">
+        <div class="bolha" data-bolha="-220,420,0.6, 60,250,1.3"></div>
+        <div class="bolha" data-bolha="1300,1640,0.6, 1040,1720,1.5"></div>
+        <div class="pilha">
+          <p class="antes" data-b="0.2">Primeira versão do seu site em</p>
+          <p class="numero" data-b="1" data-fx="pop" data-d="0.7"><em>35</em></p>
+          <p class="horas" data-b="1.5">horas</p>
+          <p class="depois" data-b="2.6" data-fx="pop">no ar em até 5 dias</p>
+        </div>
+      </section>
+
+      <section id="final" class="cena claro" data-dur="8">
+        <div class="pilha">
+          <span class="logo" data-b="0" data-fx="pop">t.</span>
+          <p class="nome" data-b="0.7">Thierry Araújo</p>
+          <p class="faz" data-b="1.3">Agentes de IA e sites</p>
+          <!-- data-pulsa: depois dessa batida, dá um pulinho a cada batida -->
+          <span class="site" data-b="2" data-fx="pop" data-pulsa="3">thierryaraujodev.com.br</span>
+          <p class="convite" data-b="2.8"><svg width="56" height="56" viewBox="0 0 32 32"><path fill="#16a34a" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.6a10.6 10.6 0 0 1-5.4-1.5l-.4-.2-3.9 1 1-3.8-.2-.4A10.6 10.6 0 1 1 16 26.6zm5.8-7.9c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7 0a8.7 8.7 0 0 1-4.3-3.8c-.3-.6.3-.5.9-1.7.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.6 3.6 0 0 0-1.1 2.7 6.3 6.3 0 0 0 1.3 3.3 14.4 14.4 0 0 0 5.5 4.9c2 .9 2.8.9 3.8.8a3.3 3.3 0 0 0 2.1-1.5 2.7 2.7 0 0 0 .2-1.5c-.1-.2-.3-.3-.6-.4z"/></svg>Peça seu orçamento no WhatsApp</p>
+        </div>
+      </section>
+    </div>
+
+    <script>
+      // ---------- ajuste deste vídeo ----------
+      const BPM = 112                 // o mesmo valor da trilha (node trilha.mjs saida.wav 112)
+      window.FPS = 60                 // 60 fica mais liso; 30 gera na metade do tempo
+
+      // Para onde a câmera olha: por id da cena, [batida, x, y, zoom] (x, y = ponto que fica no centro da tela).
+      const CAMERAS = {
+        conversa: [[0, 445, 500, 1.4], [1.2, 445, 520, 1.45], [2.2, 540, 620, 1.13], [5.6, 540, 660, 1.16], [6.5, 540, 760, 1.13], [7.6, 540, 790, 1.15], [8.4, 540, 930, 1.12], [9.8, 540, 950, 1.15], [11, 540, 826, 1], [12, 540, 826, 1.03]],
+        resumo: [[0, 540, 560, 1.14], [3.3, 540, 575, 1.2], [5, 540, 866, 1], [8, 540, 866, 1.04]],
+        site: [[0, 540, 430, 1.12], [2.3, 540, 460, 1.16], [3.2, 540, 760, 1.12], [6.8, 540, 840, 1.15], [7.8, 540, 960, 1.12], [9.4, 540, 980, 1.15], [10.8, 540, 872, 1], [12, 540, 872, 1.03]],
+      }
+      // Cursor: por onde passa [batida, x, y] (coordenadas dentro da .camera) e em que batidas clica.
+      const CURSOR = {
+        site: { caminho: [[7.4, 930, 1640], [8.4, 560, 1362]], cliques: [8.6] },
+      }
+      // Coisas próprias de uma cena: function (cena, batidaLocal) {}
+      const EXTRAS = {
+        conversa(cena, lb) {             // os três pontinhos de "digitando" sobem e descem um depois do outro
+          cena.querySelectorAll('.digitando i').forEach((ponto, k) => {
+            const onda = Math.max(0, Math.sin(lb * 7 - k * 1.1))
+            ponto.style.transform = `translateY(${-10 * onda}px)`
+            ponto.style.opacity = 0.45 + 0.55 * onda
+          })
+        },
+      }
+
+      // ---------- motor (normalmente não precisa mexer) ----------
+      const raiz = document.documentElement
+      const LARGURA = window.LARGURA = Number(raiz.dataset.largura), ALTURA = window.ALTURA = Number(raiz.dataset.altura)
+      for (const el of [raiz, document.body, document.getElementById('root')]) { el.style.width = LARGURA + 'px'; el.style.height = ALTURA + 'px' }
+      const BATIDA = 60 / BPM
+      const CENAS = [...document.querySelectorAll('.cena')]
+      let soma = 0
+      for (const c of CENAS) { c.dataset.ini = soma; soma += Number(c.dataset.dur); c.dataset.fim = soma }
+      window.DURACAO = soma * BATIDA
+      window.CENAS_TEMPOS = CENAS.map(c => ({ id: c.id, ini: Number(c.dataset.ini) * BATIDA, fim: Number(c.dataset.fim) * BATIDA }))
+
+      const limite = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v))
+      const sair = p => 1 - Math.pow(1 - limite(p), 3)                       // ease-out: rápido no começo, suave no fim
+      const vaiEVolta = (p) => { p = limite(p); return p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2 }
+      const pop = (p) => { p = limite(p); const c = 1.7; return 1 + (c + 1) * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2) }
+
+      // Frases: cada palavra vira um item que entra na sua vez (o <em> fica por dentro, para o degradê acompanhar)
+      for (const frase of document.querySelectorAll('.palavras')) {
+        let b = Number(frase.dataset.b)
+        const passo = Number(frase.dataset.passo || 0.4)
+        const quebrar = (no, dentroDeEm) => {
+          for (const filho of [...no.childNodes]) {
+            if (filho.nodeType === 3) {
+              const pedaco = document.createDocumentFragment()
+              for (const parte of filho.textContent.split(/(\s+)/)) {
+                if (!parte) continue
+                if (/^\s+$/.test(parte)) { pedaco.append(' '); continue }
+                const w = document.createElement('span')
+                w.className = 'w'; w.dataset.b = b.toFixed(3); w.dataset.fx = 'palavra'; b += passo
+                if (dentroDeEm) { const em = document.createElement('em'); em.textContent = parte; w.append(em) } else w.textContent = parte
+                pedaco.append(w)
+              }
+              filho.replaceWith(pedaco)
+            } else if (filho.tagName === 'EM') {
+              quebrar(filho, true); filho.replaceWith(...filho.childNodes)
+            } else if (filho.tagName !== 'BR') {                             // ícone no meio da frase: entra como uma palavra
+              filho.dataset.b = b.toFixed(3); filho.dataset.fx = 'pop'; b += passo
+            }
+          }
+        }
+        quebrar(frase, false)
+        delete frase.dataset.b
+        frase.style.opacity = 1
+      }
+
+      function entre(quadros, b) {
+        if (b <= quadros[0][0]) return quadros[0]
+        for (let i = 1; i < quadros.length; i++) {
+          if (b <= quadros[i][0]) {
+            const a = quadros[i - 1], z = quadros[i]
+            const p = vaiEVolta((b - a[0]) / (z[0] - a[0]))
+            return a.map((v, k) => v + (z[k] - v) * p)
+          }
+        }
+        return quadros.at(-1)
+      }
+
+      // data-fx: de onde o item entra (padrão: cima)
+      const ENTRADAS = {
+        cima: e => `translateY(${(1 - e) * 44}px)`,
+        baixo: e => `translateY(${(e - 1) * 40}px)`,
+        direita: e => `translateX(${(1 - e) * 70}px)`,
+        esquerda: e => `translateX(${(e - 1) * 70}px)`,
+        fade: () => 'none',
+      }
+
+      function desenharItem(el, lb) {
+        const fx = el.dataset.fx || 'cima'
+        const p = ((lb - Number(el.dataset.b)) * BATIDA) / Number(el.dataset.d || 0.5)   // data-d: duração em segundos
+        let opacidade = sair(p * 1.6)
+        if (el.dataset.sai && lb >= Number(el.dataset.sai)) opacidade = 0                 // data-sai: some nessa batida
+        el.style.opacity = opacidade
+        let pulso = 1
+        if (el.dataset.pulsa && lb > Number(el.dataset.pulsa)) pulso = 1 + 0.045 * Math.pow(1 - (lb % 1), 3)
+        if (fx === 'palavra') {                                              // desce um pouco torta e desfocada, e se ajeita
+          const e = sair(p)
+          el.style.transform = `translateY(${(1 - e) * 0.5}em) rotate(${(1 - e) * 7}deg)`
+          el.style.filter = e < 1 ? `blur(${(1 - e) * 10}px)` : 'none'
+        } else if (fx === 'pop') el.style.transform = `scale(${(p <= 0 ? 0.6 : 0.6 + 0.4 * pop(p)) * pulso})`
+        else el.style.transform = ENTRADAS[fx](sair(p)) + (pulso !== 1 ? ` scale(${pulso})` : '')
+      }
+
+      function desenharCena(cena, t) {
+        const lb = t / BATIDA - Number(cena.dataset.ini)                     // batida dentro da cena
+        const ativa = lb >= 0 && t / BATIDA < Number(cena.dataset.fim)
+        cena.style.visibility = ativa ? 'visible' : 'hidden'
+        if (!ativa) return
+        for (const el of cena.querySelectorAll('[data-b]')) desenharItem(el, lb)
+        for (const el of cena.querySelectorAll('[data-conta]')) {           // número que conta até o valor
+          const p = sair((lb - Number(el.dataset.cb)) / Number(el.dataset.cd))
+          const casas = Number(el.dataset.casas ?? 0)
+          el.textContent = (el.dataset.prefixo ?? '') + (Number(el.dataset.conta) * p).toLocaleString('pt-BR', { minimumFractionDigits: casas, maximumFractionDigits: casas }) + (el.dataset.sufixo ?? '')
+        }
+        for (const el of cena.querySelectorAll('[data-digita]')) {          // texto digitado, letra por letra
+          const texto = el.dataset.digita
+          const b0 = Number(el.dataset.b0)
+          const p = limite((lb - b0) / (Number(el.dataset.b1) - b0))
+          const apagado = el.dataset.apaga && lb >= Number(el.dataset.apaga)  // data-apaga: limpa nessa batida
+          if (el.dataset.some && (lb < b0 || apagado)) { el.innerHTML = ''; continue }   // data-some: sem cursor quando vazio
+          const n = apagado ? 0 : Math.round(texto.length * p)
+          const pisca = apagado || p >= 1 || p <= 0 ? Math.floor(lb * 2) % 2 === 0 : true
+          el.innerHTML = texto.slice(0, n).replace(/ /g, '&nbsp;').replace(/\|/g, '<br>') + `<i class="cursor-texto" style="opacity:${pisca ? 1 : 0}"></i>`
+        }
+        for (const el of cena.querySelectorAll('[data-liga]')) el.classList.toggle('ligado', lb >= Number(el.dataset.liga))
+        for (const el of cena.querySelectorAll('[data-traco]')) {           // traço de SVG sendo desenhado (pathLength="1")
+          const [b0, b1] = el.dataset.traco.split(',').map(Number)
+          el.style.strokeDasharray = 1
+          el.style.opacity = lb > b0 ? 1 : 0
+          el.style.strokeDashoffset = 1 - vaiEVolta((lb - b0) / (b1 - b0))
+        }
+        for (const el of cena.querySelectorAll('[data-bolha]')) {
+          const [x0, y0, s0, x1, y1, s1] = el.dataset.bolha.split(',').map(Number)
+          const p = sair(lb / Number(cena.dataset.dur))
+          el.style.transform = `translate(${x0 + (x1 - x0) * p}px, ${y0 + (y1 - y0) * p}px) scale(${s0 + (s1 - s0) * p})`
+        }
+        const camera = cena.querySelector('.camera')
+        if (camera && CAMERAS[cena.id]) {
+          const [, x, y, z] = entre(CAMERAS[cena.id], lb)
+          camera.style.transform = `translate(${LARGURA / 2 - x * z}px, ${ALTURA / 2 - y * z}px) scale(${z})`
+        }
+        const cursor = CURSOR[cena.id]
+        if (cursor) {
+          const [, x, y] = entre(cursor.caminho, lb)
+          const seta = cena.querySelector('.seta'), anel = cena.querySelector('.clique')
+          const ultimo = cursor.cliques.at(-1)
+          const perto = Math.min(...cursor.cliques.map(c => Math.abs(lb - c)))
+          seta.style.opacity = sair((lb - cursor.caminho[0][0]) * 3) * (lb > ultimo + 1.2 ? 1 - sair((lb - ultimo - 1.2) * 2) : 1)
+          seta.style.transform = `translate(${x}px, ${y}px) scale(${1 - 0.18 * Math.max(0, 1 - perto / 0.25)})`
+          const desde = Math.min(...cursor.cliques.map(c => (lb >= c ? lb - c : 99))) / 0.9
+          anel.style.opacity = desde < 1 ? 1 - desde : 0
+          anel.style.transform = `translate(${x + 6}px, ${y + 4}px) scale(${0.3 + sair(desde) * 0.9})`
+        }
+        EXTRAS[cena.id]?.(cena, lb)
+      }
+
+      window.setTime = (t) => { for (const cena of CENAS) desenharCena(cena, t) }
+      window.setTime(0)
+    </script>
+  </body>
+</html>
