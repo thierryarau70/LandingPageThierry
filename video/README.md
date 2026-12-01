@@ -58,7 +58,7 @@ VIDEO=agente REUSAR_VOZ=1 bash video/build-motion.sh # remonta sem gerar a voz d
 
 ## Reels "agentes de IA e sites" (vídeo de produto)
 
-Reels vertical (1080×1920) de ~33 s, sem narração, no estilo de vídeo de lançamento: frases curtas que entram palavra por palavra, peças de tela flutuando sem moldura, câmera sempre em movimento e cortes secos na batida da trilha. A história: são 23h e uma cliente chama no WhatsApp, o agente de IA responde e marca a consulta, o resumo do dia mostra os atendimentos, depois um site é montado e publicado, e o fecho traz o prazo real do site (primeira versão em 35 horas, no ar em até 5 dias) e o contato.
+Reels vertical (1080×1920) de ~33 s, sem narração, no estilo de vídeo de lançamento: frases curtas que entram palavra por palavra, peças de tela flutuando sem moldura, câmera sempre em movimento e cortes secos na batida da trilha. A história: a abertura é uma tela de bloqueio às 23:04, em modo descanso, com a mensagem de uma cliente chegando pelo WhatsApp; o agente de IA responde e marca a consulta, o resumo do dia mostra os atendimentos, depois um site é montado e publicado, e o fecho traz o prazo real do site (primeira versão em 35 horas, no ar em até 5 dias) e o contato.
 
 ```bash
 cd video/reels-agentes-sites

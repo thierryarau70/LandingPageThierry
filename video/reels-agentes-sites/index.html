@@ -47,10 +47,25 @@
 
       /* Frases no centro (poucas palavras, uma ideia por vez) */
       .frase { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); text-align: center; font-family: var(--titulo); font-size: 146px; font-weight: 700; letter-spacing: -0.05em; line-height: 1.1; }
-      .frase .w { display: inline-block; white-space: pre; }
+      .palavras .w { display: inline-block; white-space: pre; }
       .frase.grande { font-size: 196px; }
 
-      /* Bolhas da cor da marca (abertura e promessa) */
+      /* ---- Abertura: a tela de bloqueio às 23:04 e a mensagem que chega ---- */
+      #abertura { background: radial-gradient(900px 760px at 50% 26%, rgb(87 69 203 / 0.42), transparent 72%), var(--noite); }
+      .centro { position: absolute; left: 0; right: 0; text-align: center; }
+      .descanso { display: inline-flex; align-items: center; gap: 14px; height: 70px; padding: 0 30px; border-radius: 999px; background: rgb(255 255 255 / 0.1); font-size: 32px; font-weight: 600; color: #c9cdea; }
+      .relogio { display: inline-block; font: 500 310px/1 var(--titulo); letter-spacing: -0.06em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+      .aviso { position: absolute; left: 120px; top: 880px; width: 840px; display: flex; align-items: center; gap: 30px; padding: 34px 38px; border-radius: 46px; background: #fff; color: var(--tinta); box-shadow: 0 40px 90px rgb(0 0 0 / 0.5); }
+      .aviso .icone { flex: none; display: grid; place-items: center; width: 112px; height: 112px; border-radius: 32px; background: #22c55e; }
+      .aviso .texto { flex: 1; min-width: 0; }
+      .aviso b { display: flex; justify-content: space-between; align-items: baseline; font-size: 42px; font-weight: 700; letter-spacing: -0.02em; }
+      .aviso b small { font-size: 30px; font-weight: 500; color: var(--apagado); }
+      .aviso p { margin-top: 4px; font-size: 40px; font-weight: 500; color: #3a4a66; white-space: nowrap; }
+      .chamada { top: 1240px; font: 700 98px/1.1 var(--titulo); letter-spacing: -0.05em; white-space: nowrap; }
+      .pendente { display: inline-flex; align-items: center; gap: 16px; height: 86px; padding: 0 36px; border-radius: 999px; background: #fdecec; color: #b42318; font-size: 38px; font-weight: 700; white-space: nowrap; }
+      .pendente::before { content: ""; width: 18px; height: 18px; border-radius: 50%; background: #e5484d; }
+
+      /* Bolhas da cor da marca (promessa) */
       .bolha { position: absolute; left: 0; top: 0; width: 600px; height: 600px; margin: -300px 0 0 -300px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #9a8cf5, var(--marca) 52%, var(--marca-2)); filter: blur(16px); will-change: transform; }
 
       /* ---- Conversa: o agente atende às 23h ---- */
@@ -128,14 +143,22 @@
     <div id="root">
       <!-- Cada cena dura data-dur batidas (as mesmas durações estão em trilha.mjs). Frases: 4. Telas: 8 a 12. -->
 
+      <!-- Abertura: tela de bloqueio às 23:04, a mensagem da cliente chega e a câmera afasta -->
       <section id="abertura" class="cena preto" data-dur="4">
-        <div class="bolha" data-bolha="-180,2080,0.6, 170,1700,1.6"></div>
-        <div class="bolha" data-bolha="1260,-160,0.6, 930,230,1.7"></div>
-        <p class="frase palavras" data-b="0.3" data-passo="0.45">São 23h.<br><em>Seu cliente</em><br><em>chamou.</em></p>
+        <div class="camera">
+          <div class="centro" style="top: 356px"><span class="descanso" data-b="0.2" data-fx="baixo"><svg width="32" height="32" viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4 8.5 8.5 0 1 0 20 14.5z" fill="#c9cdea"/></svg>Modo descanso</span></div>
+          <div class="centro" style="top: 456px"><span class="relogio" data-b="0" data-fx="pop" data-d="0.7">23<i style="font-style: normal">:</i>04</span></div>
+          <div class="aviso" data-b="1.3" data-fx="pop" data-d="0.6">
+            <span class="icone"><svg width="70" height="70" viewBox="0 0 32 32"><path fill="#fff" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.6a10.6 10.6 0 0 1-5.4-1.5l-.4-.2-3.9 1 1-3.8-.2-.4A10.6 10.6 0 1 1 16 26.6zm5.8-7.9c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7 0a8.7 8.7 0 0 1-4.3-3.8c-.3-.6.3-.5.9-1.7.1-.2 0-.4 0-.5l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.6 3.6 0 0 0-1.1 2.7 6.3 6.3 0 0 0 1.3 3.3 14.4 14.4 0 0 0 5.5 4.9c2 .9 2.8.9 3.8.8a3.3 3.3 0 0 0 2.1-1.5 2.7 2.7 0 0 0 .2-1.5c-.1-.2-.3-.3-.6-.4z"/></svg></span>
+            <div class="texto"><b>Ana Souza<small>agora</small></b><p>Oi! Tem horário amanhã?</p></div>
+          </div>
+          <p class="centro chamada palavras" data-b="2.2" data-passo="0.36">Seu cliente <em>chamou.</em></p>
+        </div>
       </section>
 
       <section class="cena branco" data-dur="4">
-        <p class="frase grande palavras" data-b="0.3" data-passo="0.7">Quem<br><em>responde?</em></p>
+        <div class="centro" style="top: 600px"><span class="pendente" data-b="0" data-fx="baixo">1 mensagem sem resposta</span></div>
+        <p class="frase grande palavras" data-b="0.5" data-passo="0.7">Quem<br><em>responde?</em></p>
       </section>
 
       <!-- Conversa: a cliente chama, o agente digita a resposta e marca a consulta -->
@@ -247,6 +270,7 @@
 
       // Para onde a câmera olha: por id da cena, [batida, x, y, zoom] (x, y = ponto que fica no centro da tela).
       const CAMERAS = {
+        abertura: [[0, 540, 640, 1.12], [1, 540, 690, 1.15], [2, 540, 900, 1], [4, 540, 900, 1.05]],
         conversa: [[0, 445, 500, 1.4], [1.2, 445, 520, 1.45], [2.2, 540, 620, 1.13], [5.6, 540, 660, 1.16], [6.5, 540, 760, 1.13], [7.6, 540, 790, 1.15], [8.4, 540, 930, 1.12], [9.8, 540, 950, 1.15], [11, 540, 826, 1], [12, 540, 826, 1.03]],
         resumo: [[0, 540, 560, 1.14], [3.3, 540, 575, 1.2], [5, 540, 866, 1], [8, 540, 866, 1.04]],
         site: [[0, 540, 430, 1.12], [2.3, 540, 460, 1.16], [3.2, 540, 760, 1.12], [6.8, 540, 840, 1.15], [7.8, 540, 960, 1.12], [9.4, 540, 980, 1.15], [10.8, 540, 872, 1], [12, 540, 872, 1.03]],
@@ -257,6 +281,9 @@
       }
       // Coisas próprias de uma cena: function (cena, batidaLocal) {}
       const EXTRAS = {
+        abertura(cena, lb) {             // os dois pontos do relógio piscam a cada batida
+          cena.querySelector('.relogio i').style.opacity = lb % 1 < 0.5 ? 1 : 0.25
+        },
         conversa(cena, lb) {             // os três pontinhos de "digitando" sobem e descem um depois do outro
           cena.querySelectorAll('.digitando i').forEach((ponto, k) => {
             const onda = Math.max(0, Math.sin(lb * 7 - k * 1.1))

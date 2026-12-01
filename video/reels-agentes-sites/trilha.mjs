@@ -11,7 +11,7 @@ const INICIOS = CENAS.reduce((l, d) => [...l, l.at(-1) + d], [0])
 const TOTAL_B = INICIOS.at(-1), TOTAL = TOTAL_B * BEAT
 const ENTRADA = INICIOS[2]            // a batida entra junto com a primeira tela (a conversa)
 const PAUSA = INICIOS[7]              // um respiro de uma batida antes do "35 horas"
-const SINOS = [INICIOS[2] + 9.2, INICIOS[6] + 8.6]   // "consulta confirmada" e "site no ar"
+const SINOS = [1.3, INICIOS[2] + 9.2, INICIOS[6] + 8.6]   // a mensagem que chega, "consulta confirmada" e "site no ar"
 
 const SR = 44100, N = Math.ceil(TOTAL * SR), L = new Float32Array(N), R = new Float32Array(N)
 let seed = 99; const noise = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 2147483648 - 1 }
