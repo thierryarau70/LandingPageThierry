@@ -109,8 +109,8 @@ Roteiro: anéis e o logo se revelando com "Uma agência de laços." · "Social m
 
 ```bash
 bash video/gm-digital/preparar.sh                                    # baixa e separa o material público (video/out/gm-digital/assets)
-MUSICA=sun.mp3 INICIO=43.506 bash video/gm-digital/gerar.sh          # os dois formatos, com a música
-MUSICA=cola.mp3 INICIO=35.446 bash video/gm-digital/gerar.sh         # com "Cola" (também 122 BPM): drop na batida 8 e o segundo drop na chamada final
+MUSICA=sun.mp3 INICIO=43.506 bash video/gm-digital/gerar.sh          # com "Sun" (exige BPM = 122 no index.html)
+MUSICA=cola.mp3 INICIO=35.446 bash video/gm-digital/gerar.sh         # com "Cola" (BPM = 122 no index.html): drop na batida 8 e o segundo drop na chamada final
 python3 -m demucs --two-stems=vocals -n htdemucs -o sep omen.wav     # separa voz e instrumental (pip install demucs)
 python3 video/gm-digital/trilha_loop.py --musica omen.wav --sep sep/htdemucs/omen --t0 18.627 --bpm 106.05 \
   --plano sv:16:18,sv:18:22,cv:22:30,cv:18:26,cv:18:20 --saida omen-loop.wav --saida-sem-voz omen-loop-sem-voz.wav
