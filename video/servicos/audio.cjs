@@ -153,6 +153,10 @@ const SAIDA = path.resolve(arg('saida') ?? path.join(__dirname, '..', 'out', 'se
       const dur = s.dur || 1.5, i0 = amostra(t); let ant = 0
       for (let j = 0; j < SR * dur; j++) { const p = j / (SR * dur), n = ruido(), hp = n - ant; ant = n; soma(E, i0 + j, hp * 0.16 * Math.pow(p, 3) * (p > 0.97 ? (1 - p) / 0.03 : 1)) }
     },
+    pancada(t) {                       // título que sobe: batida grave e seca, com um estalo
+      const i0 = amostra(t); let fase = 0, ant = 0
+      for (let j = 0; j < SR * 0.35; j++) { const tt = j / SR; fase += 2 * Math.PI * (55 + 120 * Math.exp(-tt * 35)) / SR; const n = ruido(), hp = n - ant; ant = n; soma(E, i0 + j, Math.sin(fase) * 0.34 * Math.exp(-tt * 11) + hp * 0.12 * Math.exp(-tt * 70)) }
+    },
     boom(t) {
       const i0 = amostra(t); let fase = 0, lp = 0
       for (let j = 0; j < SR * 1.6; j++) { const tt = j / SR; fase += 2 * Math.PI * (34 + 50 * Math.exp(-tt * 8)) / SR; lp += 0.08 * (ruido() - lp); soma(E, i0 + j, Math.sin(fase) * 0.42 * Math.exp(-tt * 2.6) + lp * 0.5 * Math.exp(-tt * 10)) }
