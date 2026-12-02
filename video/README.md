@@ -56,6 +56,21 @@ VIDEO=agente REUSAR_VOZ=1 bash video/build-motion.sh # remonta sem gerar a voz d
 
 `VOZ_GRATIS=1` usa o modelo gratuito da HeyGen (`heygen-voice-1-turbo-free`), que não gasta crédito de API mas tem limite diário. O roteiro fica em `narrar-motion.mjs` (`SCRIPTS.agente`) e as cenas em `agente.html`. Resultado: `video/out/agente/reels-agente-thierry.mp4`.
 
+## Reels de rebranding (THIERRY. Studio)
+
+Vídeo vertical de 35 s (70 batidas a 120 BPM) apresentando a nova identidade: o nome antigo riscado, o wordmark em travelling (a câmera percorre as letras e recua até a assinatura), seis projetos reais com a tela web e a de celular, os três pilares em faixas que correm em sentidos alternados, o sistema (padrão do símbolo T.S, paleta e tipografia) e a chamada final. Não tem narração; os cortes seguem uma grade de batidas para sincronizar com a música.
+
+```bash
+node video/rebranding.mjs                                          # 120 BPM, mudo
+BPM=122 node video/rebranding.mjs                                  # outro andamento
+BPM=122 MUSICA=trilha.mp3 INICIO=12.5 node video/rebranding.mjs    # com trilha, a partir de 12,5 s da música
+STILLS=1 node video/rebranding.mjs                                 # só quadros de conferência
+```
+
+Os projetos que aparecem ficam em `REEL_PROJECTS`, no topo de `rebranding.mjs`. As cenas usam a geometria da marca (`brand/scripts/geometry.mjs`) e as capturas de `public/projetos`. Resultado: `video/out/rebranding/reels-rebranding-thierry-studio.mp4`. A trilha é escolhida por quem publica; confira os direitos de uso da música no Instagram.
+
+A grade segue frases de 4 compassos: nome antigo nas batidas 0–4, wordmark 4–12, projetos 12–36 (um compasso cada), três faixas em movimento 36–48, sistema 48–60 e chamada final nas 10 batidas finais. Para sincronizar, faça a entrada da batida da música cair na batida 4: `INICIO` = instante dessa entrada − 4 batidas. Com "Territory", do The Blaze (120 BPM, versão do vídeo oficial, batida em 2:20,11), fica `BPM=120 INICIO=138.11`; o arquivo da música não entra no repositório.
+
 ## Reels "agentes de IA e sites" (vídeo de produto)
 
 Reels vertical (1080×1920) de ~33 s, sem narração, no estilo de vídeo de lançamento: frases curtas que entram palavra por palavra, peças de tela flutuando sem moldura, câmera sempre em movimento e cortes secos na batida da trilha. A história: a abertura é uma tela de bloqueio às 23:04, em modo descanso, com a mensagem de uma cliente chegando pelo WhatsApp; o agente de IA responde e marca a consulta, o resumo do dia mostra os atendimentos, depois um site é montado e publicado, e o fecho traz o prazo real do site (primeira versão em 35 horas, no ar em até 5 dias) e o contato.
