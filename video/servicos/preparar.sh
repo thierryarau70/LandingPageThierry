@@ -6,7 +6,7 @@ cd "$(dirname "$0")"
 SAIDA=../out/servicos/telas
 mkdir -p "$SAIDA"
 echo "window.TELAS = {" > "$SAIDA/telas.js.tmp"
-for nome in emile louise-reis agenda-emi; do
+for nome in emile agenda-emi; do
   if [ ! -f "$SAIDA/$nome/0001.jpg" ]; then
     mkdir -p "$SAIDA/$nome"
     ffmpeg -v error -y -i "../../public/portfolio/$nome.mp4" -vf fps=30 -q:v 3 "$SAIDA/$nome/%04d.jpg"

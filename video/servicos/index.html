@@ -97,7 +97,7 @@
 
       /* ficha técnica (carimbo de prancha) */
       .ficha { display: grid; grid-template-columns: var(--cols); border-top: 1px solid var(--fio); border-left: 1px solid var(--fio); background: var(--paper); }
-      .ficha.duas { grid-template-columns: 1fr 1fr; }
+      .ficha.duas, .h .ficha.duas-h { grid-template-columns: 1fr 1fr; }
       .ficha > div { padding: 16px 20px 18px; border-right: 1px solid var(--fio); border-bottom: 1px solid var(--fio); min-width: 0; }
       .ficha small { display: block; font-family: Mono; font-weight: 500; font-size: 19px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--apoio); }
       .ficha b { display: block; margin-top: 6px; font-family: Grotesk; font-weight: 600; font-size: 28px; letter-spacing: -0.025em; white-space: nowrap; }
@@ -211,7 +211,7 @@
         <div class="camera">
           <div class="tela gravacao pos" style="--xh:80px;--yh:150px;--wh:1080px;--xv:80px;--yv:300px;--wv:920px" data-b="0" data-fx="fade" data-som="none"><img data-video="emile" alt=""></div>
           <div class="fone pos d1-fone" style="--xh:1240px;--yh:150px;--wh:330px;--xv:80px;--yv:820px;--wv:300px" data-b="0.6" data-fx="sobe-px"><img src="../../public/projetos/emile-vitoria/mobile.webp" alt=""></div>
-          <div class="ficha pos" style="--xh:80px;--yh:740px;--wh:1080px;--xv:420px;--yv:820px;--wv:580px">
+          <div class="ficha duas-h pos" style="--xh:80px;--yh:740px;--wh:1080px;--xv:420px;--yv:820px;--wv:580px">
             <div data-b="1.2" data-fx="fade" data-som="tick"><small>Projeto</small><b>Dra. Emile Vitória</b></div>
             <div data-b="1.45" data-fx="fade" data-som="tick"><small>Tipo</small><b>Site para cirurgiã-dentista</b></div>
             <div data-b="1.7" data-fx="fade" data-som="tick" class="status"><small>Status</small><b>No ar</b></div>
@@ -227,7 +227,7 @@
         </div>
       </section>
 
-      <!-- 5. Serviço 02: Sites institucionais -->
+      <!-- 5. Serviço 02: Sites institucionais (Centro de Isoladas) -->
       <section id="c2" class="cena carbon conceito" data-dur="4" data-flash="1" data-fol="04">
         <div class="camera">
           <p class="rotulo pos" style="--xh:80px;--yh:150px;--xv:80px;--yv:300px" data-b="0" data-fx="fade" data-som="none"><i class="sq"></i>Nº 02 — Serviço</p>
@@ -240,14 +240,29 @@
 
       <section id="d2" class="cena paper" data-dur="8" data-fol="04">
         <div class="camera">
-          <div class="tela gravacao pos d2-a" style="--xh:80px;--yh:150px;--wh:1000px;--xv:80px;--yv:300px;--wv:920px" data-b="0" data-fx="fade" data-som="none"><img data-video="louise-reis" alt=""></div>
-          <div class="tela web pos por-cima d2-b" style="--xh:840px;--yh:330px;--wh:1000px;--xv:160px;--yv:700px;--wv:840px" data-b="2.6" data-fx="direita"><img src="../../public/projetos/louise-reis/desktop-2.webp" alt=""></div>
-          <div class="ficha duas pos" style="--xh:80px;--yh:720px;--wh:720px;--xv:80px;--yv:1260px;--wv:920px">
-            <div data-b="4.4" data-fx="fade" data-som="tick"><small>Projeto</small><b>Dra. Louise Reis</b></div>
-            <div data-b="4.65" data-fx="fade" data-som="tick"><small>Tipo</small><b>Site para dentista</b></div>
-            <div data-b="4.9" data-fx="fade" data-som="tick" class="status"><small>Status</small><b>No ar</b></div>
-            <div data-b="5.15" data-fx="fade" data-som="tick"><small>Endereço</small><b>dralouisereis.com.br</b></div>
+          <div class="tela web pos d2-a" style="--xh:80px;--yh:150px;--wh:960px;--xv:80px;--yv:300px;--wv:920px" data-b="0" data-fx="fade" data-som="none">
+            <img src="../../public/projetos/centro-de-isoladas/desktop.webp" alt="">
+            <img src="../../public/projetos/centro-de-isoladas/desktop-2.webp" alt="" style="position:absolute;left:0;top:0" data-b="5.2" data-fx="fade" data-som="swish">
           </div>
+          <div class="fone pos d2-fone" style="--xh:1110px;--yh:150px;--wh:330px;--xv:80px;--yv:910px;--wv:270px" data-b="0.6" data-fx="sobe-px">
+            <img src="../../public/projetos/centro-de-isoladas/mobile.webp" alt="">
+            <img src="../../public/projetos/centro-de-isoladas/mobile-2.webp" alt="" style="position:absolute;left:0;top:0" data-b="3.3" data-fx="sobe-px" data-som="swish">
+          </div>
+          <div class="ficha duas pos" style="--xh:80px;--yh:790px;--wh:960px;--xv:390px;--yv:910px;--wv:610px">
+            <div data-b="1.2" data-fx="fade" data-som="tick"><small>Projeto</small><b>Centro de Isoladas</b></div>
+            <div data-b="1.45" data-fx="fade" data-som="tick"><small>Tipo</small><b><span class="so-h">Site e plataforma de estudos</span><span class="so-v">Site e plataforma</span></b></div>
+            <div data-b="1.7" data-fx="fade" data-som="tick" class="status"><small>Status</small><b>No ar</b></div>
+            <div data-b="1.95" data-fx="fade" data-som="tick"><small>Endereço</small><b>centrodeisoladas.com.br</b></div>
+          </div>
+          <div class="linhas-rot rotulo pos" style="--xh:1490px;--yh:150px;--wh:350px;--xv:390px;--yv:1140px;--wv:610px">
+            <p data-b="4" data-som="tick"><b>01</b>Turmas presenciais</p>
+            <p data-b="4.25" data-som="tick"><b>02</b>Cursos online</p>
+            <p data-b="4.5" data-som="tick"><b>03</b>Banco de questões</p>
+            <p data-b="4.75" data-som="tick"><b>04</b>Simulados UFRR</p>
+            <p data-b="5" data-som="tick"><b>05</b>Área do aluno</p>
+          </div>
+          <span class="clique"></span>
+          <svg class="seta" viewBox="0 0 24 24"><path d="M4 2l15 9-6.5 1.6L9 19z" fill="#0D0D0D" stroke="#F3F0EA" stroke-width="1.4"/></svg>
         </div>
       </section>
 
@@ -271,7 +286,7 @@
           <div class="no pos" style="--xh:1120px;--yh:720px;--wh:210px;--xv:80px;--yv:1220px;--wv:220px" data-b="3" data-fx="pop">UI</div>
           <div class="no cheio pos d3-api" style="--xh:1420px;--yh:720px;--wh:200px;--xv:390px;--yv:1220px;--wv:300px" data-b="3.6" data-fx="pop">API</div>
           <div class="no pos" style="--xh:1710px;--yh:720px;--wh:130px;--xv:780px;--yv:1220px;--wv:220px" data-b="4.2" data-fx="pop">IA</div>
-          <div class="ficha pos" style="--xh:80px;--yh:700px;--wh:1000px;--xv:680px;--yv:820px;--wv:320px">
+          <div class="ficha duas-h pos" style="--xh:80px;--yh:700px;--wh:1000px;--xv:680px;--yv:820px;--wv:320px">
             <div data-b="1" data-fx="fade" data-som="tick"><small>Agenda Emi</small><b>App para dentistas</b></div>
             <div data-b="1.25" data-fx="fade" data-som="tick" class="status"><small>Status</small><b>Produto no ar</b></div>
             <div data-b="2.2" data-fx="fade" data-som="tick"><small>Nexo</small><b>Gestão de frotas</b></div>
@@ -397,8 +412,8 @@
           ? [[0, '.tela', 1.15], [2.4, '.d1-fone@0.5,0.6', 1.3], [3.6, '.d1-fone@0.5,0.6', 1.32], [4.4, '.wa', 1.2, -100, -60], [6.4, 'centro', 1, 0, -60], [8, 'centro', 1.03, 0, -60]]
           : [[0, '.tela', 1.2, -120, -40], [2.4, '.d1-fone@0.5,0.6', 1.4], [3.6, '.d1-fone@0.5,0.6', 1.42], [4.4, '.wa', 1.3, -120, -80], [6.4, 'centro', 1], [8, 'centro', 1.03]],
         d2: V
-          ? [[0, '.d2-a', 1.12], [2.4, '.d2-a', 1.16], [3.2, '.d2-b', 1.14], [5, 'centro', 1, 0, -60], [8, 'centro', 1.03, 0, -60]]
-          : [[0, '.d2-a', 1.3, -100, -40], [2.4, '.d2-a', 1.34, -60, -20], [3.2, '.d2-b', 1.3], [5, 'centro', 1], [8, 'centro', 1.03]],
+          ? [[0, '.d2-a', 1.1], [2.2, '.d2-fone@0.5,0.66', 1.25, 150, 0], [3.8, '.d2-fone', 1.2, 150, 0], [5, 'centro', 1, 0, -60], [8, 'centro', 1.03, 0, -60]]
+          : [[0, '.d2-a', 1.2, -80, -40], [1.8, '.d2-a', 1.24, -40, -20], [2.6, '.d2-fone@0.5,0.66', 1.3], [3.8, '.d2-fone', 1.25], [5, 'centro', 1], [8, 'centro', 1.03]],
         d3: V
           ? [[0, '.d3-emi', 1.12], [1.6, '.d3-nexo', 1.2, 120, 0], [3, '.d3-api', 1.15], [5, 'centro', 1, 0, -60], [8, 'centro', 1.03, 0, -60]]
           : [[0, '.d3-emi', 1.25], [1.6, '.d3-nexo', 1.3], [3, '.d3-api', 1.25, 0, -100], [5, 'centro', 1], [8, 'centro', 1.03]],
@@ -416,6 +431,7 @@
       // Cursor: por onde passa [batida, alvo, dx, dy] e em que batidas clica. Alvo como nas câmeras.
       const CURSOR = {
         d1: { caminho: [[2.2, '.d1-fone@0.5,0.59', 260, 220], [3, '.d1-fone@0.5,0.59', 4, 8]], cliques: [3.3] },
+        d2: { caminho: [[2, '.d2-fone@0.5,0.658', 260, 200], [2.8, '.d2-fone@0.5,0.658', 4, 8]], cliques: [3.1] },
         d4: { caminho: [[2.2, '.ag-marcos@0.2,0.84', 300, 160], [3.1, '.ag-marcos@0.2,0.84', 4, 6]], cliques: [3.4] },
         final: { caminho: [[3.6, '.cta', 360, 220], [4.4, '.cta', 120, 14]], cliques: [4.6] },
       }
