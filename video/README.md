@@ -111,6 +111,9 @@ Roteiro: anéis e o logo se revelando com "Uma agência de laços." · "Social m
 bash video/gm-digital/preparar.sh                                    # baixa e separa o material público (video/out/gm-digital/assets)
 MUSICA=sun.mp3 INICIO=43.506 bash video/gm-digital/gerar.sh          # os dois formatos, com a música
 MUSICA=cola.mp3 INICIO=35.446 bash video/gm-digital/gerar.sh         # com "Cola" (também 122 BPM): drop na batida 8 e o segundo drop na chamada final
+python3 -m demucs --two-stems=vocals -n htdemucs -o sep cola.wav     # separa voz e instrumental (pip install demucs)
+python3 video/gm-digital/trilha_cola.py . cola-loop.wav cola-loop-sem-voz.wav   # refrão em loop: começa só com a eletrônica e reinicia no site e na chamada final
+MUSICA=cola-loop.wav INICIO=0 bash video/gm-digital/gerar.sh          # usa a trilha montada (já começa na batida 0 do vídeo)
 node video/gm-digital/render.cjs --formato vertical --quadros cenas --saida video/out/gm-digital/quadros   # conferir antes
 ```
 
