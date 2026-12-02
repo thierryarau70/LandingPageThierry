@@ -93,7 +93,7 @@ Roteiro: a grade se desenha e o quadrado laranja vira a assinatura · "Design. S
 Os efeitos sonoros (whoosh nos cortes, impacto nos títulos, teclas na digitação, clique do mouse, sino nas confirmações, blips no fluxo) saem dos próprios atributos das cenas, então acompanham qualquer mudança de tempo. Com `MUSICA`, a música entra por baixo dos efeitos; sem ela, sai uma trilha sintetizada no mesmo andamento. Para trocar de música, meça o BPM (`python3 batidas.py faixa.mp3` da skill de vídeo de produto), ponha o valor em `BPM` no `index.html` e escolha o `INICIO` para a entrada forte cair numa batida de corte. A música não vai para o git.
 
 ```bash
-MUSICA=sun.mp3 INICIO=43.637 bash video/servicos/gerar.sh   # com a música: o drop cai na batida 8 (manifesto)
+MUSICA=sun.mp3 INICIO=43.506 bash video/servicos/gerar.sh   # com a música: o drop cai na batida 8 (manifesto)
 bash video/servicos/gerar.sh                    # trilha sintetizada
 FORMATOS=vertical bash video/servicos/gerar.sh  # só um formato
 node video/servicos/render.cjs --formato vertical --quadros cenas --saida video/out/servicos/quadros   # conferir antes

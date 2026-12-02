@@ -1,10 +1,10 @@
 #!/usr/bin/env bash
 # Gera tudo: quadros das telas, áudio e os vídeos nos dois formatos (cada um com trilha + efeitos e só com efeitos).
 #   bash video/servicos/gerar.sh                                   → trilha sintetizada
-#   MUSICA=faixa.mp3 INICIO=43.637 bash video/servicos/gerar.sh    → com uma música, começando em INICIO segundos
+#   MUSICA=faixa.mp3 INICIO=43.506 bash video/servicos/gerar.sh    → com uma música, começando em INICIO segundos
 #   FORMATOS=vertical bash video/servicos/gerar.sh                 → só um formato
 # O BPM do index.html precisa ser o da música. INICIO = instante da batida da música que deve cair na batida 0 do vídeo
-# (com a faixa "Sun", 43,637 s faz o drop cair na batida 8, quando entra "Design. Software. Inteligência.").
+# (com a faixa "Sun", 43,506 s faz o drop cair na batida 8, quando entra "Design. Software. Inteligência.").
 set -euo pipefail
 cd "$(dirname "$0")"
 O=../out/servicos
