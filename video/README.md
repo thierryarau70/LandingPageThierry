@@ -110,6 +110,7 @@ Roteiro: anéis e o logo se revelando com "Uma agência de laços." · "Social m
 ```bash
 bash video/gm-digital/preparar.sh                                    # baixa e separa o material público (video/out/gm-digital/assets)
 MUSICA=sun.mp3 INICIO=43.506 bash video/gm-digital/gerar.sh          # os dois formatos, com a música
+MUSICA=cola.mp3 INICIO=35.446 bash video/gm-digital/gerar.sh         # com "Cola" (também 122 BPM): drop na batida 8 e o segundo drop na chamada final
 node video/gm-digital/render.cjs --formato vertical --quadros cenas --saida video/out/gm-digital/quadros   # conferir antes
 ```
 
