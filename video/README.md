@@ -103,7 +103,7 @@ Saídas em `video/out/servicos/`: `servicos-horizontal.mp4` (1920×1080), `servi
 
 ## Vídeo de serviços da Agência GM Digital (horizontal e vertical)
 
-Vídeo de 47 s (96 batidas a 122 BPM, no andamento da faixa "Sun") apresentando a Agência GM Digital / Grupo GM, feito a partir do material público deles: o site agenciagmdigital.com.br, a "Apresentação geral GM Digital 2024" (PDF no Google Drive) e a bio pública do Instagram @agenciagmdigital. Identidade do site: azul #3BA0FF, marinho #242A56, fundo claro #EFF2FF, Poppins e Open Sans.
+Vídeo de 54 s (96 batidas a 106 BPM, no andamento de "Omen", de Disclosure) apresentando a Agência GM Digital / Grupo GM, feito a partir do material público deles: o site agenciagmdigital.com.br, a "Apresentação geral GM Digital 2024" (PDF no Google Drive) e a bio pública do Instagram @agenciagmdigital. Identidade do site: azul #3BA0FF, marinho #242A56, fundo claro #EFF2FF, Poppins e Open Sans.
 
 Roteiro: anéis e o logo se revelando com "Uma agência de laços." · "Social media, tráfego pago, consultorias e soluções que mudam empresas!" · "11 anos de mercado" com GM Digital, GM Assessoria e GM Capacita · os seis serviços do site · o perfil do Instagram com os posts e "+7 mil layouts e vídeos produzidos" · tráfego pago com "+R$ 4 mi de retorno" (gráfico ilustrativo) · fotos de palestras com "+20 mil alunos capacitados" · o site da GM rolando depois do clique em "Saiba mais agora" · números · logos dos clientes · Gabriel Martins com "Nossa meta é mudar milhões de vidas." · "Gostaria de iniciar um projeto conosco?" com o clique em "Fale conosco" e os contatos.
 
@@ -111,9 +111,10 @@ Roteiro: anéis e o logo se revelando com "Uma agência de laços." · "Social m
 bash video/gm-digital/preparar.sh                                    # baixa e separa o material público (video/out/gm-digital/assets)
 MUSICA=sun.mp3 INICIO=43.506 bash video/gm-digital/gerar.sh          # os dois formatos, com a música
 MUSICA=cola.mp3 INICIO=35.446 bash video/gm-digital/gerar.sh         # com "Cola" (também 122 BPM): drop na batida 8 e o segundo drop na chamada final
-python3 -m demucs --two-stems=vocals -n htdemucs -o sep cola.wav     # separa voz e instrumental (pip install demucs)
-python3 video/gm-digital/trilha_cola.py . cola-loop.wav cola-loop-sem-voz.wav   # refrão em loop: começa só com a eletrônica e reinicia no site e na chamada final
-MUSICA=cola-loop.wav INICIO=0 bash video/gm-digital/gerar.sh          # usa a trilha montada (já começa na batida 0 do vídeo)
+python3 -m demucs --two-stems=vocals -n htdemucs -o sep omen.wav     # separa voz e instrumental (pip install demucs)
+python3 video/gm-digital/trilha_loop.py --musica omen.wav --sep sep/htdemucs/omen --t0 18.627 --bpm 106.05 \
+  --plano sv:16:18,sv:18:22,cv:22:30,cv:18:26,cv:18:20 --saida omen-loop.wav --saida-sem-voz omen-loop-sem-voz.wav
+MUSICA=omen-loop.wav INICIO=0 bash video/gm-digital/gerar.sh          # versão atual: "Omen" (Disclosure), 106 BPM, refrão em loop
 node video/gm-digital/render.cjs --formato vertical --quadros cenas --saida video/out/gm-digital/quadros   # conferir antes
 ```
 
