@@ -86,14 +86,15 @@ As cenas ficam em `reels-agentes-sites/index.html`: cada `<section>` dura `data-
 
 ## Vídeo de serviços THIERRY. Studio (horizontal e vertical)
 
-Vídeo de 48 s (96 batidas a 120 BPM) na identidade THIERRY. Studio (`brand/BRAND_GUIDELINES.md`): Carbon, Paper e uma única peça em Signal Orange, Archivo 900 em caixa alta com o ponto quadrado, rótulos em IBM Plex Mono, grade de colunas visível, fios de 1 px e raio 0. Os contornos do logo são os de `brand/logos` (nada redigitado em fonte).
+Vídeo de 47 s (96 batidas a 122 BPM, o andamento da faixa "Sun", de Gallago) na identidade THIERRY. Studio (`brand/BRAND_GUIDELINES.md`): Carbon, Paper e uma única peça em Signal Orange, Archivo 900 em caixa alta com o ponto quadrado, rótulos em IBM Plex Mono, grade de colunas visível, fios de 1 px e raio 0. Os contornos do logo são os de `brand/logos` (nada redigitado em fonte).
 
 Roteiro: a grade se desenha e o quadrado laranja vira a assinatura · "Design. Software. Inteligência." · "O que eu construo" com os cinco serviços · para cada serviço de `app/data/services.ts`, um cartão "Nº 0X — Serviço" (título digitado, número e hachura) seguido das telas reais: **landing pages** (gravação e celular da Dra. Emile Vitória, com o cursor tocando em "Agendar minha avaliação" e a mensagem pronta no WhatsApp), **sites institucionais** (Centro de Isoladas, com o cursor tocando em "Conheça as turmas" no celular), **software sob medida** (Agenda Emi e Nexo, com o diagrama UI — API — IA), **inteligência artificial** (agentes Léo, Marcos e Ás) e **automação e integrações** (site → WhatsApp → agenda → planilha → e-mail, com o ponto percorrendo o fluxo, e a Plataforma Prumo) · mosaico com "12 projetos no ar" · "Inicie seu projeto" com o cursor clicando no botão, Instagram, site e WhatsApp. As fichas usam nome, tipo, status e endereço de `app/data/projects.ts`; só aparecem projetos visíveis no site.
 
-Os efeitos sonoros (whoosh nos cortes, impacto nos títulos, teclas na digitação, clique do mouse, sino nas confirmações, blips no fluxo) saem dos próprios atributos das cenas, então acompanham qualquer mudança de tempo. A trilha é sintetizada a 120 BPM; qualquer música de 120 BPM corta na batida.
+Os efeitos sonoros (whoosh nos cortes, impacto nos títulos, teclas na digitação, clique do mouse, sino nas confirmações, blips no fluxo) saem dos próprios atributos das cenas, então acompanham qualquer mudança de tempo. Com `MUSICA`, a música entra por baixo dos efeitos; sem ela, sai uma trilha sintetizada no mesmo andamento. Para trocar de música, meça o BPM (`python3 batidas.py faixa.mp3` da skill de vídeo de produto), ponha o valor em `BPM` no `index.html` e escolha o `INICIO` para a entrada forte cair numa batida de corte. A música não vai para o git.
 
 ```bash
-bash video/servicos/gerar.sh                    # quadros das gravações, áudio e os dois vídeos
+MUSICA=sun.mp3 INICIO=43.637 bash video/servicos/gerar.sh   # com a música: o drop cai na batida 8 (manifesto)
+bash video/servicos/gerar.sh                    # trilha sintetizada
 FORMATOS=vertical bash video/servicos/gerar.sh  # só um formato
 node video/servicos/render.cjs --formato vertical --quadros cenas --saida video/out/servicos/quadros   # conferir antes
 ```
