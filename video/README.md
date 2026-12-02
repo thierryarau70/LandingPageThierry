@@ -100,3 +100,18 @@ node video/servicos/render.cjs --formato vertical --quadros cenas --saida video/
 ```
 
 Saídas em `video/out/servicos/`: `servicos-horizontal.mp4` (1920×1080), `servicos-vertical.mp4` (1080×1920), as versões `-so-efeitos.mp4` (sem trilha, para pôr outra música por baixo) e os áudios separados (`musica-*.wav`, `efeitos-*.wav`, `mix-*.wav`). As cenas ficam em `servicos/index.html` (`?formato=vertical` mostra a versão vertical; peças `.pos` têm uma posição por formato) e o motor de animação em `servicos/motor.js`. A mensagem do WhatsApp na cena de landing pages é um exemplo.
+
+## Vídeo de serviços da Agência GM Digital (horizontal e vertical)
+
+Vídeo de 47 s (96 batidas a 122 BPM, no andamento da faixa "Sun") apresentando a Agência GM Digital / Grupo GM, feito a partir do material público deles: o site agenciagmdigital.com.br, a "Apresentação geral GM Digital 2024" (PDF no Google Drive) e a bio pública do Instagram @agenciagmdigital. Identidade do site: azul #3BA0FF, marinho #242A56, fundo claro #EFF2FF, Poppins e Open Sans.
+
+Roteiro: anéis e o logo se revelando com "Uma agência de laços." · "Social media, tráfego pago, consultorias e soluções que mudam empresas!" · "11 anos de mercado" com GM Digital, GM Assessoria e GM Capacita · os seis serviços do site · o perfil do Instagram com os posts e "+7 mil layouts e vídeos produzidos" · tráfego pago com "+R$ 4 mi de retorno" (gráfico ilustrativo) · fotos de palestras com "+20 mil alunos capacitados" · o site da GM rolando depois do clique em "Saiba mais agora" · números · logos dos clientes · Gabriel Martins com "Nossa meta é mudar milhões de vidas." · "Gostaria de iniciar um projeto conosco?" com o clique em "Fale conosco" e os contatos.
+
+```bash
+bash video/gm-digital/preparar.sh                                    # baixa e separa o material público (video/out/gm-digital/assets)
+MUSICA=sun.mp3 INICIO=43.506 bash video/gm-digital/gerar.sh          # os dois formatos, com a música
+node video/gm-digital/render.cjs --formato vertical --quadros cenas --saida video/out/gm-digital/quadros   # conferir antes
+```
+
+Os logos, fotos e capturas da GM ficam só em `video/out/gm-digital/` (fora do git); o motor é uma cópia do de `servicos/`.
+
