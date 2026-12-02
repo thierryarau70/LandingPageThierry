@@ -646,6 +646,26 @@ add('reels/reel-capa-rebranding.png', STORY, doc(...STORY, 'carbon', `
   <footer class="bar bottom label"><span>Design. Software. Inteligência.</span><span class="mute">${HANDLE}</span></footer>
   <div style="height:285px"></div>`))
 
+// Capa do Reel de serviços (video/servicos): o título da peça-manifesto do vídeo, os cinco serviços de app/data e três
+// capturas reais, tudo dentro da área do feed.
+add('reels/reel-capa-servicos.png', STORY, doc(...STORY, 'carbon', `
+  <div class="abs hatch" style="left:0;right:0;top:0;height:285px;opacity:.16"></div>
+  <div class="abs hatch" style="left:0;right:0;bottom:0;height:285px;opacity:.16"></div>
+  <i class="reg" style="left:19px;top:272px"></i><i class="reg" style="right:19px;top:272px"></i><i class="reg" style="left:19px;bottom:272px"></i><i class="reg" style="right:19px;bottom:272px"></i>
+  <div style="height:285px"></div>
+  ${top('Serviços', 'Reels · Nº 03')}
+  <main class="grow" style="display:flex;flex-direction:column;justify-content:space-between;padding:48px 0 40px">
+    ${title(['O que eu', 'construo.'], 210)}
+    <ol class="label" style="list-style:none;font-size:25px;border-top:1px solid var(--rule)">
+      ${services.map(sv => `<li style="display:flex;gap:28px;padding:15px 0;border-bottom:1px solid var(--rule)"><b style="font-weight:500;color:#FF6A2B">${sv.number}</b>${sv.title}</li>`).join('')}
+    </ol>
+    <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px">
+      ${['emile-vitoria', 'agenda-emi', 'agente-marcos'].map(slug => `<figure class="frame" style="aspect-ratio:1.6">${img(findProject(slug).desktop[0].src)}</figure>`).join('')}
+    </div>
+  </main>
+  ${bottom(HANDLE, 34)}
+  <div style="height:285px"></div>`))
+
 // ---- Capas de destaques (1080 × 1920; tudo dentro do círculo central de ~540 px) -------------
 const highlights = [['01', 'Projetos', 'carbon'], ['02', 'Serviços', 'paper'], ['03', 'Sobre', 'carbon'], ['04', 'Processo', 'paper'], ['05', 'Contato', 'signal']]
 for (const [n, name, theme] of highlights) {
