@@ -1,0 +1,708 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <style>
+      /*
+        Vídeo de serviços (sites, catálogos, apps, agentes de IA e automações) em dois formatos:
+        index.html → horizontal 1920 × 1080; index.html?formato=vertical → vertical 1080 × 1920.
+        Nada é gravado da tela: window.setTime(segundos) desenha o quadro daquele instante e o render.cjs
+        fotografa cada quadro. NÃO use transition, animation nem setTimeout: tudo sai do tempo.
+        Tempos (data-b, data-dur…) são em batidas da trilha. Peças com a classe .pos são posicionadas pelas
+        variáveis --xh/--yh/--wh (horizontal) e --xv/--yv/--wv (vertical). .so-h e .so-v só aparecem naquele formato.
+        No vertical, o que importa fica entre y = 230 e y = 1500 (área segura do Instagram).
+      */
+      @font-face { font-family: "Space Grotesk"; font-weight: 500; src: url("fontes/space-grotesk-latin-500-normal.woff2") format("woff2"); }
+      @font-face { font-family: "Space Grotesk"; font-weight: 700; src: url("fontes/space-grotesk-latin-700-normal.woff2") format("woff2"); }
+      @font-face { font-family: "Inter"; font-weight: 500; src: url("fontes/inter-latin-500-normal.woff2") format("woff2"); }
+      @font-face { font-family: "Inter"; font-weight: 600; src: url("fontes/inter-latin-600-normal.woff2") format("woff2"); }
+      @font-face { font-family: "Inter"; font-weight: 700; src: url("fontes/inter-latin-700-normal.woff2") format("woff2"); }
+      @font-face { font-family: "Inter"; font-weight: 800; src: url("fontes/inter-latin-800-normal.woff2") format("woff2"); }
+      :root {
+        /* as cores do site (app/assets/css) */
+        --marca: #5745cb; --marca-2: #394fb1; --clara: #a99cff; --clara-2: #7fb2ff; --suave: #eae7fa;
+        --tinta: #182947; --apagado: #596981; --linha: #dce2ef; --papel: #f5f7fc; --noite: #0c0e1a; --indigo: #15123a;
+        --ok: #16a34a; --titulo: "Space Grotesk", sans-serif; --fonte: "Inter", sans-serif;
+      }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { overflow: hidden; background: #000; }
+      #root { position: relative; overflow: hidden; font-family: var(--fonte); color: var(--tinta); background: #000; }
+      .h .so-v, .v .so-h { display: none !important; }
+      .cena { position: absolute; inset: 0; overflow: hidden; visibility: hidden; }
+      .escuro { background: radial-gradient(1100px 800px at 50% 40%, rgb(87 69 203 / 0.22), transparent 70%), var(--noite); color: #eef0fa; }
+      .indigo { background: radial-gradient(1200px 900px at 50% 50%, #241e63, var(--indigo) 70%); color: #eef0fa; }
+      .claro { background: var(--papel); }
+      .marca { background: linear-gradient(150deg, #7363e6, var(--marca) 45%, #4232b0 80%, var(--marca-2)); color: #fff; }
+      .camera { position: absolute; left: 0; top: 0; width: 100%; height: 100%; transform-origin: 0 0; will-change: transform; }
+      .pos { position: absolute; }
+      .h .pos { left: var(--xh); top: var(--yh); width: var(--wh, auto); }
+      .v .pos { left: var(--xv); top: var(--yv); width: var(--wv, auto); }
+      [data-b] { opacity: 0; will-change: transform, opacity, filter; }
+      em { font-style: normal; background: linear-gradient(100deg, var(--marca), var(--marca-2)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+      .escuro em, .indigo em { background-image: linear-gradient(100deg, var(--clara), var(--clara-2)); }
+      .marca em { background-image: linear-gradient(100deg, #fff, #cbc3ff); }
+      svg { display: block; }
+      .centro-abs { position: absolute; inset: 0; display: grid; place-items: center; }
+
+      /* Frases no centro */
+      .frase { position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-50%); text-align: center; font-family: var(--titulo); font-weight: 700; letter-spacing: -0.05em; line-height: 1.08; }
+      .h .frase { font-size: 150px; }
+      .v .frase { font-size: 138px; }
+      .palavras .w { display: inline-block; white-space: pre; }
+
+      /* Rótulo do canto (o que a cena mostra) */
+      .rotulo { position: absolute; display: flex; align-items: center; gap: 16px; font-size: 30px; font-weight: 600; letter-spacing: 0.02em; z-index: 6; white-space: nowrap; }
+      .h .rotulo { left: 110px; top: 90px; }
+      .v .rotulo { left: 90px; top: 230px; }
+      .rotulo i { width: 18px; height: 18px; border-radius: 5px; background: var(--marca); }
+      .escuro .rotulo i, .indigo .rotulo i { background: var(--clara); }
+      .marca .rotulo i { background: #fff; }
+      .rotulo span { opacity: 0.55; font-variant-numeric: tabular-nums; }
+      /* nas cenas de tela o rótulo vira uma pílula, para continuar legível quando a câmera passa por baixo dele */
+      .cena:not(.conceito) > .rotulo { padding: 14px 26px 14px 20px; border-radius: 999px; background: #fff; color: var(--tinta); box-shadow: 0 14px 40px rgb(10 12 40 / 0.18); }
+      .escuro:not(.conceito) > .rotulo, .indigo > .rotulo, .marca:not(.conceito) > .rotulo { background: rgb(12 14 26 / 0.82); color: #fff; box-shadow: 0 14px 40px rgb(0 0 0 / 0.35); }
+      .h .cena:not(.conceito) > .rotulo { left: 90px; top: 70px; }
+      .v .cena:not(.conceito) > .rotulo { left: 70px; top: 210px; }
+
+      /* Marca: o quadrado "t." */
+      .logo-q { display: grid; place-items: center; border-radius: 27%; background: var(--marca); color: #fff; font-family: var(--titulo); font-weight: 700; letter-spacing: -0.08em; box-shadow: 0 34px 90px rgb(87 69 203 / 0.5); }
+      .logo-q.grande { width: 260px; height: 260px; padding-bottom: 18px; font-size: 164px; }
+      .logo-q.medio { width: 210px; height: 210px; padding-bottom: 14px; font-size: 132px; }
+      .px { position: absolute; border-radius: 18px; will-change: transform; }
+
+      /* Assinatura */
+      .pilha { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+      .nome-grande { position: relative; font-family: var(--titulo); font-weight: 700; letter-spacing: -0.06em; line-height: 0.95; white-space: nowrap; }
+      .h .nome-grande { font-size: 210px; }
+      .v .nome-grande { font-size: 196px; }
+      .luz { position: absolute; top: -6%; bottom: -6%; width: 10px; margin-left: -5px; border-radius: 5px; background: #fff; box-shadow: 0 0 40px 12px rgb(255 255 255 / 0.55); }
+      .tagline { margin-top: 56px; padding: 22px 46px; border-radius: 999px; background: rgb(255 255 255 / 0.14); font-size: 44px; font-weight: 600; letter-spacing: -0.01em; white-space: nowrap; }
+
+      /* Cartões de serviço (01/05…) */
+      .conceito-texto { position: absolute; }
+      .h .conceito-texto { left: 150px; top: 50%; transform: translateY(-50%); }
+      .v .conceito-texto { left: 0; right: 0; top: 820px; text-align: center; }
+      .conceito-texto h2 { font-family: var(--titulo); font-weight: 700; letter-spacing: -0.05em; line-height: 0.92; white-space: nowrap; }
+      .h .conceito-texto h2 { font-size: 190px; }
+      .v .conceito-texto h2 { font-size: 150px; }
+      .conceito-texto p { margin-top: 34px; font-weight: 600; opacity: 0.82; letter-spacing: -0.01em; }
+      .h .conceito-texto p { font-size: 46px; }
+      .v .conceito-texto p { font-size: 42px; }
+      .cursor-texto { display: inline-block; width: 0.06em; height: 0.78em; margin-left: 0.06em; background: currentColor; vertical-align: 0; }
+      .conceito-icone { position: absolute; }
+      .h .conceito-icone { right: 210px; top: 50%; transform: translateY(-50%); width: 320px; }
+      .v .conceito-icone { left: 50%; top: 380px; transform: translateX(-50%); width: 300px; }
+      .conceito-icone svg path { fill: none; stroke: currentColor; stroke-width: 4.5; stroke-linecap: round; stroke-linejoin: round; }
+      .escuro .conceito-icone { color: var(--clara); }
+      .claro .conceito-icone { color: var(--marca); }
+
+      /* Telas reais dos projetos (cartões sem moldura) */
+      .card { border-radius: 26px; overflow: hidden; background: #fff; box-shadow: 0 40px 100px rgb(10 12 40 / 0.3); }
+      .card img { display: block; width: 100%; aspect-ratio: 1.951; object-fit: cover; object-position: top; }
+      .escuro .card, .marca .card { box-shadow: 0 40px 110px rgb(0 0 0 / 0.55); }
+      .lateral { z-index: 1; }
+      .principal { z-index: 2; }
+      .por-cima { z-index: 4; }
+
+      .chips { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; }
+      .chips span { display: inline-flex; align-items: center; gap: 14px; height: 74px; padding: 0 32px; border-radius: 999px; background: #fff; box-shadow: 0 0 0 2px var(--linha), 0 14px 30px rgb(24 41 71 / 0.06); font-size: 30px; font-weight: 700; color: var(--tinta); white-space: nowrap; }
+      .chips span::before { content: ""; width: 14px; height: 14px; border-radius: 50%; background: var(--marca); }
+      .escuro .chips span, .marca .chips span { background: rgb(255 255 255 / 0.14); box-shadow: none; color: #fff; }
+      .marca .chips span::before { background: #fff; }
+
+      .botao-flutua { display: grid; place-items: center; height: 100px; padding: 0 42px; border-radius: 28px; background: var(--ok); color: #fff; font-size: 34px; font-weight: 700; white-space: nowrap; box-shadow: 0 24px 50px rgb(22 163 74 / 0.35); }
+      .botao-flutua > * { grid-area: 1 / 1; display: inline-flex; align-items: center; gap: 14px; }
+      .botao-flutua.ligado { background: #0f7a36; }
+
+      /* Catálogo */
+      .produto { padding: 28px; border-radius: 38px; background: #fff; color: var(--tinta); box-shadow: 0 40px 100px rgb(0 0 0 / 0.5); }
+      .v .produto { display: grid; grid-template-columns: 300px 1fr; gap: 30px; align-items: center; }
+      .produto .foto { border-radius: 24px; background: url("../../public/portfolio/arouche.webp") 88% 30% / auto 210% no-repeat; }
+      .h .produto .foto { height: 250px; }
+      .v .produto .foto { height: 300px; }
+      .produto h4 { font-family: var(--titulo); font-size: 44px; font-weight: 700; letter-spacing: -0.04em; }
+      .h .produto h4 { margin-top: 24px; }
+      .produto small { display: block; margin: 14px 0 12px; font-size: 25px; font-weight: 600; color: var(--apagado); }
+      .tamanhos { display: flex; gap: 12px; }
+      .tamanhos span { display: grid; place-items: center; width: 88px; height: 72px; border-radius: 20px; box-shadow: 0 0 0 2px var(--linha); font-size: 30px; font-weight: 800; }
+      .tamanhos .ligado { background: var(--suave); box-shadow: 0 0 0 3px var(--marca); color: var(--marca); }
+      .pedir { display: grid; place-items: center; height: 92px; margin-top: 24px; border-radius: 24px; background: var(--ok); color: #fff; font-size: 32px; font-weight: 700; white-space: nowrap; }
+      .pedir > * { grid-area: 1 / 1; }
+      .pedir.ligado { background: #0f7a36; }
+      .bolha-wa { z-index: 5; padding: 26px 32px 18px; border-radius: 34px 34px 10px 34px; background: #d9fdd3; color: #111b21; box-shadow: 0 30px 70px rgb(0 0 0 / 0.45); }
+      .bolha-wa .de { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; font-size: 24px; font-weight: 700; color: #128c3e; }
+      .bolha-wa .texto { font-size: 36px; font-weight: 600; line-height: 1.3; white-space: nowrap; }
+      .bolha-wa .texto .cursor-texto { width: 4px; background: #128c3e; }
+      .bolha-wa .rodape { display: flex; justify-content: flex-end; align-items: center; gap: 8px; height: 34px; font-size: 22px; color: #667781; }
+
+      /* Apps */
+      .toast { z-index: 5; display: flex; align-items: center; gap: 20px; padding: 22px 30px 22px 22px; border-radius: 30px; background: #fff; color: var(--tinta); box-shadow: 0 30px 70px rgb(16 10 60 / 0.35); white-space: nowrap; }
+      .toast i { display: grid; place-items: center; width: 72px; height: 72px; border-radius: 20px; background: var(--suave); flex: none; }
+      .toast b { display: block; font-size: 32px; font-weight: 700; letter-spacing: -0.01em; }
+      .toast small { display: block; margin-top: 2px; font-size: 25px; font-weight: 500; color: var(--apagado); }
+
+      .h #apps .chips { --alinha: flex-start; }
+
+      /* Agente de IA */
+      .quem { display: flex; align-items: center; gap: 24px; }
+      .quem i { display: grid; place-items: center; width: 96px; height: 96px; border-radius: 50%; background: #fff; color: var(--marca); font: 700 46px var(--titulo); font-style: normal; }
+      .quem b { display: block; font-size: 42px; font-weight: 700; letter-spacing: -0.02em; }
+      .quem small { display: block; margin-top: 2px; font-size: 28px; font-weight: 500; color: #b8bdd8; }
+      .balao { padding: 28px 38px; font-size: 44px; font-weight: 600; line-height: 1.26; letter-spacing: -0.015em; white-space: nowrap; box-shadow: 0 24px 50px rgb(0 0 0 / 0.35); }
+      .balao.cliente { background: #fff; color: var(--tinta); border-radius: 42px 42px 42px 12px; }
+      .balao.agente { background: var(--marca); color: #fff; border-radius: 42px 42px 12px 42px; height: 212px; }
+      .balao .etiqueta { display: flex; align-items: center; gap: 12px; margin-bottom: 8px; font-size: 24px; font-weight: 700; letter-spacing: 0.08em; color: #d9d3ff; }
+      .balao .etiqueta::before { content: ""; width: 14px; height: 14px; border-radius: 50%; background: #4ade80; }
+      .balao .cursor-texto { width: 4px; }
+      .digitando { display: flex; gap: 14px; padding: 34px 40px; border-radius: 42px 42px 12px 42px; background: var(--marca); }
+      .digitando i { width: 20px; height: 20px; border-radius: 50%; background: #fff; }
+      .marcada { padding: 36px 40px; border-radius: 44px; background: #fff; color: var(--tinta); box-shadow: 0 40px 90px rgb(0 0 0 / 0.45); }
+      .marcada .linha { display: flex; align-items: center; gap: 28px; }
+      .marcada .visto { flex: none; display: grid; place-items: center; width: 100px; height: 100px; border-radius: 50%; background: #e3f6ea; }
+      .marcada h3 { font: 700 52px var(--titulo); letter-spacing: -0.04em; line-height: 1.1; }
+      .marcada p { margin-top: 4px; font-size: 32px; font-weight: 500; color: var(--apagado); }
+      .selos { display: inline-grid; margin-top: 26px; }
+      .selo { grid-area: 1 / 1; justify-self: start; display: inline-flex; align-items: center; gap: 12px; height: 62px; padding: 0 28px; border-radius: 999px; font-size: 29px; font-weight: 700; white-space: nowrap; }
+      .selo.espera { background: #fdf1d8; color: #9a6400; }
+      .selo.certo { background: #e3f6ea; color: #14803b; }
+
+      /* Automações */
+      .no { display: flex; gap: 24px; padding: 32px; border-radius: 34px; background: #fff; box-shadow: 0 0 0 3px var(--linha), 0 20px 50px rgb(24 41 71 / 0.08); }
+      .h .no { flex-direction: column; align-items: flex-start; }
+      .v .no { flex-direction: row; align-items: center; }
+      .no.ligado { box-shadow: 0 0 0 4px var(--marca), 0 26px 60px rgb(87 69 203 / 0.25); }
+      .no .ic { flex: none; display: grid; place-items: center; width: 96px; height: 96px; border-radius: 28px; background: var(--suave); }
+      .no .ic svg path { fill: none; stroke: var(--marca); stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+      .no.ligado .ic { background: var(--marca); }
+      .no.ligado .ic svg path { stroke: #fff; }
+      .no b { display: block; font-size: 36px; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; }
+      .no small { display: block; margin-top: 6px; font-size: 27px; font-weight: 500; color: var(--apagado); white-space: nowrap; }
+      .no .ok { position: absolute; right: 26px; top: 26px; display: grid; place-items: center; width: 58px; height: 58px; border-radius: 50%; background: var(--ok); }
+      .ligacoes { position: absolute; left: 0; top: 0; }
+      .ligacoes path { fill: none; stroke: var(--marca); stroke-width: 6; stroke-linecap: round; }
+      .faixa { text-align: center; font-family: var(--titulo); font-size: 64px; font-weight: 700; letter-spacing: -0.04em; white-space: nowrap; }
+
+      /* Mosaico de projetos */
+      .tile { position: absolute; border-radius: 20px; overflow: hidden; box-shadow: 0 26px 60px rgb(0 0 0 / 0.45); }
+      .tile img { display: block; width: 100%; aspect-ratio: 1.951; object-fit: cover; object-position: top; }
+      .tile.seu { display: grid; place-items: center; background: linear-gradient(140deg, #7363e6, var(--marca) 55%, var(--marca-2)); color: #fff; font: 700 44px/1.05 var(--titulo); letter-spacing: -0.04em; text-align: center; }
+
+      /* Final */
+      #final .nome { margin-top: 44px; font: 700 124px/1.05 var(--titulo); letter-spacing: -0.055em; white-space: nowrap; }
+      #final .servicos { display: flex; flex-wrap: wrap; justify-content: center; gap: 14px; margin-top: 36px; }
+      .h #final .servicos { max-width: 1600px; }
+      .v #final .servicos { max-width: 900px; }
+      #final .servicos span { height: 66px; padding: 0 28px; display: grid; place-items: center; border-radius: 999px; background: var(--suave); color: var(--marca); font-size: 30px; font-weight: 700; white-space: nowrap; }
+      #final .site { margin-top: 64px; padding: 32px 60px; border-radius: 999px; background: var(--tinta); color: #fff; font-size: 56px; font-weight: 700; letter-spacing: -0.02em; white-space: nowrap; }
+      #final .convite { display: flex; align-items: center; gap: 16px; margin-top: 42px; font-size: 44px; font-weight: 700; color: #14803b; white-space: nowrap; }
+
+      /* Cursor e o anel do clique */
+      .seta { position: absolute; left: 0; top: 0; width: 64px; height: 64px; z-index: 9; filter: drop-shadow(0 8px 12px rgb(0 0 0 / 0.4)); }
+      .clique { position: absolute; left: 0; top: 0; width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 50%; border: 6px solid var(--marca); opacity: 0; z-index: 8; }
+      .escuro .clique { border-color: #fff; }
+    </style>
+  </head>
+  <body>
+    <div id="root">
+
+      <!-- 1. Abertura: quadrados da marca se abrem do centro, se fecham e deixam o "t." -->
+      <section id="abertura" class="cena escuro" data-dur="8" data-musica="intro">
+        <div class="camera">
+          <div id="pixels"></div>
+          <div class="centro-abs"><span class="logo-q grande" data-b="4.9" data-fx="pop" data-d="0.6" data-som="boom">t.</span></div>
+        </div>
+      </section>
+
+      <!-- 2. Assinatura: o nome se revela com uma luz passando -->
+      <section id="assinatura" class="cena marca" data-dur="8">
+        <div class="camera">
+          <div class="pilha">
+            <h1 class="nome-grande revela" data-r0="0.2" data-r1="1.7">Thierry <br class="so-v">Araújo<i class="luz"></i></h1>
+            <p class="tagline" data-b="2.3" data-fx="pop">Do site ao agente de IA.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="cena escuro" data-dur="4" data-musica="pausa">
+        <p class="frase palavras" data-b="0.2" data-passo="0.36">Seu negócio <br class="so-v">no ar<br class="so-h"> e no<br class="so-v"> <em>automático.</em></p>
+      </section>
+
+      <!-- 3. Sites -->
+      <section id="c1" class="cena escuro conceito" data-dur="4">
+        <div class="camera">
+          <div class="rotulo" data-b="0" data-fx="fade" data-som="none"><i></i><b>serviço</b><span>01/05</span></div>
+          <div class="conceito-icone"><svg viewBox="0 0 120 120">
+            <path pathLength="1" data-traco="0.2,1.3" d="M20 20h80a10 10 0 0 1 10 10v60a10 10 0 0 1-10 10H20a10 10 0 0 1-10-10V30a10 10 0 0 1 10-10z"/>
+            <path pathLength="1" data-traco="0.7,1.4" d="M10 42h100"/><path pathLength="1" data-traco="1,1.6" d="M26 60h44M26 74h28"/></svg></div>
+          <div class="conceito-texto"><h2><span data-digita="SITES" data-b0="0.2" data-b1="0.9"></span></h2><p data-b="1.3">Landing pages e sites completos</p></div>
+        </div>
+      </section>
+
+      <section id="sites" class="cena claro" data-dur="8">
+        <div class="camera">
+          <div class="card lateral pos" style="--xh:120px;--yh:300px;--wh:620px;--xv:140px;--yv:380px;--wv:800px" data-b="3" data-fx="esquerda"><img src="../../public/portfolio/solek-morais.webp" alt=""></div>
+          <div class="card lateral pos" style="--xh:1180px;--yh:300px;--wh:620px;--xv:140px;--yv:900px;--wv:800px" data-b="3.4" data-fx="direita"><img src="../../public/portfolio/romulo-tuan.webp" alt=""></div>
+          <div class="card principal pos" style="--xh:410px;--yh:210px;--wh:1100px;--xv:60px;--yv:560px;--wv:960px" data-b="0" data-fx="pop" data-som="none"><img data-video="emile" alt=""></div>
+          <div class="botao-flutua por-cima pos" style="--xh:1130px;--yh:716px;--xv:470px;--yv:1010px" data-b="1.2" data-fx="pop" data-liga="2.6">
+            <span data-b="1.2" data-fx="fade" data-sai="2.6" data-som="none">Agendar pelo WhatsApp</span>
+            <span data-b="2.6" data-fx="pop" data-som="ding"><svg width="40" height="40" viewBox="0 0 24 24"><path d="M4.5 12.5l5 5L19.5 7" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>Conversa aberta</span>
+          </div>
+          <div class="chips pos" style="--xh:0px;--yh:850px;--wh:1920px;--xv:60px;--yv:1370px;--wv:960px">
+            <span data-b="4.6">Pensado para o celular</span><span data-b="5">WhatsApp integrado</span><span data-b="5.4">Domínio .com.br incluso</span>
+          </div>
+          <span class="clique"></span>
+          <svg class="seta" viewBox="0 0 24 24"><path d="M4 2l15 9-6.5 1.6L9 19z" fill="#111" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="rotulo" data-b="0.3" data-fx="baixo" data-som="none"><i></i><b>sites e landing pages</b></div>
+      </section>
+
+      <!-- 4. Catálogos -->
+      <section id="c2" class="cena marca conceito" data-dur="4">
+        <div class="camera">
+          <div class="rotulo" data-b="0" data-fx="fade" data-som="none"><i></i><b>serviço</b><span>02/05</span></div>
+          <div class="conceito-icone"><svg viewBox="0 0 120 120">
+            <path pathLength="1" data-traco="0.2,1.3" d="M26 42h68l-6 60H32z"/><path pathLength="1" data-traco="0.8,1.5" d="M44 42v-8a16 16 0 0 1 32 0v8"/></svg></div>
+          <div class="conceito-texto"><h2><span data-digita="CATÁLOGOS" data-b0="0.2" data-b1="1.1"></span></h2><p data-b="1.3">Vitrine online com pedido no WhatsApp</p></div>
+        </div>
+      </section>
+
+      <section id="catalogo" class="cena escuro" data-dur="8">
+        <div class="camera">
+          <div class="card principal pos" style="--xh:120px;--yh:210px;--wh:1040px;--xv:60px;--yv:250px;--wv:960px" data-b="0" data-fx="pop" data-som="none"><img data-video="arouche" data-ini="2.4" alt=""></div>
+          <div class="produto por-cima pos" style="--xh:1230px;--yh:150px;--wh:560px;--xv:60px;--yv:790px;--wv:960px" data-b="0.5" data-fx="cima">
+            <div class="foto"></div>
+            <div>
+              <h4>Conjunto Rendado</h4>
+              <small>Tamanho</small>
+              <div class="tamanhos"><span>P</span><span class="m" data-liga="2.4" data-som-liga="tick">M</span><span>G</span></div>
+              <div class="pedir" data-liga="3.8"><span data-b="0.5" data-fx="fade" data-sai="3.8" data-som="none">Pedir no WhatsApp</span><span data-b="3.8" data-fx="pop" data-som="none">Abrindo o WhatsApp…</span></div>
+            </div>
+          </div>
+          <div class="bolha-wa pos" style="--xh:560px;--yh:700px;--wh:560px;--xv:380px;--yv:1190px;--wv:640px" data-b="4.4" data-fx="pop" data-som="pop">
+            <div class="de"><svg width="28" height="28" viewBox="0 0 32 32"><path fill="#128c3e" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.6a10.6 10.6 0 0 1-5.4-1.5l-.4-.2-3.9 1 1-3.8-.2-.4A10.6 10.6 0 1 1 16 26.6z"/></svg>Mensagem pronta para a loja</div>
+            <div class="texto"><span data-digita="Olá! Quero o Conjunto|Rendado, tamanho M." data-b0="4.6" data-b1="6.1"></span></div>
+            <div class="rodape"><span data-b="6.5" data-fx="fade" data-som="ding">agora</span><svg data-b="6.5" data-fx="fade" data-som="none" width="34" height="22" viewBox="0 0 34 22"><path d="M2 12l6 6L20 4M14 18L28 4" fill="none" stroke="#53bdeb" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+          </div>
+          <span class="clique"></span>
+          <svg class="seta" viewBox="0 0 24 24"><path d="M4 2l15 9-6.5 1.6L9 19z" fill="#111" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="rotulo" data-b="0.3" data-fx="baixo" data-som="none"><i></i><b>catálogos online</b></div>
+      </section>
+
+      <!-- 5. Apps -->
+      <section id="c3" class="cena claro conceito" data-dur="4">
+        <div class="camera">
+          <div class="rotulo" data-b="0" data-fx="fade" data-som="none"><i></i><b>serviço</b><span>03/05</span></div>
+          <div class="conceito-icone"><svg viewBox="0 0 120 120">
+            <path pathLength="1" data-traco="0.2,1.3" d="M40 8h40a9 9 0 0 1 9 9v86a9 9 0 0 1-9 9H40a9 9 0 0 1-9-9V17a9 9 0 0 1 9-9z"/><path pathLength="1" data-traco="0.9,1.5" d="M52 98h16"/><path pathLength="1" data-traco="1,1.6" d="M44 30h32M44 44h22"/></svg></div>
+          <div class="conceito-texto"><h2><span data-digita="APPS" data-b0="0.2" data-b1="0.8"></span></h2><p data-b="1.3">Sistemas que instalam no celular</p></div>
+        </div>
+      </section>
+
+      <section id="apps" class="cena marca" data-dur="8">
+        <div class="camera">
+          <div class="card tela-agenda pos" style="--xh:120px;--yh:180px;--wh:860px;--xv:60px;--yv:290px;--wv:900px;z-index:2" data-b="0" data-fx="pop" data-som="none"><img data-video="agenda-emi" alt=""></div>
+          <div class="card tela-iatf pos" style="--xh:940px;--yh:430px;--wh:860px;--xv:120px;--yv:820px;--wv:900px;z-index:3" data-b="1" data-fx="direita"><img data-video="protocolo-iatf" data-v0="1" alt=""></div>
+          <div class="toast pos" style="--xh:640px;--yh:120px;--xv:330px;--yv:230px" data-b="1.8" data-fx="pop" data-som="notif">
+            <i><svg width="40" height="40" viewBox="0 0 24 24"><path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 20a2 2 0 0 0 4 0" fill="none" stroke="#5745cb" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg></i>
+            <div><b>Lembrete de consulta</b><small>Hoje às 14h · paciente avisado</small></div>
+          </div>
+          <div class="toast pos" style="--xh:860px;--yh:820px;--xv:60px;--yv:1240px" data-b="4.2" data-fx="pop" data-som="notif">
+            <i><svg width="40" height="40" viewBox="0 0 24 24"><path d="M7 3h7l4 4v14H7zM14 3v4h4M10 13h6M10 17h4" fill="none" stroke="#5745cb" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg></i>
+            <div><b>Relatório em PDF pronto</b><small>Gerado no celular, sem internet</small></div>
+          </div>
+          <div class="chips pos" style="--xh:120px;--yh:690px;--wh:760px;--xv:60px;--yv:1390px;--wv:960px;justify-content:var(--alinha,center)">
+            <span data-b="5.6">Instala no celular como app</span><span data-b="6">Funciona até sem internet</span>
+          </div>
+        </div>
+        <div class="rotulo" data-b="0.3" data-fx="baixo" data-som="none"><i></i><b>apps e sistemas</b></div>
+      </section>
+
+      <!-- 6. Agentes de IA -->
+      <section id="c4" class="cena claro conceito" data-dur="4">
+        <div class="camera">
+          <div class="rotulo" data-b="0" data-fx="fade" data-som="none"><i></i><b>serviço</b><span>04/05</span></div>
+          <div class="conceito-icone"><svg viewBox="0 0 120 120">
+            <path pathLength="1" data-traco="0.2,1.3" d="M18 22h84a8 8 0 0 1 8 8v46a8 8 0 0 1-8 8H54l-24 18V84H18a8 8 0 0 1-8-8V30a8 8 0 0 1 8-8z"/>
+            <path pathLength="1" data-traco="0.9,1.6" d="M60 36l4.5 11.5L76 52l-11.5 4.5L60 68l-4.5-11.5L44 52l11.5-4.5z"/></svg></div>
+          <div class="conceito-texto"><h2><span data-digita="AGENTES|DE IA" data-b0="0.2" data-b1="1.2"></span></h2><p data-b="1.4">Atendem, respondem e agendam 24h</p></div>
+        </div>
+      </section>
+
+      <section id="ia" class="cena escuro" data-dur="8">
+        <div class="camera">
+          <div class="quem pos" style="--xh:520px;--yh:110px;--xv:100px;--yv:300px" data-b="0"><i>A</i><div><b>Ana Souza</b><small>WhatsApp · 23:04</small></div></div>
+          <div class="balao cliente m1 pos" style="--xh:520px;--yh:240px;--xv:100px;--yv:440px" data-b="0.4" data-fx="pop" data-som="pop">Oi! Tem horário amanhã?</div>
+          <div class="digitando pos" style="--xh:1240px;--yh:390px;--xv:820px;--yv:590px" data-b="1.3" data-fx="pop" data-sai="2.4" data-som="none"><i></i><i></i><i></i></div>
+          <div class="balao agente pos" style="--xh:720px;--yh:390px;--wh:680px;--xv:300px;--yv:590px;--wv:680px" data-b="2.4" data-fx="cima" data-d="0.35">
+            <div class="etiqueta">AGENTE DE IA</div>
+            <span data-digita="Tenho sim, Ana!|Amanhã às 14h ou 16h30?" data-b0="2.6" data-b1="4.2"></span>
+          </div>
+          <div class="balao cliente m2 pos" style="--xh:520px;--yh:632px;--xv:100px;--yv:850px" data-b="4.7" data-fx="pop" data-som="pop">Às 14h, por favor!</div>
+          <div class="marcada pos" style="--xh:520px;--yh:770px;--wh:880px;--xv:100px;--yv:1000px;--wv:880px" data-b="5.5" data-fx="pop" data-d="0.6">
+            <div class="linha">
+              <span class="visto"><svg width="56" height="56" viewBox="0 0 24 24"><path pathLength="1" data-traco="6.2,6.8" d="M4.5 12.5l5 5L19.5 7" fill="none" stroke="#16a34a" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+              <div><h3>Consulta marcada</h3><p>Amanhã · 14:00 · Ana Souza</p></div>
+            </div>
+            <div class="selos"><span class="selo espera" data-b="5.7" data-fx="fade" data-sai="6.2" data-som="none">agendando…</span><span class="selo certo" data-b="6.2" data-fx="pop" data-som="ding">confirmada na agenda</span></div>
+          </div>
+        </div>
+        <div class="rotulo" data-b="0.3" data-fx="baixo" data-som="none"><i></i><b>agentes de IA</b></div>
+      </section>
+
+      <!-- 7. Automações -->
+      <section id="c5" class="cena marca conceito" data-dur="4">
+        <div class="camera">
+          <div class="rotulo" data-b="0" data-fx="fade" data-som="none"><i></i><b>serviço</b><span>05/05</span></div>
+          <div class="conceito-icone"><svg viewBox="0 0 120 120">
+            <path pathLength="1" data-traco="0.2,0.9" d="M16 28a12 12 0 1 0 24 0a12 12 0 1 0-24 0M80 60a12 12 0 1 0 24 0a12 12 0 1 0-24 0M16 92a12 12 0 1 0 24 0a12 12 0 1 0-24 0"/>
+            <path pathLength="1" data-traco="0.8,1.6" d="M40 32l40 22M80 66l-40 22"/></svg></div>
+          <div class="conceito-texto"><h2><span data-digita="AUTOMAÇÕES" data-b0="0.2" data-b1="1.2"></span></h2><p data-b="1.4">Planilha, e-mail e relatório sozinhos</p></div>
+        </div>
+      </section>
+
+      <section id="auto" class="cena claro" data-dur="6">
+        <div class="camera">
+          <svg class="ligacoes so-h" width="1920" height="1080" viewBox="0 0 1920 1080"><path pathLength="1" data-traco="1,1.7" d="M612 540H708"/><path pathLength="1" data-traco="2.2,2.9" d="M1212 540H1308"/></svg>
+          <svg class="ligacoes so-v" width="1080" height="1920" viewBox="0 0 1080 1920"><path pathLength="1" data-traco="1,1.7" d="M540 592V768"/><path pathLength="1" data-traco="2.2,2.9" d="M540 952V1128"/></svg>
+          <div class="no pos" id="n1" style="--xh:120px;--yh:400px;--wh:480px;--xv:110px;--yv:420px;--wv:860px" data-b="0.2" data-liga="0.8">
+            <span class="ic"><svg width="56" height="56" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 9h16M8 13h5M8 16h3"/></svg></span>
+            <div><b>Novo contato no site</b><small>Formulário enviado às 23:12</small></div>
+            <span class="ok" data-b="0.8" data-fx="pop" data-som="blip"><svg width="32" height="32" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          </div>
+          <div class="no pos" id="n2" style="--xh:720px;--yh:400px;--wh:480px;--xv:110px;--yv:780px;--wv:860px" data-b="1.5" data-liga="2">
+            <span class="ic"><svg width="56" height="56" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 9.5h16M4 15h16M10 4v16"/></svg></span>
+            <div><b>Planilha atualizada</b><small>Linha nova, sem digitar nada</small></div>
+            <span class="ok" data-b="2" data-fx="pop" data-som="blip"><svg width="32" height="32" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          </div>
+          <div class="no pos" id="n3" style="--xh:1320px;--yh:400px;--wh:480px;--xv:110px;--yv:1140px;--wv:860px" data-b="2.7" data-liga="3.2">
+            <span class="ic"><svg width="56" height="56" viewBox="0 0 24 24"><path d="M3 6h18v12H3zM3 7l9 6 9-6"/></svg></span>
+            <div><b>E-mail enviado</b><small>Resposta na hora, 24 horas</small></div>
+            <span class="ok" data-b="3.2" data-fx="pop" data-som="ding"><svg width="32" height="32" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          </div>
+          <p class="faixa pos" style="--xh:0px;--yh:780px;--wh:1920px;--xv:0px;--yv:1400px;--wv:1080px" data-b="3.9">Sem ninguém <em>clicar em nada.</em></p>
+        </div>
+        <div class="rotulo" data-b="0.3" data-fx="baixo" data-som="none"><i></i><b>automações</b></div>
+      </section>
+
+      <!-- 8. Projetos reais (mosaico montado pelo script) -->
+      <section id="mosaico" class="cena indigo" data-dur="6">
+        <div class="camera" id="tiles"></div>
+        <div class="rotulo" data-b="0" data-fx="baixo" data-som="none"><i></i><b>projetos reais, no ar</b></div>
+      </section>
+
+      <section class="cena marca" data-dur="4" data-musica="pausa">
+        <p class="frase palavras" data-b="0.2" data-passo="0.42">E vídeos <br class="so-v">como <em>este</em><br>também.</p>
+      </section>
+
+      <!-- 9. Final -->
+      <section id="final" class="cena claro" data-dur="8" data-musica="final">
+        <div class="camera">
+          <div class="pilha">
+            <span class="logo-q medio" data-b="0" data-fx="pop" data-som="boom">t.</span>
+            <p class="nome" data-b="0.6">Thierry Araújo</p>
+            <div class="servicos"><span data-b="1.2" data-som="tick">Sites</span><span data-b="1.45" data-som="tick">Catálogos</span><span data-b="1.7" data-som="tick">Apps</span><span data-b="1.95" data-som="tick">Agentes de IA</span><span data-b="2.2" data-som="tick">Automações</span></div>
+            <span class="site" data-b="2.8" data-fx="pop" data-pulsa="3.8">thierryaraujodev.com.br</span>
+            <p class="convite" data-b="3.4"><svg width="52" height="52" viewBox="0 0 32 32"><path fill="#16a34a" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.6a10.6 10.6 0 0 1-5.4-1.5l-.4-.2-3.9 1 1-3.8-.2-.4A10.6 10.6 0 1 1 16 26.6zm5.8-7.9c-.3-.2-1.9-.9-2.2-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7 0a8.7 8.7 0 0 1-4.3-3.8c-.3-.6.3-.5.9-1.7.1-.2 0-.4 0-.6l-1-2.4c-.3-.6-.5-.5-.7-.5h-.6a1.2 1.2 0 0 0-.9.4 3.6 3.6 0 0 0-1.1 2.7 6.3 6.3 0 0 0 1.3 3.3 14.4 14.4 0 0 0 5.5 4.9c2 .9 2.8.9 3.8.8a3.2 3.2 0 0 0 2.1-1.5 2.6 2.6 0 0 0 .2-1.5c-.1-.1-.3-.2-.6-.4z"/></svg>Peça seu orçamento no WhatsApp</p>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <script src="../out/servicos/telas/telas.js"></script>
+    <script>
+      // ---------- ajuste deste vídeo ----------
+      const BPM = 120                 // a trilha sugerida e a sintetizada estão em 120 batidas por minuto
+      window.FPS = 60                 // 60 fica mais liso; 30 gera na metade do tempo
+      const PASTA_TELAS = '../out/servicos/telas'   // quadros das gravações do portfólio (preparar.sh)
+      const V = new URLSearchParams(location.search).get('formato') === 'vertical'
+
+      // Câmera por cena: [batida, alvo, zoom, dx, dy]. Alvo é um seletor dentro da cena (o centro da peça),
+      // 'centro' (o meio da tela) ou [fração x, fração y]. Cena com .camera sem entrada aqui ganha um zoom lento.
+      const CAMERAS = {
+        abertura: [[0, 'centro', 1], [4.8, 'centro', 1.05], [5, 'centro', 1], [8, 'centro', 1.06]],
+        assinatura: [[0, 'centro', 1.1], [8, 'centro', 1]],
+        sites: V
+          ? [[0, '.principal', 1.18, -180, -80], [1.2, '.principal', 1.22, -160, -60], [2.1, '.botao-flutua', 1.2], [3, '.botao-flutua', 1.22], [4.2, 'centro', 1, 0, -60], [8, 'centro', 1.04, 0, -60]]
+          : [[0, '.principal', 1.22, -260, -120], [1.2, '.principal', 1.26, -240, -100], [2.1, '.botao-flutua', 1.22, -120, 0], [3, '.botao-flutua', 1.24, -120, 0], [4.2, 'centro', 1], [8, 'centro', 1.04]],
+        catalogo: V
+          ? [[0, '.principal', 1.12], [1.8, '.tamanhos', 1.2, 160, 0], [3.1, '.pedir', 1.2], [4.3, 'centro', 1.05, 0, 200], [6.6, 'centro', 1, 0, -130], [8, 'centro', 1.03, 0, -130]]
+          : [[0, '.produto', 1.2, -120, 0], [1.8, '.tamanhos', 1.26, -200, 0], [3.1, '.pedir', 1.26, -200, 0], [4.3, '.bolha-wa', 1.1, 200, -60], [6.6, 'centro', 1], [8, 'centro', 1.03]],
+        apps: V
+          ? [[0, '.tela-agenda', 1.16], [2.6, '.tela-agenda', 1.18, 0, -40], [3.4, '.tela-iatf', 1.16], [5, '.tela-iatf', 1.18, 0, 60], [6, 'centro', 1, 0, -60], [8, 'centro', 1.03, 0, -60]]
+          : [[0, '.tela-agenda', 1.22, 60, -40], [2.6, '.tela-agenda', 1.26, 60, -40], [3.4, '.tela-iatf', 1.2], [5, '.tela-iatf', 1.22], [6, 'centro', 1], [8, 'centro', 1.03]],
+        ia: V
+          ? [[0, '.m1', 1.2, 70, 60], [1.4, '.m1', 1.24, 70, 100], [2.3, '.agente', 1.16, -120, 0], [4.4, '.agente', 1.18, -120, 80], [5.4, '.marcada', 1.12, 0, -80], [7, 'centro', 1, 0, -200], [8, 'centro', 1.03, 0, -200]]
+          : [[0, '.m1', 1.3, 160, 40], [1.4, '.m1', 1.34, 160, 80], [2.3, '.agente', 1.22, -100, 0], [4.4, '.agente', 1.24, -100, 80], [5.4, '.marcada', 1.2, 0, -60], [7, 'centro', 1], [8, 'centro', 1.03]],
+        auto: V
+          ? [[0, 'centro', 1.12, 0, -260], [1.5, 'centro', 1.12, 0, -60], [2.7, 'centro', 1.12, 0, 120], [3.8, 'centro', 1, 0, -80], [6, 'centro', 1.03, 0, -80]]
+          : [[0, '#n1', 1.3, 120, 0], [1.5, '#n2', 1.3], [2.7, '#n3', 1.3, -120, 0], [3.8, 'centro', 1], [6, 'centro', 1.03]],
+        mosaico: V ? [[0, 'centro', 1.12, 0, 90], [6, 'centro', 1, 0, 90]] : [[0, 'centro', 1.14, 0, 40], [6, 'centro', 1, 0, 40]],
+      }
+      // Cursor: por onde passa [batida, seletor, dx, dy] e em que batidas clica.
+      const CURSOR = {
+        sites: { caminho: [[1.6, '.botao-flutua', 320, 260], [2.4, '.botao-flutua', 10, 14]], cliques: [2.6] },
+        catalogo: { caminho: [[1.4, '.tamanhos .m', 300, 260], [2.25, '.tamanhos .m', 4, 10], [2.8, '.tamanhos .m', 4, 10], [3.6, '.pedir', 60, 12]], cliques: [2.4, 3.8] },
+      }
+      // Sons que não saem dos atributos: por cena, [batida, tipo, {extras}]
+      const SONS_EXTRA = {
+        abertura: [...Array.from({ length: 12 }, (_, k) => [0.2 + k * 0.13, 'blip', { nota: k }]), [3.2, 'reverso', { dur: 1.6 }]],
+      }
+      // Coisas próprias de uma cena: function (cena, batidaLocal) {}
+      const EXTRAS = {
+        abertura(cena, lb) {             // quadrados entram do centro para fora e saem de fora para dentro
+          for (const px of cena.querySelectorAll('.px')) {
+            const d = Number(px.dataset.d)
+            const a = 0.2 + d * 1.5, c = 3.2 + (1 - d) * 1.4
+            const e1 = pop((lb - a) * BATIDA / 0.35), e2 = sair((lb - c) * BATIDA / 0.28)
+            const s = lb < a ? 0 : e1 * (1 - e2)
+            px.style.transform = `translate(${px.dataset.tx * e2}px, ${px.dataset.ty * e2}px) scale(${Math.max(0, s)})`
+            px.style.opacity = s > 0.01 ? 1 : 0
+          }
+        },
+        ia(cena, lb) {                   // os três pontinhos de "digitando"
+          cena.querySelectorAll('.digitando i').forEach((ponto, k) => {
+            const onda = Math.max(0, Math.sin(lb * 7 - k * 1.1))
+            ponto.style.transform = `translateY(${-10 * onda}px)`
+            ponto.style.opacity = 0.45 + 0.55 * onda
+          })
+        },
+      }
+
+      // ---------- montagem do que depende do formato ----------
+      const raiz = document.documentElement
+      raiz.classList.add(V ? 'v' : 'h')
+      const LARGURA = window.LARGURA = V ? 1080 : 1920, ALTURA = window.ALTURA = V ? 1920 : 1080
+      for (const el of [raiz, document.body, document.getElementById('root')]) { el.style.width = LARGURA + 'px'; el.style.height = ALTURA + 'px' }
+      const TELAS = window.TELAS || {}
+      if (!window.TELAS) console.error('Faltam os quadros das telas: rode video/servicos/preparar.sh')
+
+      { // abertura: grade de quadrados da cor da marca
+        const C = 120, cx = LARGURA / 2, cy = ALTURA / 2, max = Math.hypot(cx, cy), cores = ['#5745cb', '#394fb1', '#7f70f0', '#a99cff']
+        const caixa = document.getElementById('pixels')
+        for (let y = 0; y < Math.ceil(ALTURA / C); y++) for (let x = 0; x < Math.ceil(LARGURA / C); x++) {
+          if ((x + y) % 2) continue
+          const px = x * C + C / 2, py = y * C + C / 2
+          const el = document.createElement('i')
+          el.className = 'px'
+          Object.assign(el.style, { left: x * C + 10 + 'px', top: y * C + 10 + 'px', width: C - 20 + 'px', height: C - 20 + 'px', background: cores[(x * 7 + y * 3) % 4] })
+          el.dataset.d = (Math.hypot(px - cx, py - cy) / max).toFixed(3)
+          el.dataset.tx = ((cx - px) * 0.35).toFixed(1); el.dataset.ty = ((cy - py) * 0.35).toFixed(1)
+          caixa.append(el)
+        }
+      }
+      { // mosaico: as miniaturas dos projetos do portfólio (app/utils/site.ts), entrando do centro para fora
+        const nomes = ['emile', 'solek-morais', 'endhos', 'raphael-solek', 'romulo-tuan', 'arouche', 'agenda-emi', 'louise-reis', 'cw-imports', 'protocolo-iatf', 'prumo']
+        const [cols, w, gap, y0] = V ? [2, 450, 24, 300] : [4, 400, 28, 220]
+        const h = w / 1.951, x0 = (LARGURA - cols * w - (cols - 1) * gap) / 2
+        const linhas = Math.ceil(12 / cols), cxm = x0 + (cols * w + (cols - 1) * gap) / 2, cym = y0 + (linhas * h + (linhas - 1) * gap) / 2
+        const caixa = document.getElementById('tiles')
+        for (let i = 0; i < 12; i++) {
+          const x = x0 + (i % cols) * (w + gap), y = y0 + Math.floor(i / cols) * (h + gap)
+          const d = Math.hypot(x + w / 2 - cxm, y + h / 2 - cym) / Math.hypot(cxm - x0, cym - y0)
+          const el = document.createElement('div')
+          el.className = 'tile' + (i === 11 ? ' seu' : '')
+          Object.assign(el.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' })
+          if (i < 11) { el.innerHTML = `<img src="../../public/portfolio/${nomes[i]}.webp" alt="">`; el.dataset.b = (0.15 + d * 1.6).toFixed(2); el.dataset.som = 'tick' }
+          else { el.innerHTML = 'o próximo<br>é o seu'; el.dataset.b = '2.4'; el.dataset.som = 'pop' }
+          el.dataset.fx = 'pop'
+          caixa.append(el)
+        }
+      }
+
+      // ---------- motor ----------
+      const BATIDA = 60 / BPM
+      const CENAS = [...document.querySelectorAll('.cena')]
+      let soma = 0
+      for (const c of CENAS) { c.dataset.ini = soma; soma += Number(c.dataset.dur); c.dataset.fim = soma }
+      window.DURACAO = soma * BATIDA
+      window.BPM = BPM
+      window.CENAS_TEMPOS = CENAS.map(c => ({ id: c.id, ini: Number(c.dataset.ini) * BATIDA, fim: Number(c.dataset.fim) * BATIDA, musica: c.dataset.musica || '', conceito: c.classList.contains('conceito') }))
+
+      const limite = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v))
+      const sair = p => 1 - Math.pow(1 - limite(p), 3)
+      const vaiEVolta = (p) => { p = limite(p); return p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2 }
+      const pop = (p) => { p = limite(p); const c = 1.7; return 1 + (c + 1) * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2) }
+      const visivel = el => el.getClientRects().length > 0
+
+      // Frases: cada palavra vira um item que entra na sua vez
+      for (const frase of document.querySelectorAll('.palavras')) {
+        let b = Number(frase.dataset.b)
+        const passo = Number(frase.dataset.passo || 0.4)
+        const quebrar = (no, dentroDeEm) => {
+          for (const filho of [...no.childNodes]) {
+            if (filho.nodeType === 3) {
+              const pedaco = document.createDocumentFragment()
+              for (const parte of filho.textContent.split(/(\s+)/)) {
+                if (!parte) continue
+                if (/^\s+$/.test(parte)) { pedaco.append(' '); continue }
+                const w = document.createElement('span')
+                w.className = 'w'; w.dataset.b = b.toFixed(3); w.dataset.fx = 'palavra'; b += passo
+                if (dentroDeEm) { const em = document.createElement('em'); em.textContent = parte; w.append(em) } else w.textContent = parte
+                pedaco.append(w)
+              }
+              filho.replaceWith(pedaco)
+            } else if (filho.tagName === 'EM') {
+              quebrar(filho, true); filho.replaceWith(...filho.childNodes)
+            } else if (filho.tagName !== 'BR') {
+              filho.dataset.b = b.toFixed(3); filho.dataset.fx = 'pop'; b += passo
+            }
+          }
+        }
+        quebrar(frase, false)
+        delete frase.dataset.b
+        frase.style.opacity = 1
+      }
+
+      function entre(quadros, b) {
+        if (b <= quadros[0][0]) return quadros[0]
+        for (let i = 1; i < quadros.length; i++) {
+          if (b <= quadros[i][0]) {
+            const a = quadros[i - 1], z = quadros[i]
+            const p = vaiEVolta((b - a[0]) / (z[0] - a[0]))
+            return a.map((v, k) => v + (z[k] - v) * p)
+          }
+        }
+        return quadros.at(-1)
+      }
+
+      // Alvos por seletor viram coordenadas na primeira chamada (com as fontes carregadas e nada transformado)
+      let CAM = null, CUR = null
+      function ponto(cena, alvo, dx = 0, dy = 0) {
+        if (alvo === 'centro') return [LARGURA / 2 + dx, ALTURA / 2 + dy]
+        if (Array.isArray(alvo)) return [alvo[0] * LARGURA + dx, alvo[1] * ALTURA + dy]
+        const el = [...cena.querySelectorAll(alvo)].find(visivel)
+        if (!el) throw new Error(`Alvo "${alvo}" não encontrado na cena ${cena.id}`)
+        const r = el.getBoundingClientRect()
+        return [r.left + r.width / 2 + dx, r.top + r.height / 2 + dy]
+      }
+      function resolver() {
+        CAM = {}; CUR = {}
+        for (const cena of CENAS) {
+          if (!cena.querySelector('.camera')) continue
+          const lista = CAMERAS[cena.id] || [[0, 'centro', 1.05], [Number(cena.dataset.dur), 'centro', 1]]
+          CAM[cena.id || cena.dataset.ini] = lista.map(([b, alvo, z, dx, dy]) => [b, ...ponto(cena, alvo, dx, dy), z])
+          const cur = CURSOR[cena.id]
+          if (cur) CUR[cena.id] = { cliques: cur.cliques, caminho: cur.caminho.map(([b, alvo, dx, dy]) => [b, ...ponto(cena, alvo, dx, dy)]) }
+        }
+        calcularSons()
+      }
+
+      // Lista de efeitos sonoros (em segundos) tirada dos próprios atributos: o audio.cjs lê window.SONS
+      function calcularSons() {
+        const S = []
+        CENAS.forEach((c, i) => {
+          const T = b => (Number(c.dataset.ini) + b) * BATIDA
+          const add = (b, tipo, extra = {}) => S.push({ t: Math.max(0, T(b)), tipo, ...extra })
+          if (i > 0) add(-0.04, 'whoosh', { forte: c.classList.contains('conceito') ? 1 : 0 })
+          for (const el of c.querySelectorAll('[data-b]')) {
+            if (!visivel(el)) continue
+            const som = el.dataset.som ?? (el.classList.contains('w') ? 'tick' : el.dataset.fx === 'pop' ? 'pop' : el.dataset.fx === 'fade' ? 'none' : 'swish')
+            if (som !== 'none') add(Number(el.dataset.b), som)
+          }
+          for (const el of c.querySelectorAll('[data-digita]')) {
+            if (!visivel(el)) continue
+            const txt = el.dataset.digita.replace(/\|/g, ''), b0 = Number(el.dataset.b0), b1 = Number(el.dataset.b1)
+            ;[...txt].forEach((ch, k) => { if (ch !== ' ') add(b0 + (b1 - b0) * (k + 0.5) / txt.length, 'tecla') })
+          }
+          for (const el of c.querySelectorAll('[data-traco]')) {
+            if (!visivel(el)) continue
+            const [b0, b1] = el.dataset.traco.split(',').map(Number)
+            add(b0, 'traco', { dur: (b1 - b0) * BATIDA })
+          }
+          for (const el of c.querySelectorAll('.revela')) add(Number(el.dataset.r0), 'traco', { dur: (Number(el.dataset.r1) - Number(el.dataset.r0)) * BATIDA, forte: 1 })
+          for (const el of c.querySelectorAll('[data-som-liga]')) if (visivel(el)) add(Number(el.dataset.liga), el.dataset.somLiga)
+          if (CURSOR[c.id]) CURSOR[c.id].cliques.forEach(b => add(b, 'clique'))
+          for (const [b, tipo, extra] of SONS_EXTRA[c.id] || []) add(b, tipo, extra)
+        })
+        S.sort((a, b) => a.t - b.t)
+        window.SONS = S.filter((s, i) => !S.slice(Math.max(0, i - 6), i).some(o => o.tipo === s.tipo && s.t - o.t < 0.05))
+      }
+
+      const ENTRADAS = {
+        cima: e => `translateY(${(1 - e) * 44}px)`,
+        baixo: e => `translateY(${(e - 1) * 40}px)`,
+        direita: e => `translateX(${(1 - e) * 90}px)`,
+        esquerda: e => `translateX(${(e - 1) * 90}px)`,
+        fade: () => 'none',
+      }
+
+      function desenharItem(el, lb) {
+        const fx = el.dataset.fx || 'cima'
+        const p = ((lb - Number(el.dataset.b)) * BATIDA) / Number(el.dataset.d || 0.5)
+        let opacidade = sair(p * 1.6)
+        if (el.dataset.sai && lb >= Number(el.dataset.sai)) opacidade = 0
+        el.style.opacity = opacidade
+        let pulso = 1
+        if (el.dataset.pulsa && lb > Number(el.dataset.pulsa)) pulso = 1 + 0.045 * Math.pow(1 - (lb % 1), 3)
+        if (fx === 'palavra') {
+          const e = sair(p)
+          el.style.transform = `translateY(${(1 - e) * 0.5}em) rotate(${(1 - e) * 7}deg)`
+          el.style.filter = e < 1 ? `blur(${(1 - e) * 10}px)` : 'none'
+        } else if (fx === 'pop') el.style.transform = `scale(${(p <= 0 ? 0.6 : 0.6 + 0.4 * pop(p)) * pulso})`
+        else el.style.transform = ENTRADAS[fx](sair(p)) + (pulso !== 1 ? ` scale(${pulso})` : '')
+      }
+
+      function desenharCena(cena, t, promessas) {
+        const lb = t / BATIDA - Number(cena.dataset.ini)
+        const ativa = lb >= 0 && t / BATIDA < Number(cena.dataset.fim)
+        cena.style.visibility = ativa ? 'visible' : 'hidden'
+        if (!ativa) return
+        for (const el of cena.querySelectorAll('[data-b]')) desenharItem(el, lb)
+        for (const el of cena.querySelectorAll('[data-digita]')) {
+          const texto = el.dataset.digita
+          const b0 = Number(el.dataset.b0)
+          const p = limite((lb - b0) / (Number(el.dataset.b1) - b0))
+          const n = Math.round(texto.length * p)
+          const pisca = p >= 1 || p <= 0 ? Math.floor(lb * 2) % 2 === 0 : true
+          el.innerHTML = texto.slice(0, n).replace(/ /g, '&nbsp;').replace(/\|/g, '<br>') + `<i class="cursor-texto" style="opacity:${pisca ? 1 : 0}"></i>`
+        }
+        for (const el of cena.querySelectorAll('[data-liga]')) el.classList.toggle('ligado', lb >= Number(el.dataset.liga))
+        for (const el of cena.querySelectorAll('[data-traco]')) {
+          const [b0, b1] = el.dataset.traco.split(',').map(Number)
+          el.style.strokeDasharray = 1
+          el.style.opacity = lb > b0 ? 1 : 0
+          el.style.strokeDashoffset = 1 - vaiEVolta((lb - b0) / (b1 - b0))
+        }
+        for (const el of cena.querySelectorAll('.revela')) {   // revela da esquerda para a direita, com a luz na borda
+          const p = vaiEVolta((lb - Number(el.dataset.r0)) / (Number(el.dataset.r1) - Number(el.dataset.r0)))
+          el.style.clipPath = `inset(-20% ${(1 - p) * 100}% -20% -20%)`
+          const luz = el.querySelector('.luz')
+          if (luz) { luz.style.left = p * 100 + '%'; luz.style.opacity = p > 0 && p < 1 ? 1 : 0 }
+        }
+        for (const img of cena.querySelectorAll('img[data-video]')) {   // telas reais: o quadro da gravação naquele instante
+          const nome = img.dataset.video, n = TELAS[nome] || 1
+          const seg = Math.max(0, (lb - Number(img.dataset.v0 || 0)) * BATIDA) + Number(img.dataset.ini || 0)
+          const src = `${PASTA_TELAS}/${nome}/${String(Math.min(n, Math.floor(seg * 30) + 1)).padStart(4, '0')}.jpg`
+          if (img.dataset.atual !== src) { img.dataset.atual = src; img.src = src; promessas.push(img.decode().catch(() => {})) }
+        }
+        const camera = cena.querySelector('.camera')
+        const cam = CAM[cena.id || cena.dataset.ini]
+        if (camera && cam) {
+          const [, x, y, z] = entre(cam, lb)
+          camera.style.transform = `translate(${LARGURA / 2 - x * z}px, ${ALTURA / 2 - y * z}px) scale(${z})`
+        }
+        const cursor = CUR[cena.id]
+        if (cursor) {
+          const [, x, y] = entre(cursor.caminho, lb)
+          const seta = cena.querySelector('.seta'), anel = cena.querySelector('.clique')
+          const ultimo = cursor.cliques.at(-1)
+          const perto = Math.min(...cursor.cliques.map(c => Math.abs(lb - c)))
+          seta.style.opacity = sair((lb - cursor.caminho[0][0]) * 3) * (lb > ultimo + 1.2 ? 1 - sair((lb - ultimo - 1.2) * 2) : 1)
+          seta.style.transform = `translate(${x}px, ${y}px) scale(${1 - 0.18 * Math.max(0, 1 - perto / 0.25)})`
+          const desde = Math.min(...cursor.cliques.map(c => (lb >= c ? lb - c : 99))) / 0.9
+          anel.style.opacity = desde < 1 ? 1 - desde : 0
+          anel.style.transform = `translate(${x + 6}px, ${y + 4}px) scale(${0.3 + sair(desde) * 0.9})`
+        }
+        EXTRAS[cena.id]?.(cena, lb)
+      }
+
+      window.setTime = async (t) => {
+        if (!CAM) { await document.fonts.ready; resolver() }
+        const promessas = []
+        for (const cena of CENAS) desenharCena(cena, t, promessas)
+        await Promise.all(promessas)
+      }
+    </script>
+  </body>
+</html>

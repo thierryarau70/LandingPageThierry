@@ -68,3 +68,17 @@ node render.cjs --trilha ../out/agentes-sites/trilha.wav --saida ../out/agentes-
 ```
 
 As cenas ficam em `reels-agentes-sites/index.html`: cada `<section>` dura `data-dur` batidas e os tempos dos itens (`data-b`) também são em batidas. As mesmas durações estão em `CENAS`, no `trilha.mjs`; mudou uma, mude a outra. Nada é gravado da tela: a página desenha o quadro de cada instante (`window.setTime`) e o `render.cjs` fotografa e junta com o ffmpeg, então não use `transition`, `animation` nem `setTimeout`. `window.FPS = 30` gera na metade do tempo, para testar. As fontes (Space Grotesk e Inter, licença OFL) ficam em `fontes/`. Clientes, conversas e números das telas são de exemplo; o prazo e o endereço do site vêm de `app/utils/offer.ts` e do `nuxt.config.ts`.
+
+## Vídeo de serviços (horizontal e vertical)
+
+Vídeo de ~48 s no estilo de lançamento de marca, mostrando os cinco serviços com as telas reais do portfólio: abertura com quadrados da marca que se fecham no "t.", o nome se revelando, "Seu negócio no ar e no automático", e para cada serviço um cartão "serviço 01/05" com a palavra digitada e o ícone desenhado, seguido de uma cena de uso: **sites** (gravação do site da Dra. Emile, com o cursor clicando em "Agendar pelo WhatsApp"), **catálogos** (gravação da Arouche, com o cursor escolhendo o tamanho e a mensagem pronta no WhatsApp), **apps** (Agenda Emi e Protocolo IATF, com lembrete e relatório em PDF), **agentes de IA** (conversa que vira consulta marcada) e **automações** (contato do site → planilha → e-mail). Fecha com o mosaico dos 11 projetos, "E vídeos como este também." e o contato.
+
+Os efeitos sonoros (whoosh nos cortes, pop nas entradas, teclas na digitação, clique do mouse, sino nas confirmações, notificação nos avisos) saem dos próprios atributos das cenas, então acompanham qualquer mudança de tempo. A trilha é sintetizada a 120 batidas por minuto; qualquer música de 120 BPM corta na batida.
+
+```bash
+bash video/servicos/gerar.sh                    # quadros das telas, áudio e os dois vídeos
+FORMATOS=vertical bash video/servicos/gerar.sh  # só um formato
+```
+
+Saídas em `video/out/servicos/`: `servicos-horizontal.mp4` (1920×1080), `servicos-vertical.mp4` (1080×1920), as versões `-so-efeitos.mp4` (sem trilha, para pôr outra música por baixo) e os áudios separados (`musica-*.wav`, `efeitos-*.wav`, `mix-*.wav`). As cenas ficam em `servicos/index.html` (`?formato=vertical` mostra a versão vertical); peças com a classe `.pos` têm uma posição para cada formato. O `preparar.sh` extrai os quadros das gravações de `public/portfolio/*.mp4`. Para conferir antes de gerar: `node video/servicos/render.cjs --formato vertical --quadros cenas --saida video/out/servicos/quadros`. Clientes, conversas e mensagens das cenas recriadas são de exemplo.
+
