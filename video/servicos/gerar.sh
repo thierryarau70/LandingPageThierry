@@ -16,7 +16,7 @@ for f in ${FORMATOS:-horizontal vertical}; do
     DUR=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$O/efeitos-$f.wav")
     TRILHA="$O/mix-musica-$f.wav"
     ffmpeg -v error -y -ss "${INICIO:-0}" -t "$DUR" -i "$MUSICA" -i "$O/efeitos-$f.wav" -filter_complex \
-      "[0:a]aresample=44100,volume=${VOLUME_MUSICA:-0.5},afade=t=in:d=0.05,afade=t=out:st=$(echo "$DUR - 2" | bc):d=2[m];[1:a]volume=${VOLUME_EFEITOS:-2.2}[e];[m][e]amix=inputs=2:normalize=0,alimiter=limit=0.95[a]" \
+      "[0:a]aresample=44100,volume=${VOLUME_MUSICA:-0.5},afade=t=in:d=0.05,afade=t=out:st=$(echo "$DUR - 2" | bc):d=2[m];[1:a]volume=${VOLUME_EFEITOS:-1.1}[e];[m][e]amix=inputs=2:normalize=0,alimiter=limit=0.95[a]" \
       -map "[a]" -ac 2 -ar 44100 "$TRILHA"
   fi
   node render.cjs --formato "$f" --trilha "$TRILHA" --saida "$O/servicos-$f.mp4"

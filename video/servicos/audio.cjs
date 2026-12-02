@@ -13,6 +13,9 @@ const fs = require('node:fs')
 
 const arg = (nome) => { const i = process.argv.indexOf(`--${nome}`); return i === -1 ? null : process.argv[i + 1] }
 const FORMATO = arg('formato') ?? 'horizontal'
+// --efeitos poucos (padrão): só os que marcam momentos — whoosh nas trocas de seção, impacto do logo, clique e sino.
+// --efeitos todos: também teclas, ticks, traços, pops e impactos dos títulos.
+const POUCOS = (arg('efeitos') ?? 'poucos') === 'poucos'
 const SAIDA = path.resolve(arg('saida') ?? path.join(__dirname, '..', 'out', 'servicos'))
 
 ;(async () => {
@@ -164,7 +167,8 @@ const SAIDA = path.resolve(arg('saida') ?? path.join(__dirname, '..', 'out', 'se
     },
   }
   const contagem = {}
-  for (const s of sons) {
+  const manter = s => !POUCOS || (s.tipo === 'whoosh' && s.forte) || ['clique', 'boom', 'ding'].includes(s.tipo)
+  for (const s of sons.filter(manter)) {
     if (!EFEITOS[s.tipo]) { console.warn('Efeito desconhecido:', s.tipo); continue }
     EFEITOS[s.tipo](s.t, s)
     contagem[s.tipo] = (contagem[s.tipo] || 0) + 1
