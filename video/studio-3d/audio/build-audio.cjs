@@ -13,7 +13,8 @@ const SAIDA = path.resolve(process.argv[2] ?? path.join(__dirname, '..', '..', '
 const FR = AUDIO_META.freeze
 
 const buf = () => [new Float32Array(N), new Float32Array(N)]
-const M = buf(), REV = buf(), E = buf(), EREV = buf()
+const M = buf(), REV = buf()
+let E = buf(), EREV = buf()   // camada de efeitos ativa (trocada para gerar a versão "poucos")
 let seed = 1234567
 const noise = () => { seed = (seed * 1664525 + 1013904223) >>> 0; return seed / 2147483648 - 1 }
 const hz = m => 440 * 2 ** ((m - 69) / 12)
@@ -150,6 +151,13 @@ const fx = {
 }
 const count = {}
 for (const c of cues()) { if (!fx[c.type]) throw new Error('efeito desconhecido ' + c.type); fx[c.type](c); count[c.type] = (count[c.type] || 0) + 1 }
+// camada "poucos": só os efeitos que marcam a história, para ir por baixo de uma música escolhida
+const POUCOS = new Set(['ping', 'impact', 'snap', 'lock', 'whoosh', 'clack', 'signature'])
+const [ETUDO, EREVTUDO] = [E, EREV]
+const EP = buf(), EPREV = buf()
+E = EP; EREV = EPREV
+for (const c of cues()) if (POUCOS.has(c.type)) fx[c.type](c)
+E = ETUDO; EREV = EREVTUDO
 
 // ---------------- reverb (Schroeder/Freeverb simplificado) ----------------
 function reverb(src, dst, room = 0.84, damp = 0.3, wet = 1) {
@@ -164,6 +172,7 @@ function reverb(src, dst, room = 0.84, damp = 0.3, wet = 1) {
 }
 reverb(REV, M, 0.86, 0.35, 1)
 reverb(EREV, E, 0.84, 0.3, 1)
+reverb(EPREV, EP, 0.84, 0.3, 1)
 
 // ---------------- gravação ----------------
 function wav(name, srcs) {
@@ -180,5 +189,5 @@ function wav(name, srcs) {
   fs.writeFileSync(path.join(SAIDA, name), b)
 }
 fs.mkdirSync(SAIDA, { recursive: true })
-wav('musica.wav', [[M, 1]]); wav('efeitos.wav', [[E, 1]]); wav('mix.wav', [[M, 1], [E, 0.8]])
+wav('musica.wav', [[M, 1]]); wav('efeitos.wav', [[E, 1]]); wav('efeitos-poucos.wav', [[EP, 1]]); wav('mix.wav', [[M, 1], [E, 0.8]])
 console.log('áudio pronto em', SAIDA, count)
