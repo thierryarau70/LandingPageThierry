@@ -58,7 +58,7 @@ export class KineticTitle {
     const chrome = smoothstep(2.2, 2.8, t) * (1 - smoothstep(21.7, 22.0, t))
     if (chrome > 0) {
       const sc = SCENE_LIST.find(s => t >= s.a && t < s.b) ?? SCENE_LIST[0]
-      const px = 19 * u, top = m + px
+      const px = 22 * u, top = m + px
       mono(ctx, COPY.title, m, top, px, P.carbon, chrome)
       mono(ctx, `0${sc.n} / 06`, W - m, top, px, P.carbon, chrome, 'right')
       ctx.globalAlpha = chrome * 0.5; ctx.fillStyle = P.carbon
@@ -91,7 +91,7 @@ export class KineticTitle {
     })
     // aviso conceitual
     { const k = smoothstep(16.3, 16.8, t) * (1 - smoothstep(21.6, 21.9, t))
-      mono(ctx, COPY.concept, vert ? W / 2 : W - m, H - m, 18 * u, P.carbon, k, vert ? 'center' : 'right') }
+      mono(ctx, COPY.concept, vert ? W / 2 : W - m, H - m, 22 * u, P.carbon, k, vert ? 'center' : 'right') }
     // --- afirmação final (sobre o escuro)
     { const px = tp * (vert ? 0.98 : 0.9), y0 = vert ? H * 0.16 : H * 0.17
       if (t > CLAIM.l1 - 0.05 && t < CLAIM.out + 0.4) {
@@ -115,17 +115,17 @@ export class KineticTitle {
       // régua 1px desenhando
       ctx.fillStyle = P.concrete; ctx.globalAlpha = 0.55
       ctx.fillRect(x0, y0 + lh + 34 * u, lw * ease.inOutCubic(invLerp(LOCKUP + 0.4, LOCKUP + 1.0, t)), Math.max(1, u)); ctx.globalAlpha = 1
-      const sp = vert ? 23 * u : 19 * u
+      const sp = vert ? 28 * u : 22 * u
       const ax = lk.align === 'center' ? W * lk.x : x0, al: CanvasTextAlign = lk.align === 'center' ? 'center' : 'left'
       const sk = ease.outCubic(invLerp(SERVICES_T, SERVICES_T + 0.5, t))
       const services = vert ? COPY.services.split(' · ') : [COPY.services]
-      services.forEach((s, i) => mono(ctx, s + (vert && i < services.length - 1 ? '' : ''), ax, y0 + lh + 84 * u + i * sp * 1.7 + (1 - sk) * 10 * u, sp, P.concrete, sk * clamp(sk * 3 - i * 0.5), al))
+      services.forEach((s, i) => mono(ctx, s + (vert && i < services.length - 1 ? '' : ''), ax, y0 + lh + 84 * u + i * sp * 1.7 + (1 - sk) * 10 * u, sp, P.paper, 0.9 * sk * clamp(sk * 3 - i * 0.5), al))
       const uk = ease.outCubic(invLerp(URL_T, URL_T + 0.5, t))
-      const yU = y0 + lh + 84 * u + services.length * sp * 1.7 + 40 * u
+      const yU = y0 + lh + 84 * u + services.length * sp * 1.7 + 44 * u
       setFont(ctx, 'Space Grotesk', 500, (vert ? 34 : 33) * u, -0.01); ctx.textAlign = al; ctx.fillStyle = P.paper; ctx.globalAlpha = uk
       ctx.fillText(COPY.url, ax, yU + (1 - uk) * 10 * u)
-      ctx.fillStyle = P.concrete; setFont(ctx, 'Space Grotesk', 500, (vert ? 26 : 24) * u, -0.01)
-      ctx.fillText(COPY.handle, ax, yU + 44 * u + (1 - uk) * 10 * u)
+      ctx.fillStyle = P.paper; setFont(ctx, 'Space Grotesk', 500, (vert ? 30 : 27) * u, -0.01)
+      ctx.fillText(COPY.handle, ax, yU + 48 * u + (1 - uk) * 10 * u)
       ctx.globalAlpha = 1; ctx.textAlign = 'left'
     }
   }

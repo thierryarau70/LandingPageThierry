@@ -5,7 +5,7 @@ import { clamp, ease, invLerp } from '../core/math'
 
 type C = CanvasRenderingContext2D
 // tinta mais escura que a da tela: a face impressa recebe luz, reflexo e tone mapping, que clareiam o preto
-const P = { ...PALETTE, carbon: '#000000', inkSoft: '#2B2925' }
+const P = { ...PALETTE, carbon: '#000000', inkSoft: '#1E1C19' }
 
 export function fitText(ctx: C, text: string, family: string, weight: number, px: number, maxW: number, track = 0) {
   let s = px
@@ -36,7 +36,7 @@ export function drawNotification(ctx: C, W: number, H: number, from: string, tex
   const pad = H * 0.17, ic = H - pad * 2
   channelGlyph(ctx, from, pad, pad, ic)
   const x0 = pad * 2 + ic, maxW = W - x0 - pad * 1.4
-  setFont(ctx, 'IBM Plex Mono', 500, H * 0.105, 0.08); ctx.fillStyle = P.inkSoft; ctx.textBaseline = 'alphabetic'
+  setFont(ctx, 'IBM Plex Mono', 500, H * 0.125, 0.06); ctx.fillStyle = P.inkSoft; ctx.textBaseline = 'alphabetic'
   ctx.fillText(from, x0, pad + H * 0.12)
   ctx.textAlign = 'right'; ctx.fillText('AGORA', W - pad, pad + H * 0.12); ctx.textAlign = 'left'
   const fs = fitText(ctx, text, 'Manrope', 700, H * (main ? 0.2 : 0.19), maxW, -0.01)
@@ -50,10 +50,10 @@ export function drawFlowNode(ctx: C, W: number, H: number, i: number, label: str
   ctx.clearRect(0, 0, W, H)
   ctx.fillStyle = P.card; ctx.fillRect(0, 0, W, H)
   const pad = H * 0.2
-  setFont(ctx, 'IBM Plex Mono', 500, H * 0.13, 0.08); ctx.fillStyle = P.inkSoft
+  setFont(ctx, 'IBM Plex Mono', 500, H * 0.15, 0.06); ctx.fillStyle = P.inkSoft
   ctx.fillText(`0${i + 1}`, pad, pad + H * 0.12)
   const fs = fitText(ctx, label, 'Space Grotesk', 600, H * 0.25, W - pad * 2 - H * 0.3, -0.02)
-  setFont(ctx, 'Space Grotesk', 600, fs, -0.02); ctx.fillStyle = on > 0.5 ? P.carbon : '#4A4741'
+  setFont(ctx, 'Space Grotesk', 600, fs, -0.02); ctx.fillStyle = on > 0.5 ? P.carbon : '#2B2925'
   ctx.fillText(label, pad, H - pad - H * 0.02)
   // marcador: quadrado vazado → preenchido laranja
   const s = H * 0.16, x = W - pad - s, y = pad
@@ -67,11 +67,11 @@ export function drawModule(ctx: C, W: number, H: number, idx: number, p: number,
   ctx.clearRect(0, 0, W, H)
   ctx.fillStyle = P.card; ctx.fillRect(0, 0, W, H)
   const pad = H * 0.09, u = H / 100
-  setFont(ctx, 'IBM Plex Mono', 500, 5.2 * u, 0.08); ctx.fillStyle = P.inkSoft
+  setFont(ctx, 'IBM Plex Mono', 500, 6 * u, 0.06); ctx.fillStyle = P.inkSoft
   ctx.fillText(`0${idx + 1} / ${m.title.toUpperCase()}`, pad, pad + 4 * u)
   setFont(ctx, 'Space Grotesk', 600, 10.5 * u, -0.02); ctx.fillStyle = P.carbon
   ctx.fillText(m.title, pad, pad + 19 * u)
-  setFont(ctx, 'Manrope', 600, 6 * u, 0); ctx.fillStyle = P.inkSoft
+  setFont(ctx, 'Manrope', 700, 7.4 * u, 0); ctx.fillStyle = P.inkSoft
   ctx.fillText(m.sub, pad + ctx.measureText(' ').width + measure(ctx, m.title, 10.5 * u), pad + 19 * u)
   // status "ao vivo"
   const live = power > 0.5 && p > 0
@@ -86,16 +86,16 @@ export function drawModule(ctx: C, W: number, H: number, idx: number, p: number,
         const y = row(top + i * (bh / 3), bh / 3, a(0.1 + i * 0.12)), done = p > 0.9 + i * 0.45
         ctx.fillStyle = '#e9e5dd'; ctx.fillRect(pad, y + 1 * u, 9 * u, 9 * u)
         ctx.fillStyle = '#cfcac0'; ctx.fillRect(pad + 13 * u, y + 2 * u, bw * 0.38, 2.6 * u); ctx.fillStyle = '#e3dfd7'; ctx.fillRect(pad + 13 * u, y + 6.5 * u, bw * 0.28, 2.2 * u)
-        setFont(ctx, 'IBM Plex Mono', 500, 4.2 * u, 0.06); ctx.textAlign = 'right'
-        ctx.fillStyle = done ? P.carbon : '#5E5A53'; ctx.fillText(done ? 'RESPONDIDO' : 'NA FILA', W - pad, y + 7 * u); ctx.textAlign = 'left'
-        if (done) { ctx.fillStyle = P.signal; ctx.fillRect(W - pad - 30 * u, y + 3.6 * u, 2.4 * u, 2.4 * u) }
+        setFont(ctx, 'IBM Plex Mono', 500, 5 * u, 0.04); ctx.textAlign = 'right'
+        ctx.fillStyle = done ? P.carbon : '#3A3732'; ctx.fillText(done ? 'RESPONDIDO' : 'NA FILA', W - pad, y + 7 * u); ctx.textAlign = 'left'
+        if (done) { setFont(ctx, 'IBM Plex Mono', 500, 5 * u, 0.04); const tw = ctx.measureText('RESPONDIDO').width; ctx.fillStyle = P.signal; ctx.fillRect(W - pad - tw - 4.4 * u, y + 3.8 * u, 2.4 * u, 2.4 * u) }
       }
       break
     }
     case 'pipeline': {
       const cols = ['NOVO', 'CONTATO', 'PROPOSTA', 'FECHADO'], cw = bw / 4
-      setFont(ctx, 'IBM Plex Mono', 500, 3.6 * u, 0.06)
-      cols.forEach((c, i) => { ctx.globalAlpha = a(i * 0.08); ctx.fillStyle = '#4A4741'; ctx.fillText(c, pad + i * cw, top + 3 * u); ctx.fillStyle = '#f0ede6'; ctx.fillRect(pad + i * cw, top + 6 * u, cw - 2.5 * u, bh - 6 * u) })
+      setFont(ctx, 'IBM Plex Mono', 500, 4.4 * u, 0.04)
+      cols.forEach((c, i) => { ctx.globalAlpha = a(i * 0.08); ctx.fillStyle = '#2B2925'; ctx.fillText(c, pad + i * cw, top + 3 * u); ctx.fillStyle = '#f0ede6'; ctx.fillRect(pad + i * cw, top + 6 * u, cw - 2.5 * u, bh - 6 * u) })
       ctx.globalAlpha = 1
       const blocks = [[0, 0], [0, 1], [1, 0], [2, 0], [3, 0]]
       blocks.forEach(([c, r]) => { ctx.globalAlpha = a(0.2 + c * 0.08); ctx.fillStyle = '#d9d4ca'; ctx.fillRect(pad + c * cw + 1.6 * u, top + 8 * u + r * 11 * u, cw - 5.7 * u, 9 * u) })
@@ -113,7 +113,7 @@ export function drawModule(ctx: C, W: number, H: number, idx: number, p: number,
         if (done) { ctx.fillStyle = P.carbon; ctx.fillRect(pad + 1.9 * u, y + 2.9 * u, 3 * u, 3 * u) }
         ctx.fillStyle = done ? '#cfcac0' : '#b3ada2'; ctx.fillRect(pad + 11 * u, y + 3.3 * u, bw * (0.42 + 0.08 * (i % 2)), 2.4 * u)
         ctx.fillStyle = '#ece8e0'; ctx.fillRect(W - pad - 9 * u, y + 1 * u, 9 * u, 7 * u)
-        setFont(ctx, 'IBM Plex Mono', 500, 3.6 * u, 0.04); ctx.fillStyle = P.inkSoft; ctx.fillText(['AB', 'CD', 'EF', 'GH'][i], W - pad - 7.6 * u, y + 5.9 * u)
+        setFont(ctx, 'IBM Plex Mono', 500, 4.4 * u, 0.02); ctx.fillStyle = P.inkSoft; ctx.fillText(['AB', 'CD', 'EF', 'GH'][i], W - pad - 7.6 * u, y + 5.9 * u)
       }
       break
     }
@@ -123,32 +123,32 @@ export function drawModule(ctx: C, W: number, H: number, idx: number, p: number,
       const run = ((t * 0.9) % 1)
       for (let i = 0; i < n; i++) { const x = pad + gap * (i + 0.5); ctx.globalAlpha = a(i * 0.1); ctx.fillStyle = P.card; ctx.fillRect(x - 5 * u, cy - 5 * u, 10 * u, 10 * u); ctx.strokeStyle = P.carbon; ctx.strokeRect(x - 5 * u, cy - 5 * u, 10 * u, 10 * u) }
       ctx.globalAlpha = p > 0.4 ? 1 : 0; ctx.fillStyle = P.signal; ctx.fillRect(pad + 4 * u + run * (bw - 8 * u) - 1.6 * u, cy - 1.6 * u, 3.2 * u, 3.2 * u)
-      ctx.globalAlpha = a(0.3); setFont(ctx, 'IBM Plex Mono', 500, 3.6 * u, 0.06); ctx.fillStyle = '#4A4741'
+      ctx.globalAlpha = a(0.3); setFont(ctx, 'IBM Plex Mono', 500, 4.4 * u, 0.04); ctx.fillStyle = '#2B2925'
       ctx.fillText('GATILHO → AÇÃO → AVISO', pad, top + bh - 1 * u)
       break
     }
     case 'agenda': {
       const days = ['S', 'T', 'Q', 'Q', 'S'], cw = bw / 5
-      setFont(ctx, 'IBM Plex Mono', 500, 3.8 * u, 0.06)
-      days.forEach((d, i) => { ctx.globalAlpha = a(i * 0.05); ctx.fillStyle = '#4A4741'; ctx.fillText(d, pad + i * cw, top + 3 * u); ctx.fillStyle = '#f0ede6'; ctx.fillRect(pad + i * cw, top + 6 * u, cw - 2 * u, bh - 6 * u) })
+      setFont(ctx, 'IBM Plex Mono', 500, 4.6 * u, 0.04)
+      days.forEach((d, i) => { ctx.globalAlpha = a(i * 0.05); ctx.fillStyle = '#2B2925'; ctx.fillText(d, pad + i * cw, top + 3 * u); ctx.fillStyle = '#f0ede6'; ctx.fillRect(pad + i * cw, top + 6 * u, cw - 2 * u, bh - 6 * u) })
       const slots = [[0, 0.1, 0.25], [1, 0.4, 0.2], [2, 0.05, 0.3], [3, 0.55, 0.25], [4, 0.2, 0.2], [1, 0.05, 0.2], [3, 0.1, 0.3]]
       slots.forEach(([c, y, h], i) => { ctx.globalAlpha = a(0.3 + i * 0.16); ctx.fillStyle = i === 3 ? P.carbon : '#d3cec4'; ctx.fillRect(pad + c * cw + 1.2 * u, top + 7.5 * u + y * (bh - 9 * u), cw - 4.4 * u, h * (bh - 9 * u)) })
       break
     }
     case 'ai': {
       ctx.globalAlpha = a(0.05); ctx.fillStyle = '#f0ede6'; ctx.fillRect(pad, top, bw, 13 * u)
-      setFont(ctx, 'Manrope', 600, 4.6 * u, 0); ctx.fillStyle = P.inkSoft
+      setFont(ctx, 'Manrope', 700, 5.4 * u, 0); ctx.fillStyle = P.inkSoft
       const msg = '“Oi! Queria um orçamento para…”', shown = Math.floor(clamp((p - 0.2) / 0.9) * msg.length)
       ctx.fillText(msg.slice(0, shown), pad + 3 * u, top + 8.4 * u)
       const tags = ['ORÇAMENTO', 'NOVO LEAD', 'PRIORIDADE']
-      setFont(ctx, 'IBM Plex Mono', 500, 3.8 * u, 0.06)
+      setFont(ctx, 'IBM Plex Mono', 500, 4.6 * u, 0.04)
       let x = pad
       tags.forEach((tg, i) => {
         const k = ease.outCubic(invLerp(1.2 + i * 0.3, 1.5 + i * 0.3, p)); const w = ctx.measureText(tg).width + 6 * u
         ctx.globalAlpha = k; ctx.fillStyle = i === 0 ? P.carbon : '#e6e2d9'; ctx.fillRect(x, top + 19 * u, w, 8.5 * u)
         ctx.fillStyle = i === 0 ? P.paper : P.carbon; ctx.fillText(tg, x + 3 * u, top + 24.6 * u); x += w + 2.5 * u
       })
-      ctx.globalAlpha = a(0.4); ctx.fillStyle = '#4A4741'; ctx.fillText(p > 1.2 ? 'CLASSIFICADO' : 'CLASSIFICANDO…', pad, top + bh - 1 * u)
+      ctx.globalAlpha = a(0.4); ctx.fillStyle = '#2B2925'; ctx.fillText(p > 1.2 ? 'CLASSIFICADO' : 'CLASSIFICANDO…', pad, top + bh - 1 * u)
       if (p > 1.2) { ctx.fillStyle = P.signal; ctx.fillRect(pad + ctx.measureText('CLASSIFICADO').width + 2 * u, top + bh - 4 * u, 2.4 * u, 2.4 * u) }
       break
     }
@@ -157,4 +157,4 @@ export function drawModule(ctx: C, W: number, H: number, idx: number, p: number,
   // energia (desligar na revelação): véu escuro
   if (power < 1) { ctx.fillStyle = `rgba(28,28,28,${(1 - power) * 0.92})`; ctx.fillRect(0, 0, W, H) }
 }
-function measure(ctx: C, s: string, px: number) { setFont(ctx, 'Space Grotesk', 600, px, -0.02); const w = ctx.measureText(s).width; setFont(ctx, 'Manrope', 600, px * 0.57, 0); return w }
+function measure(ctx: C, s: string, px: number) { setFont(ctx, 'Space Grotesk', 600, px, -0.02); const w = ctx.measureText(s).width; setFont(ctx, 'Manrope', 700, 7.4 * px / 10.5, 0); return w }
