@@ -65,8 +65,9 @@ baixo que o drop; o `trilha.py` sobe essa introdução para a abertura não fica
 `estudio/` gera `thierry-studio-estudio-reels.mp4` (vertical, 30 s): a tela de um notebook filmada no escuro, com um
 estúdio de edição e o filme tocando no palco, com o som do filme. A interface é cenário; o que ela mostra sai do
 filme: os quadros, as 6 cenas e seus tempos, os 57 eventos de som (registro e marcas na linha do tempo), as linhas de
-`src/timeline.ts` que acendem quando cada evento acontece, os textos, a paleta e a onda da trilha. Os cursores
-representam as frentes do trabalho (câmera, luz, som, animação, tipografia), não agentes separados.
+`src/timeline.ts` que acendem quando cada evento acontece, os textos, a paleta e a onda da trilha. Os 10 cursores
+representam as frentes do trabalho (câmera, luz, som, animação, tipografia, materiais, composição, ritmo, revisão e
+render), não agentes separados; no fecho eles não param em cima do logo.
 
 ```bash
 bash video/studio-3d/estudio/gerar.sh

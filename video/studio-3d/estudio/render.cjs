@@ -23,12 +23,22 @@ const pacote = esbuild.buildSync({ stdin: { contents: "export * from './src/conf
 const m = new Module('filme'); m._compile(pacote, path.join(RAIZ, 'filme.cjs'))
 const F = m.exports, COPY = F.COPY
 
+// zonas da tela (coordenadas da interface 1680×1050) por onde cada cursor circula; o palco aparece repetido nas
+// frentes que mexem na imagem, para elas passarem mais tempo em cima do filme
+const PALCO = [450, 95, 815, 745], CENAS = [30, 85, 390, 380], PALETA_Z = [30, 430, 390, 465], ONDA_MINI = [30, 500, 390, 540]
+const CODIGO_Z = [880, 100, 1640, 440], CAMADAS_Z = [870, 500, 1220, 760], REGISTRO_Z = [1260, 500, 1650, 760]
+const T_CENAS = [112, 852, 1640, 874], T_TEXTO = [112, 890, 1640, 908], T_ONDA = [112, 925, 1640, 1020], TRANSPORTE = [30, 790, 400, 820]
 const FRENTES = [
-  { nome: 'câmera', cor: '#FF6A2B', zonas: [[440, 90, 820, 330], [30, 85, 390, 380]], faz: ['plano fechado', 'travelling', 'congelada', 'órbita', 'chicote', 'revelação'] },
-  { nome: 'luz', cor: '#F5D06F', zonas: [[30, 430, 390, 465], [440, 90, 820, 740], [30, 85, 390, 380]], faz: ['estúdio claro', 'sombras suaves', 'sombras suaves', 'reflexos', 'reflexos', 'varredura no metal'] },
-  { nome: 'som', cor: '#7FD1AE', zonas: [[112, 925, 1640, 1020], [30, 500, 390, 540], [1260, 500, 1650, 760]], faz: ['ar', 'notificações', 'fita parando', 'ímã e impacto', 'passagens', 'assinatura'] },
-  { nome: 'animação', cor: '#9DB4FF', zonas: [[112, 852, 1640, 874], [880, 100, 1640, 440]], faz: ['despertar', 'reações', 'sobrecarga', 'encaixes', 'fluxo', 'giro'] },
-  { nome: 'tipografia', cor: '#F3F0EA', zonas: [[870, 500, 1220, 760], [112, 890, 1640, 908]], faz: ['HUD', 'mensagens', 'título', 'módulos', 'verbos', 'lockup'] },
+  { nome: 'câmera', cor: '#FF6A2B', zonas: [PALCO, PALCO, PALCO, CENAS] },
+  { nome: 'luz', cor: '#F5D06F', zonas: [PALCO, PALCO, PALETA_Z] },
+  { nome: 'som', cor: '#7FD1AE', zonas: [T_ONDA, ONDA_MINI, REGISTRO_Z, PALCO] },
+  { nome: 'animação', cor: '#9DB4FF', zonas: [PALCO, PALCO, T_CENAS, CODIGO_Z] },
+  { nome: 'tipografia', cor: '#F3F0EA', zonas: [PALCO, PALCO, CAMADAS_Z, T_TEXTO] },
+  { nome: 'materiais', cor: '#C9A7FF', zonas: [PALCO, PALCO, PALETA_Z] },
+  { nome: 'composição', cor: '#FF9EC4', zonas: [PALCO, PALCO, PALCO, CENAS] },
+  { nome: 'ritmo', cor: '#6FD3E8', zonas: [T_CENAS, T_ONDA, PALCO, PALCO] },
+  { nome: 'revisão', cor: '#B6E36B', zonas: [PALCO, PALCO, CODIGO_Z, CAMADAS_Z] },
+  { nome: 'render', cor: '#FFB36B', zonas: [PALCO, TRANSPORTE, REGISTRO_Z] },
 ]
 const fi = n => FRENTES.findIndex(f => f.nome === n)
 const EVENTO = {
