@@ -60,6 +60,18 @@ MUSICA=caminho/kerala.mp3 bash video/studio-3d/making-of/gerar.sh
 Precisa do filme vertical com a Kerala já montado (`SUFIXO=-kerala` no `gerar.sh`). O começo da música é ~25 dB mais
 baixo que o drop; o `trilha.py` sobe essa introdução para a abertura não ficar muda.
 
+## Estúdio (Reels)
+
+`estudio/` gera `thierry-studio-estudio-reels.mp4` (vertical, 30 s): a tela de um notebook filmada no escuro, com um
+estúdio de edição e o filme tocando no palco, com o som do filme. A interface é cenário; o que ela mostra sai do
+filme: os quadros, as 6 cenas e seus tempos, os 57 eventos de som (registro e marcas na linha do tempo), as linhas de
+`src/timeline.ts` que acendem quando cada evento acontece, os textos, a paleta e a onda da trilha. Os cursores
+representam as frentes do trabalho (câmera, luz, som, animação, tipografia), não agentes separados.
+
+```bash
+bash video/studio-3d/estudio/gerar.sh
+```
+
 ## Limitações reais deste ambiente
 
 - **Sem GPU**: o WebGL roda no SwiftShader (CPU). Um quadro 1080×1920 leva de 2 a 3 s; com motion blur, até cerca de 8 s. Cada formato leva cerca de 40 min. Por isso não há SSAO/GTAO em tela cheia: a oclusão é aproximada com a sombra de contato e o ambiente.
