@@ -12,7 +12,7 @@ num tempo forte para o trecho de "break" da música (sem bateria), que acompanha
 import argparse, subprocess, tempfile, wave, os
 import numpy as np
 
-SR, DUR, DROP_VIDEO, FREEZE, DARK = 48000, 27.0, 12.0, (9.8, 12.0), 22.0
+SR, DUR, DROP_VIDEO, FREEZE, DARK = 48000, 30.0, 12.0, (9.8, 12.0), 22.0
 ap = argparse.ArgumentParser()
 ap.add_argument('entrada'); ap.add_argument('saida')
 ap.add_argument('--bpm', type=float, required=True); ap.add_argument('--drop', type=float, required=True)
@@ -57,7 +57,7 @@ for j in range(s0, s1):
 t = np.arange(N) / SR
 env = np.ones(N)
 env *= 1 - 0.25 * np.clip((t - FREEZE[0]) / 0.4, 0, 1) * (t < FREEZE[1]) * (1 - np.clip((t - 11.2) / 0.8, 0, 1))
-env *= np.where(t > DUR - 1.4, np.cos(np.clip((t - (DUR - 1.4)) / 1.4, 0, 1) * np.pi / 2), 1)
+env *= np.where(t > DUR - 2.0, np.cos(np.clip((t - (DUR - 2.0)) / 2.0, 0, 1) * np.pi / 2), 1)
 env *= np.clip(t / 0.03, 0, 1)
 y *= env[:, None]
 y /= max(1e-6, np.abs(y).max()) / 0.9

@@ -115,7 +115,7 @@ export class KineticTitle {
       // régua 1px desenhando
       ctx.fillStyle = P.concrete; ctx.globalAlpha = 0.55
       ctx.fillRect(x0, y0 + lh + 34 * u, lw * ease.inOutCubic(invLerp(LOCKUP + 0.4, LOCKUP + 1.0, t)), Math.max(1, u)); ctx.globalAlpha = 1
-      const sp = vert ? 28 * u : 22 * u
+      const sp = vert ? 28 * u : 20 * u
       const ax = lk.align === 'center' ? W * lk.x : x0, al: CanvasTextAlign = lk.align === 'center' ? 'center' : 'left'
       const sk = ease.outCubic(invLerp(SERVICES_T, SERVICES_T + 0.5, t))
       const services = vert ? COPY.services.split(' · ') : [COPY.services]

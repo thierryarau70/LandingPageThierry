@@ -1,6 +1,6 @@
 // Parâmetros centralizados do filme. Trocar o problema de negócio, os textos ou o ritmo começa aqui.
 export const FPS = 30
-export const DURATION = 27
+export const DURATION = 30
 export const BPM = 120
 export const BEAT = 60 / BPM            // 0,5 s
 export const BAR = BEAT * 4             // 2 s
@@ -23,7 +23,7 @@ export const FONTS = {
 
 /** Cenas do roteiro (segundos). */
 export const SCENES = {
-  awakening: [0, 2], problems: [2, 9], overload: [9, 12], transformation: [12, 16], solution: [16, 22], reveal: [22, 27],
+  awakening: [0, 2], problems: [2, 9], overload: [9, 12], transformation: [12, 16], solution: [16, 22], reveal: [22, 30],
 } as const
 export const SCENE_LIST = Object.entries(SCENES).map(([id, [a, b]], i) => ({ id, a, b, n: i + 1 }))
 

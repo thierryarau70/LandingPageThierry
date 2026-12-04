@@ -7,7 +7,7 @@
 // Referências de atmosfera (não copiadas): eletrônica minimalista à la The xx "Intro", Bonobo "Cirrus".
 // Tom: Lá menor, 120 BPM. Progressão Am9 – Fmaj7 – Cmaj9 – G6 (um compasso cada).
 const path = require('node:path'), fs = require('node:fs')
-const { cues, AUDIO_META } = require('../dist/timeline.cjs')
+const { cues, AUDIO_META, LOCKUP: LOCK } = require('../dist/timeline.cjs')
 const SR = 48000, DUR = AUDIO_META.duration, N = Math.ceil(DUR * SR), BEAT = AUDIO_META.beat, BAR = BEAT * 4
 const SAIDA = path.resolve(process.argv[2] ?? path.join(__dirname, '..', '..', 'out', 'studio-3d'))
 const FR = AUDIO_META.freeze
@@ -45,9 +45,9 @@ const duck = t => groove(t) ? 1 - 0.6 * Math.exp(-((t % BEAT) * 11)) : 1   // si
     else if (t < FR.start) { lvl = 0.055; cut = 0.04 + 0.05 * (t - 2) / 8 }
     else if (t < 12) { lvl = 0; }
     else if (t < 22) { lvl = 0.05; cut = 0.12 + (t > 20 ? 0.04 : 0) }
-    else { lvl = 0.07 * (1 - sm(25.8, 27, t)); cut = 0.035 + 0.03 * sm(24.4, 25, t) }
+    else { lvl = 0.07 * (1 - sm(DUR - 1.6, DUR, t)); cut = 0.035 + 0.03 * sm(LOCK - 0.1, LOCK + 0.5, t) }
     if (lvl === 0) { lpL *= 0.999; lpR *= 0.999; continue }
-    const c = t >= 22 ? (t > 24.45 ? CH[0] : { pad: [57, 60, 64, 67] }) : chordAt(t)
+    const c = t >= 22 ? (t > LOCK - 0.05 ? CH[0] : { pad: [57, 60, 64, 67] }) : chordAt(t)
     const tb = t % BAR, env = groove(t) || build(t) ? Math.min(1, tb / 0.03, (BAR - tb) / 0.03 + 0.15) : 1
     let l = 0, r = 0
     for (const m of c.pad) {
@@ -100,7 +100,7 @@ for (let b = 0; b * BEAT < DUR; b++) {
     const t = i / SR
     let f, lvl, gate
     if (t < 22) { f = hz(chordAt(t).bass - 12 + 12); const ph = (t % (BEAT / 2)) / (BEAT / 2); gate = Math.min(1, ph / 0.02) * Math.exp(-ph * 2.2); lvl = 0.2 * duck(t) }
-    else { f = hz(33); gate = 1; lvl = 0.16 * sm(22.6, 23.2, t) * (1 - sm(25.6, 27, t)) }
+    else { f = hz(33); gate = 1; lvl = 0.16 * sm(22.6, 23.2, t) * (1 - sm(DUR - 1.8, DUR, t)) }
     const raw = Math.sin(2 * Math.PI * f * t) + 0.35 * (2 * ((f * t) % 1) - 1)
     lp += 0.03 * (raw - lp)
     add(M, i, lp * lvl * gate * 1.4)

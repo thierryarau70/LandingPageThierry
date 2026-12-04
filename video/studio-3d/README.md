@@ -1,6 +1,6 @@
 # THIERRY. Studio — From Chaos to Control (filme 3D)
 
-Filme de 27 s sobre como sistemas personalizados, automação e IA resolvem o improviso nas empresas. O protagonista é o símbolo T.S extrudado em 3D. Ele não tem rosto: atua com postura, peso e tempo. As notificações se acumulam, o objeto entra em sobrecarga, o tempo congela, um "ímã" organiza o caos num sistema e a marca se revela em metal no escuro.
+Filme de 30 s sobre como sistemas personalizados, automação e IA resolvem o improviso nas empresas. O protagonista é o símbolo T.S extrudado em 3D. Ele não tem rosto: atua com postura, peso e tempo. As notificações se acumulam, o objeto entra em sobrecarga, o tempo congela, um "ímã" organiza o caos num sistema e a marca se revela em metal no escuro.
 
 ```bash
 bash video/studio-3d/gerar.sh                    # tudo: build, trilha, render 1080×1920 e 1920×1080, mixagem

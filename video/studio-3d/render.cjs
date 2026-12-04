@@ -1,7 +1,7 @@
 // Renderização determinística quadro a quadro: Chromium headless (WebGL via SwiftShader) → pixels crus → FFmpeg.
 //
 //   node render.cjs --formato vertical                       → ../out/studio-3d/video-vertical.mp4 (sem áudio)
-//   node render.cjs --formato horizontal --de 0 --ate 27
+//   node render.cjs --formato horizontal --de 0 --ate 30
 //   node render.cjs --formato vertical --previa 0.5,2.5,6,9.5 --escala 0.5   → PNGs de inspeção
 const { chromium } = require('playwright')
 const { spawn } = require('node:child_process')
@@ -10,7 +10,7 @@ const serve = require('./dev/serve.cjs')
 
 const arg = (n, d) => { const i = process.argv.indexOf(`--${n}`); return i === -1 ? d : process.argv[i + 1] }
 const FORMATO = arg('formato', 'vertical'), ESCALA = +arg('escala', 1), FPS = +arg('fps', 30)
-const DE = +arg('de', 0), ATE = +arg('ate', 27)
+const DE = +arg('de', 0), ATE = +arg('ate', 30)
 const PREVIA = arg('previa', null)
 const SAIDA = path.resolve(arg('saida', path.join(__dirname, '..', 'out', 'studio-3d')))
 fs.mkdirSync(SAIDA, { recursive: true })

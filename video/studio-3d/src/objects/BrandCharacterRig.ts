@@ -49,7 +49,7 @@ export class BrandCharacterRig {
     const calm = smoothstep(15.8, 17, t)
     ry += Math.sin(t * 0.9) * 0.1 * calm
     // --- 06 revelação: giro de vitrine
-    ry += lerp(0, -0.5, ease.inOutCubic(invLerp(22.4, 25.4, t))) + lerp(0, 0.32, ease.inOutCubic(invLerp(24.6, 27, t)))
+    ry += lerp(0, -0.5, ease.inOutCubic(invLerp(22.4, 25.4, t))) + lerp(0, 0.5, ease.inOutCubic(invLerp(25.1, 30, t)))
     rx += -0.04 * smoothstep(22.4, 24, t)
     // squash com volume preservado
     const sx = 1 / Math.sqrt(Math.max(0.5, sy))

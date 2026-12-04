@@ -1,6 +1,6 @@
 # Narrativa
 
-Estrutura de 27 s (54 batidas a 120 BPM), genérica para qualquer dor de negócio:
+Estrutura de 30 s (60 batidas a 120 BPM; o fecho de marca tem 8 s, 4 compassos, para o logo respirar), genérica para qualquer dor de negócio:
 
 | Ato | Tempo | Função | Na tela |
 |---|---|---|---|
@@ -9,7 +9,7 @@ Estrutura de 27 s (54 batidas a 120 BPM), genérica para qualquer dor de negóci
 | 03 Sobrecarga | 9–12 | o limite; silêncio e congelada | "CHEGA DE IMPROVISO." |
 | 04 Virada | 12–16 | o drop; o caos vira estrutura | absorção magnética, cartões viram módulos |
 | 05 Solução | 16–22 | o que o sistema faz (conceitual) | ORGANIZE / AUTOMATIZE (fluxo) / EVOLUA (plano geral) |
-| 06 Marca | 22–27 | promessa e assinatura | "MENOS IMPROVISO. MAIS SISTEMA." + logo + serviços + contato |
+| 06 Marca | 22–30 | promessa e assinatura | "MENOS IMPROVISO. MAIS SISTEMA." + logo + serviços + contato |
 
 - As mensagens do problema são coloquiais, na primeira pessoa do dono do negócio. A penúltima já pede a solução ("Tem como automatizar isso?") e a última é a virada ("Preciso de um sistema.").
 - A solução é mostrada como **exemplo sob medida**, nunca como produto pronto, e sem métricas.

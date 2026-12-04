@@ -15,10 +15,10 @@ export const FLOW_TIMES = [0, 1, 2, 3, 4].map(i => 18.375 + i * 0.375)
 export const WIDE = { start: 19.9, end: 20.6 }
 export const POWER_DOWN = [22.0, 22.25, 22.5]
 export const DARK = { start: 22.0, end: 22.9 }
-export const CLAIM = { l1: 22.75, l2: 23.25, out: 24.25 }
-export const LOCKUP = 24.5
-export const SERVICES_T = 25.0
-export const URL_T = 25.5
+export const CLAIM = { l1: 22.75, l2: 23.25, out: 24.75 }
+export const LOCKUP = 25.0
+export const SERVICES_T = 25.6
+export const URL_T = 26.2
 
 /** Escala de tempo da animação "viva" (congela na sobrecarga e volta no drop). */
 export function timeScale(t: number) {
@@ -65,6 +65,7 @@ export function cues(): Cue[] {
   POWER_DOWN.forEach((t, i) => c.push({ t, type: 'clack', v: 0.85 - i * 0.1, pan: [-0.4, 0.4, 0][i] }))
   c.push({ t: 22.75, type: 'sub', v: 0.8 })
   c.push({ t: 23.6, type: 'sweep', dur: 1.2, v: 0.45 })
+  c.push({ t: 28.3, type: 'sweep', dur: 1.3, v: 0.3 })
   c.push({ t: LOCKUP - 1.0, type: 'whooshRev', dur: 1.0, v: 0.6 })
   c.push({ t: LOCKUP, type: 'signature', v: 1 })
   return c

@@ -37,9 +37,9 @@ export class CinematicBrandReveal {
     // light sweep: softbox retangular atravessa o símbolo duas vezes
     const sw = L.sweep
     const pass = (a: number, b: number) => { const u = invLerp(a, b, t); return { u, on: t > a && t < b ? Math.sin(Math.PI * u) ** 2 : 0 } }
-    const p1 = pass(23.3, 24.7), p2 = pass(25.4, 26.9)
-    const p = p1.on > 0 ? p1 : p2
-    sw.intensity = 22 * (p1.on + p2.on * 0.8)
+    const p1 = pass(23.3, 24.7), p2 = pass(25.9, 27.4), p3 = pass(28.2, 29.8)
+    const p = p1.on > 0 ? p1 : p2.on > 0 ? p2 : p3
+    sw.intensity = 22 * (p1.on + p2.on * 0.8 + p3.on * 0.7)
     sw.position.set(lerp(-3.2, 3.2, ease.inOutCubic(p.u)), 2.4, 2.6)
     sw.lookAt(0, 1.3, 0)
   }
