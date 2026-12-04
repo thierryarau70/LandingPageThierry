@@ -59,12 +59,12 @@ export class KineticTitle {
     if (chrome > 0) {
       const sc = SCENE_LIST.find(s => t >= s.a && t < s.b) ?? SCENE_LIST[0]
       const px = 19 * u, top = m + px
-      mono(ctx, COPY.title, m, top, px, P.inkSoft, chrome)
-      mono(ctx, `0${sc.n} / 06`, W - m, top, px, P.inkSoft, chrome, 'right')
-      ctx.globalAlpha = chrome * 0.5; ctx.fillStyle = P.inkSoft
+      mono(ctx, COPY.title, m, top, px, P.carbon, chrome)
+      mono(ctx, `0${sc.n} / 06`, W - m, top, px, P.carbon, chrome, 'right')
+      ctx.globalAlpha = chrome * 0.5; ctx.fillStyle = P.carbon
       const draw = ease.inOutCubic(invLerp(2.2, 3.2, t)); ctx.fillRect(m, top + 14 * u, (W - 2 * m) * draw, Math.max(1, u))
       ctx.globalAlpha = 1
-      mono(ctx, COPY.coords, m, H - m, px, P.inkSoft, chrome * 0.9)
+      mono(ctx, COPY.coords, m, H - m, px, P.carbon, chrome * 0.9)
     }
     // --- sobrecarga
     const tp = L.hud.title * u
@@ -91,7 +91,7 @@ export class KineticTitle {
     })
     // aviso conceitual
     { const k = smoothstep(16.3, 16.8, t) * (1 - smoothstep(21.6, 21.9, t))
-      mono(ctx, COPY.concept, vert ? W / 2 : W - m, H - m, 18 * u, P.inkSoft, k, vert ? 'center' : 'right') }
+      mono(ctx, COPY.concept, vert ? W / 2 : W - m, H - m, 18 * u, P.carbon, k, vert ? 'center' : 'right') }
     // --- afirmação final (sobre o escuro)
     { const px = tp * (vert ? 0.98 : 0.9), y0 = vert ? H * 0.16 : H * 0.17
       if (t > CLAIM.l1 - 0.05 && t < CLAIM.out + 0.4) {

@@ -32,4 +32,4 @@ export const makeSignal = () => new THREE.MeshPhysicalMaterial({
 export const makeCardMat = () => new THREE.MeshPhysicalMaterial({ color: PALETTE.card, roughness: 0.5, clearcoat: 0.25, clearcoatRoughness: 0.45, sheen: 0.2, sheenColor: new THREE.Color('#ffffff') })
 export const makeGraphite = () => new THREE.MeshPhysicalMaterial({ color: '#202021', roughness: 0.55, metalness: 0.15, clearcoat: 0.3, clearcoatRoughness: 0.5 })
 /** Face impressa (texto/UI) por cima do cartão: mesmo acabamento, textura de canvas. */
-export const makeFaceMat = (map: THREE.Texture) => new THREE.MeshPhysicalMaterial({ map, roughness: 0.48, clearcoat: 0.25, clearcoatRoughness: 0.45, transparent: true })
+export const makeFaceMat = (map: THREE.Texture) => new THREE.MeshPhysicalMaterial({ map, roughness: 0.62, clearcoat: 0.06, clearcoatRoughness: 0.5, transparent: true })
