@@ -1,0 +1,308 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<title>Making of · From Chaos to Control</title>
+<style>
+  /*
+    Making of do filme "From Chaos to Control" (vertical 1080×1920).
+    Nada é gravado da tela: window.setTime(segundos) desenha o quadro daquele instante e o render.cjs fotografa
+    cada quadro. Sem transition/animation/setTimeout: tudo sai do tempo.
+    Conteúdo real: as mensagens do Thierry são as que ele mandou, o código é o do filme (injetado pelo render.cjs)
+    e os quadros são do vídeo final (extraídos pelo gerar.sh).
+  */
+  @font-face { font-family: 'Archivo'; src: url('../assets/fonts/archivo-latin-wght-normal.woff2') format('woff2'); font-weight: 100 900; }
+  @font-face { font-family: 'Manrope'; src: url('../assets/fonts/manrope-latin-wght-normal.woff2') format('woff2'); font-weight: 200 800; }
+  @font-face { font-family: 'Plex Mono'; src: url('../assets/fonts/ibm-plex-mono-latin-500-normal.woff2') format('woff2'); font-weight: 500; }
+  :root {
+    --carbon: #0D0D0D; --graphite: #161616; --paper: #F3F0EA; --signal: #FF6A2B; --concrete: #A1A1A1;
+    --studio-top: #ECE8E1; --studio-bottom: #D9D4CB; --card: #FBFAF6; --ink: #000; --ink-soft: #1E1C19; --label: #3A3732;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body, #root { width: 1080px; height: 1920px; overflow: hidden; background: var(--carbon); }
+  #root { position: relative; font-family: 'Manrope', sans-serif; }
+  .cena { position: absolute; inset: 0; overflow: hidden; visibility: hidden; }
+  .claro { background: linear-gradient(var(--studio-top), var(--studio-bottom)); color: var(--ink); }
+  .escuro { background: radial-gradient(120% 70% at 50% 30%, #1A1A1A, #070707); color: var(--paper); }
+  .camera { position: absolute; inset: 0; transform-origin: 0 0; }
+  .mono { font-family: 'Plex Mono', monospace; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; }
+  .hud { position: absolute; top: 64px; left: 70px; right: 70px; display: flex; justify-content: space-between; font-size: 22px; }
+  .claro .hud { color: var(--label); } .escuro .hud { color: var(--concrete); }
+  .titulo { position: absolute; left: 70px; right: 70px; top: 170px; font-family: 'Archivo'; font-weight: 900; font-size: 92px; line-height: 0.98; letter-spacing: -0.035em; text-transform: uppercase; }
+  .w { display: inline-block; white-space: pre; }
+  .ponto { color: var(--signal); }
+
+  /* A · abertura: o filme volta do fim ao começo */
+  #abertura img { position: absolute; inset: 0; width: 1080px; height: 1920px; object-fit: cover; }
+  #abertura .veu { position: absolute; inset: 0; background: linear-gradient(rgb(8 8 8 / 0.55), rgb(8 8 8 / 0.78) 45%, rgb(8 8 8 / 0.6)); }
+  #abertura .hud { color: var(--paper); }
+  #abertura .frase { position: absolute; left: 70px; right: 70px; top: 760px; font-family: 'Archivo'; font-weight: 900; font-size: 104px; line-height: 0.98; letter-spacing: -0.04em; color: var(--paper); text-transform: uppercase; }
+  #abertura .rew { display: inline-flex; gap: 6px; margin-right: 14px; vertical-align: 2px; }
+  #abertura .rew i { width: 0; height: 0; border-top: 11px solid transparent; border-bottom: 11px solid transparent; border-right: 18px solid var(--signal); }
+
+  /* B · briefing */
+  .cartao { position: absolute; left: 110px; width: 860px; padding: 40px 46px 46px; border-radius: 30px; background: var(--card); box-shadow: 0 2px 0 rgb(0 0 0 / 0.04), 0 40px 90px rgb(40 30 20 / 0.16); }
+  .cartao .quem { display: flex; align-items: center; gap: 14px; font-size: 21px; color: var(--label); margin-bottom: 22px; }
+  .cartao .quem b { width: 14px; height: 14px; border-radius: 50%; background: var(--ink); }
+  #c1 { top: 520px; }
+  #c1 .t1 { font-family: 'Archivo'; font-weight: 800; font-size: 46px; line-height: 1.1; letter-spacing: -0.02em; color: var(--ink); min-height: 102px; }
+  #c1 .t2 { margin-top: 20px; font-size: 37px; line-height: 1.32; font-weight: 600; color: var(--ink-soft); }
+  #c2 { top: 1200px; }
+  #c2 .t3 { font-size: 46px; line-height: 1.25; font-weight: 700; color: var(--ink); }
+  .caret { display: inline-block; width: 4px; height: 0.92em; margin-left: 3px; background: var(--signal); vertical-align: -0.1em; }
+  .decisao { position: absolute; left: 110px; top: 1480px; display: flex; align-items: center; gap: 20px; padding: 30px 40px; border-radius: 999px; background: var(--carbon); color: var(--paper); font-size: 26px; }
+  .decisao .seta { color: var(--signal); font-size: 34px; letter-spacing: 0; }
+  .decisao .de { color: var(--concrete); }
+
+  /* C · código */
+  .editor { position: absolute; left: 60px; top: 400px; width: 960px; height: 1060px; border-radius: 28px; background: #121212; box-shadow: inset 0 0 0 1px #262626, 0 50px 100px rgb(0 0 0 / 0.5); overflow: hidden; }
+  .editor .barra { height: 84px; display: flex; align-items: center; gap: 18px; padding: 0 36px; border-bottom: 1px solid #242424; font-size: 22px; color: #C9C4BB; letter-spacing: 0.02em; text-transform: none; }
+  .editor .barra .dot { width: 12px; height: 12px; border-radius: 50%; background: var(--signal); }
+  .editor .barra .gerando { margin-left: auto; color: var(--concrete); text-transform: uppercase; letter-spacing: 0.08em; font-size: 19px; }
+  .codigo { padding: 26px 0 0; font-family: 'Plex Mono', monospace; font-size: 22.5px; line-height: 34px; white-space: pre; color: #CFCAC1; }
+  .codigo .l { display: flex; height: 34px; overflow: hidden; }
+  .codigo .n { width: 78px; padding-right: 22px; text-align: right; color: #4A4741; flex: none; }
+  .codigo .k { color: var(--signal); } .codigo .s { color: #9FB89A; } .codigo .d { color: var(--paper); } .codigo .c { color: #6B6862; }
+  .contador { position: absolute; left: 70px; right: 70px; top: 1510px; }
+  .contador strong { display: block; font-family: 'Archivo'; font-weight: 900; font-size: 168px; line-height: 0.9; letter-spacing: -0.05em; font-variant-numeric: tabular-nums; }
+  .contador span { display: block; margin-top: 22px; font-size: 24px; color: var(--concrete); }
+  .contador span b { color: var(--paper); font-weight: 500; }
+
+  /* D · prévias e ajustes */
+  .grade { position: absolute; left: 128px; top: 360px; display: grid; grid-template-columns: repeat(3, 264px); gap: 16px; }
+  .grade img { width: 264px; height: 469px; object-fit: cover; border-radius: 18px; box-shadow: 0 20px 40px rgb(40 30 20 / 0.18); display: block; }
+  .veu-d { position: absolute; inset: 0; background: rgb(236 232 225 / 0.72); }
+  .pedido { position: absolute; left: 70px; width: 940px; padding: 36px 44px 40px; border-radius: 30px; background: var(--carbon); color: var(--paper); box-shadow: 0 40px 90px rgb(0 0 0 / 0.3); }
+  .pedido .quem { font-size: 21px; color: var(--concrete); margin-bottom: 16px; }
+  .pedido p { font-size: 44px; line-height: 1.22; font-weight: 700; }
+  .feito { position: absolute; right: 36px; bottom: -30px; display: flex; align-items: center; gap: 12px; padding: 16px 26px; border-radius: 999px; background: var(--signal); color: var(--carbon); font-size: 23px; }
+  .feito svg { width: 24px; height: 24px; }
+  #p1 { top: 720px; } #p2 { top: 1140px; }
+
+  /* E · render */
+  .janela { position: absolute; left: 250px; top: 330px; width: 580px; height: 1031px; border-radius: 24px; overflow: hidden; box-shadow: 0 0 0 1px #2A2A2A, 0 50px 100px rgb(0 0 0 / 0.55); background: #000; }
+  .janela img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .janela .tc { position: absolute; left: 22px; bottom: 20px; font-size: 20px; color: var(--paper); background: rgb(0 0 0 / 0.55); padding: 6px 12px; border-radius: 8px; }
+  .progresso { position: absolute; left: 110px; width: 860px; top: 1420px; height: 10px; border-radius: 5px; background: #262626; overflow: hidden; }
+  .progresso i { display: block; height: 100%; background: var(--signal); transform-origin: 0 0; }
+  .log { position: absolute; left: 110px; right: 110px; top: 1470px; font-family: 'Plex Mono', monospace; font-size: 26px; line-height: 50px; color: #C9C4BB; }
+  .log .pr { color: var(--signal); } .log .ok { color: var(--paper); } .log .fraco { color: #77736C; }
+  .log .num { font-variant-numeric: tabular-nums; color: var(--paper); }
+</style>
+</head>
+<body>
+<div id="root">
+
+  <!-- A · 0–2 s: o filme pronto voltando do fim ao começo -->
+  <section id="abertura" class="cena" data-ini="0" data-fim="2">
+    <img id="rew" alt="" />
+    <div class="veu"></div>
+    <div class="hud mono"><span>Making of</span><span id="tc-rew">00:30</span></div>
+    <p class="frase palavras" data-t="0.15" data-passo="0.17"><span class="rew" data-palavra><i></i><i></i></span>Esse comercial 3D foi criado com o Claude<span class="ponto">.</span></p>
+  </section>
+
+  <!-- B · 2–6 s: o briefing (mensagens reais do Thierry) -->
+  <section id="briefing" class="cena claro" data-ini="2" data-fim="6">
+    <div class="camera">
+      <div class="cartao" id="c1" data-entra="0.05" data-fx="cima">
+        <div class="quem mono"><b></b>Thierry · prompt</div>
+        <div class="t1" data-digita="THIERRY STUDIO — FROM CHAOS TO CONTROL" data-t0="0.25" data-t1="0.85"></div>
+        <div class="t2" data-digita="Desenvolva um filme publicitário tridimensional para o Thierry Studio. O vídeo deve demonstrar como sistemas personalizados, inteligência artificial e automações podem solucionar problemas empresariais reais." data-t0="0.9" data-t1="2.35"></div>
+      </div>
+      <div class="cartao" id="c2" data-entra="2.45" data-fx="cima">
+        <div class="quem mono"><b></b>Thierry</div>
+        <div class="t3" data-digita="eu nao tenho mascote entao faça de outra forma." data-t0="2.55" data-t1="3.05"></div>
+      </div>
+      <div class="decisao mono" data-entra="3.2" data-fx="pop"><span class="seta">→</span><span class="de">Claude</span><span>Protagonista: o símbolo T.S</span></div>
+    </div>
+    <div class="hud mono"><span>Making of</span><span>01 / 04</span></div>
+    <p class="titulo palavras" data-t="0" data-passo="0.12">O briefing<span class="ponto">.</span></p>
+  </section>
+
+  <!-- C · 6–10 s: o código sendo escrito (arquivos reais do filme) -->
+  <section id="codigo" class="cena escuro" data-ini="6" data-fim="10">
+    <div class="hud mono"><span>Making of</span><span>02 / 04</span></div>
+    <p class="titulo palavras" data-t="0" data-passo="0.12">O código<span class="ponto">.</span></p>
+    <div class="editor" data-entra="0.05" data-fx="cima">
+      <div class="barra mono"><span class="dot"></span><span id="arquivo"></span><span class="gerando" id="gerando">escrevendo</span></div>
+      <div class="codigo" id="linhas"></div>
+    </div>
+    <div class="contador">
+      <strong id="conta">0</strong>
+      <span class="mono"><b>Linhas de código</b> · Three.js · Playwright · FFmpeg</span>
+    </div>
+  </section>
+
+  <!-- D · 10–13 s: prévias e os ajustes pedidos (mensagens reais) -->
+  <section id="ajustes" class="cena claro" data-ini="10" data-fim="13">
+    <div class="grade" id="grade"></div>
+    <div class="veu-d" id="veu-d"></div>
+    <div class="hud mono"><span>Making of</span><span>03 / 04</span></div>
+    <p class="titulo palavras" data-t="0" data-passo="0.1">Prévias e ajustes<span class="ponto">.</span></p>
+    <div class="pedido" id="p1" data-entra="1.2" data-fx="cima">
+      <div class="quem mono">Thierry · ajuste</div>
+      <p>O texto ficou meio apagado, tem como apenas deixar mais escuro ?</p>
+      <span class="feito mono" data-entra="1.65" data-fx="pop"><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>Feito</span>
+    </div>
+    <div class="pedido" id="p2" data-entra="2.0" data-fx="cima">
+      <div class="quem mono">Thierry · ajuste</div>
+      <p>Consegue deixar um pouco mais longo esse final ?</p>
+      <span class="feito mono" data-entra="2.45" data-fx="pop"><svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>27 s → 30 s</span>
+    </div>
+  </section>
+
+  <!-- E · 13–16 s: render quadro a quadro -->
+  <section id="render" class="cena escuro" data-ini="13" data-fim="16">
+    <div class="hud mono"><span>Making of</span><span>04 / 04</span></div>
+    <p class="titulo palavras" data-t="0" data-passo="0.12">Render<span class="ponto">.</span></p>
+    <div class="janela" data-entra="0.05" data-fx="pop"><img id="previa" alt="" /><span class="tc mono" id="tc-previa">00:00</span></div>
+    <div class="progresso"><i id="barra"></i></div>
+    <div class="log">
+      <div><span class="pr">$</span> bash gerar.sh</div>
+      <div class="fraco">vertical 1080×1920 · 30 fps · ≈ 5,3 s por quadro</div>
+      <div>quadro <span class="num" id="quadro">000</span>/900</div>
+      <div class="ok" id="pronto" data-entra="2.62" data-fx="direita">→ from-chaos-to-control-reels.mp4 ✓</div>
+    </div>
+  </section>
+</div>
+
+<script>
+  window.DURACAO = 16
+  window.FPS = 30
+  const QUADROS = 60                                   // quadros do filme a cada 0,5 s (q001 = 0 s … q060 = 29,5 s)
+  const quadro = n => `../../out/studio-3d/making-of/quadros/q${String(n + 1).padStart(3, '0')}.jpg`
+  const GRADE = [2, 3, 12, 22, 26, 33, 38, 47, 58]     // quadros das prévias (índice × 0,5 s)
+
+  const lim = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v))
+  const sai = p => 1 - Math.pow(1 - lim(p), 3)
+  const vaivem = p => { p = lim(p); return p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2 }
+  const pop = p => { p = lim(p); const c = 1.7; return 1 + (c + 1) * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2) }
+  const tc = s => '00:' + String(Math.floor(s)).padStart(2, '0')
+
+  // pré-carrega todas as imagens (o render espera window.PRONTO)
+  const imagens = Array.from({ length: QUADROS }, (_, n) => { const i = new Image(); i.src = quadro(n); return i })
+  const grade = document.getElementById('grade')
+  for (const n of GRADE) { const i = document.createElement('img'); i.src = quadro(n); i.dataset.entra = ''; i.dataset.fx = 'pop'; grade.append(i) }
+  grade.querySelectorAll('img').forEach((img, k) => { img.dataset.entra = (0.12 + k * 0.11).toFixed(2) })
+  window.PRONTO = Promise.all([document.fonts.ready, ...imagens.map(i => i.decode()), ...[...grade.children].map(i => i.decode())])
+
+  // frases palavra por palavra
+  for (const frase of document.querySelectorAll('.palavras')) {
+    let t = Number(frase.dataset.t); const passo = Number(frase.dataset.passo)
+    for (const no of [...frase.childNodes]) {
+      if (no.nodeType === 3) {
+        const frag = document.createDocumentFragment()
+        for (const parte of no.textContent.split(/(\s+)/)) {
+          if (!parte) continue
+          if (/^\s+$/.test(parte)) { frag.append(' '); continue }
+          const w = document.createElement('span'); w.className = 'w'; w.textContent = parte; w.dataset.palavra = t.toFixed(3); t += passo
+          frag.append(w)
+        }
+        no.replaceWith(frag)
+      } else if (no.classList?.contains('ponto')) { no.classList.add('w'); no.dataset.palavra = (t - passo * 0.5).toFixed(3) }
+      else if (no.dataset && 'palavra' in no.dataset) { no.dataset.palavra = t.toFixed(3); t += passo }
+    }
+  }
+
+  const CENAS = [...document.querySelectorAll('.cena')]
+  const CAMERAS = {   // [t local, x, y, zoom]: ponto da cena no centro da tela
+    briefing: [[0, 540, 760, 1.1], [2.2, 540, 790, 1.13], [3.0, 540, 950, 1.1], [4, 540, 950, 1.13]],
+  }
+  function camera(cena, lt) {
+    const k = CAMERAS[cena.id], cam = cena.querySelector('.camera'); if (!k || !cam) return
+    let v = k.at(-1)
+    for (let i = 1; i < k.length; i++) if (lt <= k[i][0]) { const a = k[i - 1], b = k[i], p = vaivem((lt - a[0]) / (b[0] - a[0])); v = a.map((x, j) => x + (b[j] - x) * p); break }
+    if (lt <= k[0][0]) v = k[0]
+    const [, x, y, z] = v
+    cam.style.transform = `translate(${540 - x * z}px, ${960 - y * z}px) scale(${z})`
+  }
+
+  function entrada(el, lt) {
+    const p = (lt - Number(el.dataset.entra)) / 0.32
+    const fx = el.dataset.fx || 'cima'
+    el.style.opacity = sai(p * 1.6)
+    if (fx === 'pop') el.style.transform = `scale(${p <= 0 ? 0.6 : 0.6 + 0.4 * pop(p)})`
+    else if (fx === 'direita') el.style.transform = `translateX(${(1 - sai(p)) * 60}px)`
+    else el.style.transform = `translateY(${(1 - sai(p)) * 50}px)`
+  }
+  function palavra(el, lt) {
+    const e = sai((lt - Number(el.dataset.palavra)) / 0.3)
+    el.style.opacity = sai(((lt - Number(el.dataset.palavra)) / 0.3) * 1.6)
+    el.style.transform = `translateY(${(1 - e) * 0.45}em) rotate(${(1 - e) * 6}deg)`
+    el.style.filter = e < 1 ? `blur(${(1 - e) * 9}px)` : 'none'
+  }
+
+  // C · código: cada arquivo "escreve" por 1 s (window.CODIGO vem do render.cjs)
+  const realce = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;')
+    .replace(/(\/\/.*$)|('[^']*'|`[^`]*`)|\b(const|let|return|export|function|import|from|if|else|for|new|of|class|type)\b|\b(\d+(?:\.\d+)?)\b/g,
+      (m, c, s, k, d) => c ? `<span class="c">${c}</span>` : s ? `<span class="s">${s}</span>` : k ? `<span class="k">${k}</span>` : `<span class="d">${d}</span>`)
+  function cenaCodigo(lt) {
+    const LINHAS_TOTAL = window.LINHAS_TOTAL || 0      // contado nos arquivos do filme pelo render.cjs
+    const arquivos = window.CODIGO || [{ nome: 'src/timeline.ts', ini: 1, linhas: ['// código injetado pelo render.cjs'] }]
+    const k = Math.min(arquivos.length - 1, Math.floor(Math.max(0, lt - 0.15) / 0.95))
+    const a = arquivos[k], lk = Math.max(0, lt - 0.15 - k * 0.95)
+    document.getElementById('arquivo').textContent = a.nome
+    const visiveis = 29, p = lim(lk / 0.8), total = a.linhas.length
+    const feitas = p * total, cheias = Math.floor(feitas)
+    let html = ''
+    for (let i = 0; i < Math.min(total, visiveis); i++) {
+      let texto = a.linhas[i]
+      if (i > cheias) break
+      if (i === cheias && p < 1) texto = texto.slice(0, Math.round(texto.length * (feitas - cheias)))
+      html += `<div class="l"><span class="n">${a.ini + i}</span><span>${realce(texto)}${i === cheias && p < 1 ? '<i class="caret"></i>' : ''}</span></div>`
+    }
+    document.getElementById('linhas').innerHTML = html
+    const g = document.getElementById('gerando'); g.textContent = lt > 3.85 ? 'pronto' : 'escrevendo'
+    document.getElementById('conta').textContent = Math.round(LINHAS_TOTAL * sai((lt - 0.2) / 3.5)).toLocaleString('pt-BR')
+  }
+
+  // D · véu sobre a grade quando chegam os pedidos
+  function cenaAjustes(lt) { document.getElementById('veu-d').style.opacity = 0.85 * sai((lt - 1.0) / 0.4) }
+
+  // E · render: barra, contador e prévia correndo o filme inteiro
+  function cenaRender(lt) {
+    const p = lim((lt - 0.2) / 2.4)
+    const q = Math.round(p * 900)
+    document.getElementById('quadro').textContent = String(q).padStart(3, '0')
+    document.getElementById('barra').style.transform = `scaleX(${p})`
+    const n = Math.min(QUADROS - 1, Math.floor(p * QUADROS))
+    const img = document.getElementById('previa'); if (img.getAttribute('src') !== quadro(n)) img.src = quadro(n)
+    document.getElementById('tc-previa').textContent = tc(n * 0.5)
+  }
+
+  // A · o filme volta do fim (29,5 s) ao começo em 2 s
+  function cenaAbertura(lt) {
+    const n = Math.max(0, QUADROS - 1 - Math.floor((lt / 2) * QUADROS))
+    const img = document.getElementById('rew'); if (img.getAttribute('src') !== quadro(n)) img.src = quadro(n)
+    document.getElementById('tc-rew').textContent = tc(n * 0.5)
+    img.style.transform = `scale(${1.04 + 0.04 * lt})`
+  }
+
+  window.setTime = t => {
+    for (const cena of CENAS) {
+      const ini = Number(cena.dataset.ini), fim = Number(cena.dataset.fim), lt = t - ini
+      const ativa = t >= ini && t < fim
+      cena.style.visibility = ativa ? 'visible' : 'hidden'
+      if (!ativa) continue
+      cena.querySelectorAll('[data-entra]').forEach(el => entrada(el, lt))
+      cena.querySelectorAll('[data-palavra]').forEach(el => palavra(el, lt))
+      const dig = [...cena.querySelectorAll('[data-digita]')]
+      dig.forEach((el, i) => {
+        const txt = el.dataset.digita, t0 = Number(el.dataset.t0), t1 = Number(el.dataset.t1)
+        const p = lim((lt - t0) / (t1 - t0)), n = Math.round(txt.length * p)
+        const caret = (p > 0 && p < 1) || (p >= 1 && i === dig.length - 1 && Math.floor(lt * 4) % 2 === 0) || (p <= 0 && i === 0 && lt > 0.05)
+        el.innerHTML = txt.slice(0, n) + (caret ? '<i class="caret"></i>' : '')
+      })
+      camera(cena, lt)
+      if (cena.id === 'abertura') cenaAbertura(lt)
+      if (cena.id === 'codigo') cenaCodigo(lt)
+      if (cena.id === 'ajustes') cenaAjustes(lt)
+      if (cena.id === 'render') cenaRender(lt)
+    }
+  }
+  window.setTime(0)
+  // depois de trocar o src de uma imagem, espera ela estar decodificada antes da foto
+  window.ESPERA = () => Promise.all(['rew', 'previa'].map(id => document.getElementById(id)).filter(i => i.getAttribute('src')).map(i => i.decode().catch(() => {})))
+</script>
+</body>
+</html>

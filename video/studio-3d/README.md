@@ -40,6 +40,26 @@ Saída (fora do git): `video/out/studio-3d/thierry-studio-from-chaos-to-control-
 | `src/overlay/KineticTitle.ts` | Tipografia cinética (máscara + desfoque) e assinatura |
 | `src/camera/CameraRig.ts` | Macro, dolly, órbita, whip, rack focus e microtremor |
 
+## Making of (Reels)
+
+`making-of/` gera `thierry-studio-making-of-reels.mp4` (vertical, 34 s): 16 s mostrando o filme sendo criado com o
+Claude e, em seguida, o próprio filme a partir do drop (12 s → 30 s), com a música emendada no mesmo andamento.
+
+| Tempo | Cena | Conteúdo (tudo real) |
+|---|---|---|
+| 0–2 s | abertura | o filme pronto voltando do fim ao começo + "Esse comercial 3D foi criado com o Claude." |
+| 2–6 s | 01 briefing | trecho do briefing e a mensagem "eu nao tenho mascote entao faça de outra forma." |
+| 6–10 s | 02 código | trechos dos arquivos do filme sendo escritos e o total de linhas, contado pelo `render.cjs` |
+| 10–13 s | 03 prévias e ajustes | quadros do filme e dois pedidos de ajuste enviados durante a produção |
+| 13–16 s | 04 render | contador de quadros, prévia correndo o filme e o arquivo final |
+
+```bash
+MUSICA=caminho/kerala.mp3 bash video/studio-3d/making-of/gerar.sh
+```
+
+Precisa do filme vertical com a Kerala já montado (`SUFIXO=-kerala` no `gerar.sh`). O começo da música é ~25 dB mais
+baixo que o drop; o `trilha.py` sobe essa introdução para a abertura não ficar muda.
+
 ## Limitações reais deste ambiente
 
 - **Sem GPU**: o WebGL roda no SwiftShader (CPU). Um quadro 1080×1920 leva de 2 a 3 s; com motion blur, até cerca de 8 s. Cada formato leva cerca de 40 min. Por isso não há SSAO/GTAO em tela cheia: a oclusão é aproximada com a sombra de contato e o ambiente.
