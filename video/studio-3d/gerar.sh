@@ -13,12 +13,16 @@ npx tsc --noEmit -p tsconfig.json
 npx esbuild src/main.ts --bundle --format=iife --outfile=dist/main.js --target=es2022 --log-level=warning --tsconfig=tsconfig.json
 npx esbuild src/timeline.ts --bundle --format=cjs --platform=node --outfile=dist/timeline.cjs --log-level=warning --tsconfig=tsconfig.json
 node audio/build-audio.cjs "$OUT"
+# loudness de redes sociais: ganho linear até -14 LUFS e limitador (≤ -1 dBTP depois do AAC) (sem auto-level)
+I=$(ffmpeg -hide_banner -i "$OUT/mix.wav" -af ebur128 -f null - 2>&1 | awk '/^ +I:/{v=$2} END{print v}')
+GANHO=$(awk -v i="$I" 'BEGIN{print -14 - i}')
+FILTRO="volume=${GANHO}dB,alimiter=limit=0.72:attack=1:release=50:level=0"
 for F in $FORMATOS; do
   [ "${SO_MONTAR:-0}" = 1 ] || node render.cjs --formato "$F"
   case $F in vertical) NOME=reels ;; horizontal) NOME=horizontal ;; esac
-  # áudio: AAC 48 kHz, loudness de redes sociais (-14 LUFS, pico -1 dBTP)
+  # áudio: AAC 48 kHz
   ffmpeg -loglevel error -y -i "$OUT/video-$F.mp4" -i "$OUT/mix.wav" -map 0:v -map 1:a -c:v copy \
-    -af "loudnorm=I=-14:TP=-1.0:LRA=11" -ar 48000 -c:a aac -b:a 256k -shortest -movflags +faststart \
+    -af "$FILTRO" -ar 48000 -c:a aac -b:a 256k -shortest -movflags +faststart \
     "$OUT/thierry-studio-from-chaos-to-control-$NOME.mp4"
   echo "→ $OUT/thierry-studio-from-chaos-to-control-$NOME.mp4"
 done
