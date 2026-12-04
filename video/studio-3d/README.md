@@ -1,0 +1,49 @@
+# THIERRY. Studio — From Chaos to Control (filme 3D)
+
+Filme de 27 s sobre como sistemas personalizados, automação e IA resolvem o improviso nas empresas. O protagonista é o símbolo T.S extrudado em 3D. Ele não tem rosto: atua com postura, peso e tempo. As notificações se acumulam, o objeto entra em sobrecarga, o tempo congela, um "ímã" organiza o caos num sistema e a marca se revela em metal no escuro.
+
+```bash
+bash video/studio-3d/gerar.sh                    # tudo: build, trilha, render 1080×1920 e 1920×1080, mixagem
+FORMATOS=vertical bash video/studio-3d/gerar.sh  # só um formato
+SO_MONTAR=1 bash video/studio-3d/gerar.sh        # refaz só o áudio e a mixagem (reusa os quadros)
+node video/studio-3d/render.cjs --formato vertical --escala 0.5 --previa 3,9.6,16.8,26.5   # quadros de inspeção
+node video/studio-3d/render.cjs --formato vertical --escala 0.4 --fps 10 --sufixo -baixa  # prévia em movimento
+```
+
+Saída (fora do git): `video/out/studio-3d/thierry-studio-from-chaos-to-control-reels.mp4` (1080×1920) e `...-horizontal.mp4` (1920×1080), 30 fps, H.264 + AAC 48 kHz.
+
+## Como funciona
+
+- **Three.js 0.170 em TypeScript**, renderizado quadro a quadro: a página expõe `window.capture(t)`; o `render.cjs` abre o Chromium headless, pede cada quadro, lê os pixels crus (`readPixels`) por POST binário e envia direto para o FFmpeg. Não há gravação de tela nem relógio real, então o render é determinístico (o mesmo `t` sempre gera o mesmo quadro).
+- **Materiais PBR** (`MeshPhysicalMaterial`): cerâmica fosca com micro-grão (mapa de normais procedural) e sheen, que vira metal grafite com verniz; cartões com chanfro real; ambiente `RoomEnvironment` (PMREM), sombras PCF suaves, sombra de contato, ACES, MSAA 4×, profundidade de campo (`BokehPass`) e motion blur por acúmulo de subquadros nas janelas de movimento rápido.
+- **Composição por formato** (`src/layout.ts`): o vertical empilha (notificações acima do objeto; painel 2×3; fluxo em coluna; plano geral vertical), o horizontal espalha (notificações nas laterais; painel 3×2 em 3/4; fluxo em linha; assinatura com o objeto à esquerda). Não é recorte.
+- **Trilha e efeitos originais** (`audio/build-audio.cjs`): síntese em Node a 48 kHz, 120 BPM, Lá menor. A camada de efeitos é independente e lê os mesmos eventos de `src/timeline.ts`.
+
+## Arquivos
+
+| Arquivo | Papel |
+|---|---|
+| `src/config.ts` | Parâmetros centrais: paleta, fontes, cenas, textos, formatos, motion blur |
+| `src/timeline.ts` | Mapa de batidas (BeatSync) e lista de efeitos (AudioTimeline) |
+| `src/layout.ts` | Encenação por formato: posições, painel, fluxo e câmera (CameraRig keys) |
+| `src/scene/StudioScene.ts` | Renderer, ciclorama, chão de sombra, pós-processamento, camada 2D |
+| `src/scene/StudioLighting.ts` | Key, fill, rim, contraluz quente e softbox do light sweep |
+| `src/scene/PhysicalMaterial.ts` | Materiais PBR e a interpolação cerâmica → metal |
+| `src/scene/CinematicBrandReveal.ts` | Apagão em 3 tempos, MaterialTransformation e light sweep |
+| `src/objects/BrandObject3D.ts` | Símbolo T.S oficial extrudado com chanfro (T, S e ponto separados) |
+| `src/objects/BrandCharacterRig.ts` | Atuação: despertar, reações, sobrecarga, antecipação, trava |
+| `src/objects/FloatingNotification3D.ts` | Placa com face de notificação e verso de módulo |
+| `src/objects/NotificationOverload.ts` | Agenda e física das notificações, congelada e abertura do caos |
+| `src/objects/MagneticAssembly.ts` | Voo magnético, giro de 180° e encaixe com recuo |
+| `src/objects/Dashboard3D.ts` | Painel conceitual (módulos vivos desenhados por quadro) |
+| `src/objects/WorkflowVisualization.ts` | Fluxo Mensagem → … → Responsável notificado, conduítes e pulsos |
+| `src/overlay/KineticTitle.ts` | Tipografia cinética (máscara + desfoque) e assinatura |
+| `src/camera/CameraRig.ts` | Macro, dolly, órbita, whip, rack focus e microtremor |
+
+## Limitações reais deste ambiente
+
+- **Sem GPU**: o WebGL roda no SwiftShader (CPU). Um quadro 1080×1920 leva de 2 a 3 s; com motion blur, até cerca de 8 s. Cada formato leva cerca de 40 min. Por isso não há SSAO/GTAO em tela cheia: a oclusão é aproximada com a sombra de contato e o ambiente.
+- **Blender não está instalado** (e o Cycles em CPU seria inviável no prazo), então todo o 3D é Three.js.
+- **Remotion/R3F não foram usados**: o motor quadro a quadro próprio já dá render determinístico, sem baixar outro Chrome e com controle total do `readPixels`. A arquitetura em componentes segue a mesma ideia.
+- **Trilha sintetizada**: é original e não há sample licenciado. As faixas citadas no briefing serviram só como referência de clima.
+- **Domínio**: o briefing pedia "thierrystudio.co", mas esse domínio não responde. O fechamento usa o site real (`thierrystudio.com.br`) e o Instagram real (`@thierrystudio.co`). Para trocar, edite `COPY.url` em `src/config.ts`.

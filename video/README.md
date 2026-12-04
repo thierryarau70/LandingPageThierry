@@ -70,3 +70,13 @@ STILLS=1 node video/rebranding.mjs                                 # só quadros
 Os projetos que aparecem ficam em `REEL_PROJECTS`, no topo de `rebranding.mjs`. As cenas usam a geometria da marca (`brand/scripts/geometry.mjs`) e as capturas de `public/projetos`. Resultado: `video/out/rebranding/reels-rebranding-thierry-studio.mp4`. A trilha é escolhida por quem publica; confira os direitos de uso da música no Instagram.
 
 A grade segue frases de 4 compassos: nome antigo nas batidas 0–4, wordmark 4–12, projetos 12–36 (um compasso cada), três faixas em movimento 36–48, sistema 48–60 e chamada final nas 10 batidas finais. Para sincronizar, faça a entrada da batida da música cair na batida 4: `INICIO` = instante dessa entrada − 4 batidas. Com "Territory", do The Blaze (120 BPM, versão do vídeo oficial, batida em 2:20,11), fica `BPM=120 INICIO=138.11`; o arquivo da música não entra no repositório.
+
+## THIERRY. Studio — From Chaos to Control (3D)
+
+Filme 3D de 27 s (Three.js renderizado quadro a quadro, trilha e efeitos originais), vertical para Reels e horizontal. O símbolo T.S é o protagonista: o caos das notificações vira um sistema organizado e a marca se revela em metal no escuro. Detalhes em `studio-3d/README.md`.
+
+```bash
+bash video/studio-3d/gerar.sh
+```
+
+Resultado: `video/out/studio-3d/thierry-studio-from-chaos-to-control-{reels,horizontal}.mp4`.
