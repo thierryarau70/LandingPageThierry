@@ -73,6 +73,25 @@ render), não agentes separados; no fecho eles não param em cima do logo.
 bash video/studio-3d/estudio/gerar.sh
 ```
 
+## Mais sistema. (horizontal e vertical)
+
+`sistema/` gera `thierry-studio-mais-sistema-horizontal.mp4` (1920×1080) e `-vertical.mp4` (1080×1920), com 25 s cada.
+É uma peça curta de motion com esta sequência:
+
+1. Num dock de apps genéricos (não são marcas de terceiros), o cursor escolhe o T.S, que toma a tela e explode no drop.
+2. O pedido "Preciso de um sistema para organizar minha empresa." é digitado, com a câmera acompanhando o texto.
+3. Uma grade de quadros reais do filme aparece, e o cursor clica em "Automatizar".
+4. A lista "Menos [planilha, atraso…]" gira e para em "improviso.".
+5. "Mais sistema." aparece em 3D (CSS), com peças do filme em volta.
+6. O símbolo chega com respingos e fecha no logo oficial (`brand/logos`), com o site.
+
+A peça usa as mesmas técnicas do resto do projeto: `window.setTime(t)`, Playwright e ffmpeg. A trilha é só a música
+(`sistema/trilha.py`): mesmo andamento do filme, drop aos 3 s, sem efeitos sonoros, em −14 LUFS.
+
+```bash
+MUSICA=caminho/kerala.mp3 bash video/studio-3d/sistema/gerar.sh
+```
+
 ## Limitações reais deste ambiente
 
 - **Sem GPU**: o WebGL roda no SwiftShader (CPU). Um quadro 1080×1920 leva de 2 a 3 s; com motion blur, até cerca de 8 s. Cada formato leva cerca de 40 min. Por isso não há SSAO/GTAO em tela cheia: a oclusão é aproximada com a sombra de contato e o ambiente.
