@@ -9,7 +9,7 @@ As legendas seguem o padrão do perfil: sem emojis, sem nome de cliente e com um
 |---|---|---|---|
 | Segunda | Reel | Pagar caro por um curso de Claude? | `video/out/studio-3d/thierry-studio-em-breve-reels*.mp4` e `…-capa.png` |
 | Terça | Carrossel animado, 7 slides | Do manual ao automático Nº 01: o pedido de orçamento | `ter-pedido-de-orcamento/` |
-| Quarta | Reel, 19 s | Feito com Claude Nº 01: figurinhas | `qua-feito-com-claude-01-figurinhas/reels.mp4` |
+| Quarta | Reel, 19 s | Feito com Claude Nº 01: o vídeo de segunda | `qua-feito-com-claude-01-video/reels.mp4` |
 | Quinta | Carrossel animado, 5 slides | Prompt pronto Nº 01: o que automatizar primeiro | `qui-prompt-mapear-processo/` |
 | Sexta | Reel | Uma novidade de IA e o que muda para uma empresa | a produzir na semana (ver abaixo) |
 | Sábado | Carrossel animado, 5 slides | Mito ou prática Nº 01: IA na empresa | `sab-mitos-ia-na-empresa/` |
@@ -34,12 +34,13 @@ ilustrativo, e os slides dizem isso.
 
 ## Quarta — Reel: Feito com Claude Nº 01
 
-O pedido na tela é a mensagem real. As linhas de código são do arquivo real (`brand/social/figurinhas`), e as 64
-linhas são contadas pelo render.
+Bastidor do vídeo de segunda. O pedido na tela é um trecho real da mensagem, as linhas de código são do arquivo
+real (`video/studio-3d/em-breve`), as 575 linhas são contadas pelo render e o vídeo que toca na cena 03 é o próprio
+vídeo pronto.
 
-> Essas figurinhas saíram de uma mensagem.
+> Esse vídeo saiu de um pedido.
 >
-> O pedido foi este, do jeito que está no vídeo. O Claude escreveu a página que desenha cada figurinha com o logo oficial do estúdio e entregou os arquivos prontos para o WhatsApp.
+> O vídeo de segunda não passou por editor. Eu descrevi a ideia, e o Claude escreveu a página que desenha cada um dos 825 quadros, com a locução e o texto entrando no tempo da fala.
 >
 > O trabalho de quem pede é saber explicar o que quer e conferir o que volta. Toda quarta eu mostro um bastidor assim.
 >

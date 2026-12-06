@@ -4,7 +4,7 @@
 //   node video/series/feito-com-claude/render.cjs episodio.json --fotos      → só a folha de conferência
 //
 // O episódio (JSON) aponta para coisas reais do repositório: a mensagem do pedido, o arquivo de onde saem as linhas
-// de código (com o total de linhas contado aqui) e as imagens do resultado. Saída em video/out/series/<id>/mudo.mp4.
+// de código (com o total de linhas contado aqui) e o resultado: imagens, ou um vídeo já gerado que toca na cena 03. Saída em video/out/series/<id>/mudo.mp4.
 const { chromium } = require('playwright')
 const { spawn, spawnSync } = require('node:child_process')
 const path = require('node:path')
@@ -19,8 +19,24 @@ const fonte = ler(EP.codigo.arquivo)
 EP.codigo.linhas = fonte.slice(EP.codigo.de - 1, EP.codigo.ate).map(l => l.replace(/^ {2}/, '').slice(0, 54))
 EP.codigo.total = EP.codigo.contar.reduce((n, p) => n + ler(p).length, 0)
 EP.codigo.rotulo = EP.codigo.rotulo.replace('{arquivos}', EP.codigo.contar.length)
-EP.resultado.imagens = EP.resultado.imagens.map(p => 'file://' + path.join(RAIZ, p))
 const OUT = path.resolve(__dirname, '../../out/series', EP.id)
+fs.mkdirSync(path.join(OUT, 'tocando'), { recursive: true })
+EP.batidas = EP.batidas || [4, 7, 6, 6, 5]                             // duração de cada cena, em batidas (88 BPM)
+const ff = args => { const r = spawnSync('ffmpeg', ['-y', '-v', 'error', ...args], { stdio: 'inherit' }); if (r.status) process.exit(r.status) }
+// imagens do resultado: um arquivo do repositório ou um quadro tirado de um vídeo ({ video, t })
+EP.resultado.imagens = EP.resultado.imagens.map((p, i) => {
+  if (typeof p === 'string') return 'file://' + path.join(RAIZ, p)
+  const saida = path.join(OUT, `quadro-${i + 1}.jpg`)
+  ff(['-ss', String(p.t), '-i', path.join(RAIZ, p.video), '-frames:v', '1', '-vf', 'scale=540:-1', '-q:v', '2', saida])
+  return 'file://' + saida
+})
+// resultado em vídeo: os quadros do trecho que toca na cena 03 (um por quadro do Reel)
+if (EP.resultado.video) {
+  const n = Math.round(EP.batidas[3] * 60 / 88 * 30)
+  for (const f of fs.readdirSync(path.join(OUT, 'tocando'))) fs.unlinkSync(path.join(OUT, 'tocando', f))
+  ff(['-ss', String(EP.resultado.video.inicio), '-i', path.join(RAIZ, EP.resultado.video.arquivo), '-frames:v', String(n), '-vf', 'fps=30,scale=540:960', '-q:v', '3', path.join(OUT, 'tocando', 'f%03d.jpg')])
+  EP.resultado.quadros = fs.readdirSync(path.join(OUT, 'tocando')).sort().map(f => 'file://' + path.join(OUT, 'tocando', f))
+}
 
 ;(async () => {
   fs.mkdirSync(path.join(OUT, 'conferencia'), { recursive: true })

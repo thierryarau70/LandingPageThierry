@@ -48,11 +48,12 @@ Regras do modelo:
 
 Um bastidor por episódio: gancho → 01 o pedido → 02 o código → 03 o resultado → fecho (19 s, 1080×1920).
 Tudo o que aparece é real e vem do repositório: a mensagem do pedido, as linhas do arquivo indicado (o total de
-linhas é contado pelo `render.cjs`) e as imagens do resultado.
+linhas é contado pelo `render.cjs`) e o resultado, que pode ser uma grade de imagens ou um vídeo já gerado tocando
+na cena 03, com uma ficha ao lado.
 
 ```bash
-bash video/series/feito-com-claude/gerar.sh video/series/feito-com-claude/episodios/01-figurinhas.json
-node video/series/feito-com-claude/render.cjs video/series/feito-com-claude/episodios/01-figurinhas.json --fotos
+bash video/series/feito-com-claude/gerar.sh video/series/feito-com-claude/episodios/01-video-em-breve.json
+node video/series/feito-com-claude/render.cjs video/series/feito-com-claude/episodios/01-video-em-breve.json --fotos
 ```
 
 Saída em `video/out/series/<id>/`: `reels.mp4` (com a trilha, em −14 LUFS) e `mudo.mp4` (para pôr uma música pelo
@@ -62,5 +63,12 @@ as cenas duram um número inteiro de batidas (`batidas` no episódio, padrão `[
 Campos do episódio: `numero`, `gancho` (linhas), `pedido` (`cabeca`, `texto`, `nota`), `codigo` (`cabeca`,
 `arquivo`, `de`, `ate`, `contar`, `rotulo`), `resultado` (`cabeca`, `imagens`, `nota`) e `fecho` (`titulo`, `sub`,
 `cta`). O `texto` do pedido deve ser a mensagem como foi escrita, e as imagens devem ser o resultado de verdade.
+
+Quando o resultado é um vídeo, o episódio leva também `formato: "quadros"`, `video` (`arquivo`, `inicio`) e `fatos`
+(pares de rótulo e valor), e cada item de `imagens` pode ser `{ "video": …, "t": segundos }`. O vídeo precisa já
+estar gerado em `video/out` (o episódio 01 usa o teaser de `video/studio-3d/em-breve`).
+
+Episódios: `01-video-em-breve.json` (publicado na semana 01) e `reserva-figurinhas.json` (exemplo do resultado em
+grade de imagens, não publicado).
 
 Área segura do Reels: nada importante fica acima de 270 px nem abaixo de 1650 px.

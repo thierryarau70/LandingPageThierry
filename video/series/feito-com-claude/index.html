@@ -45,12 +45,21 @@
   .grade img { width: 340px; height: 340px; display: block; }
   .tira { display: grid; grid-template-columns: 1fr 1fr; justify-items: center; margin-top: auto; }
   .tira img { width: 290px; height: 290px; display: block; margin: -14px 0; }
+  .tira.q { display: flex; justify-content: center; }
+  .tira.q img { width: 300px; height: 533px; object-fit: cover; border: 1px solid var(--rule); margin: 0 -22px; }
+  .tela { display: grid; grid-template-columns: 450px 1fr; gap: 40px; }
+  .tela canvas { width: 450px; height: 800px; display: block; border: 1px solid var(--rule); background: var(--soft); }
+  .tela .anda { height: 4px; background: #FF6A2B; margin-top: 10px; width: 0; }
+  .tela dl > div { padding: 24px 0; border-bottom: 1px solid var(--rule); }
+  .tela dl > div:first-child { border-top: 1px solid var(--rule); }
+  .tela dt { font-size: 21px; }
+  .tela dd { font: 600 40px/1.12 'Space Grotesk', sans-serif; letter-spacing: -.02em; margin-top: 8px; }
   .cta { background: #FF6A2B; color: #0D0D0D; padding: 36px 40px; display: flex; align-items: center; justify-content: space-between; font: 700 44px/1.1 'Space Grotesk', sans-serif; letter-spacing: -.02em; }
 </style></head>
 <body>
 <script>
   const EP = window.EP, FPS = 30, B = 60 / 88                         // 88 BPM, o mesmo andamento da trilha
-  const BATIDAS = EP.batidas || [4, 7, 6, 6, 5]                        // duração de cada cena, em batidas
+  const BATIDAS = EP.batidas                        // duração de cada cena, em batidas
   const INICIO = BATIDAS.map((_, i) => BATIDAS.slice(0, i).reduce((x, y) => x + y, 0) * B)
   const DUR = Math.round(BATIDAS.reduce((x, y) => x + y, 0) * B * FPS) / FPS
   const dois = n => String(n).padStart(2, '0')
@@ -63,12 +72,13 @@
   const titulo = (linhas, fit) => `<h1 class="display fit" data-fit="${fit}">${linhas.map(l => `<span class="l" ${a('sobe', { passo: 0.16 })}>${l.endsWith('.') ? fmt(l.slice(0, -1)) + ponto : fmt(l)}</span>`).join('')}</h1>`
   const passo = (n, nome) => `<p class="label passo" ${a('surge', { passo: 0.1 })}><i class="sq"></i>${dois(n)} — ${nome}</p>`
   const cena = (tema, html) => { relogio = 0.12; return `<section data-tema="${tema}">${html()}</section>` }
+  const QUADROS = EP.resultado.formato === 'quadros', TOCA = EP.resultado.quadros   // resultado em vídeo: quadros reais, tocando
   const TDIG = Math.min(2.6, EP.pedido.texto.length * 0.026)            // quanto dura a digitação do pedido
 
   document.body.innerHTML = `<div class="cols"></div>
     <header class="bar topo label"><span><i class="sq"></i>Feito com Claude · Nº ${dois(EP.numero)}</span><span class="mute" id="conta"></span></header>
     ${cena('carbon', () => `${titulo(EP.gancho, 150)}
-      <div class="tira">${EP.resultado.imagens.map((src, i) => `<img src="${src}" style="rotate:${[-7, 4, -3, 6][i % 4]}deg" ${a('pop', { d: 0.45, passo: 0.13, antes: i ? 0 : 0.15 })}>`).join('')}</div>`)}
+      <div class="tira ${QUADROS ? 'q' : ''}">${EP.resultado.imagens.map((src, i) => `<img src="${src}" style="rotate:${(QUADROS ? [-6, 0, 6] : [-7, 4, -3, 6])[i % 4]}deg;${QUADROS && i === 1 ? 'position:relative;z-index:1;translate:0 -26px' : ''}" ${a('pop', { d: 0.45, passo: 0.13, antes: i ? 0 : 0.15 })}>`).join('')}</div>`)}
     ${cena('carbon', () => `${passo(1, 'O pedido')}
       <p class="head" ${a('sobe')}>${fmt(EP.pedido.cabeca)}</p>
       <div class="caixa msg" style="margin-top:44px" ${a('sobe')}><span data-a="digita" data-t="${(relogio + 0.25).toFixed(3)}" data-d="${TDIG}" data-texto="${esc(EP.pedido.texto).replace(/"/g, '&quot;')}"></span><i class="cursor"></i>
@@ -83,7 +93,9 @@
         <span class="label mute" style="padding-bottom:10px" ${a('surge')}>${EP.codigo.rotulo}</span></div>`)}
     ${cena('paper', () => `${passo(3, 'O resultado')}
       <p class="head" ${a('sobe')}>${fmt(EP.resultado.cabeca)}</p>
-      <div class="grade" style="margin-top:44px">${EP.resultado.imagens.map((src, i) => `<div ${a('sobe', { passo: 0.42, antes: i ? 0 : 0.2 })}><img src="${src}"></div>`).join('')}</div>
+      ${TOCA ? `<div class="tela" style="margin-top:44px"><div ${a('sobe', { passo: 0.3 })}><canvas id="tela" width="540" height="960"></canvas><i class="anda" id="anda" style="display:block"></i></div>
+        <dl>${EP.resultado.fatos.map(([k, v]) => `<div ${a('sobe', { passo: 0.3 })}><dt class="label mute">${k}</dt><dd>${v}</dd></div>`).join('')}</dl></div>`
+      : `<div class="grade" style="margin-top:44px">${EP.resultado.imagens.map((src, i) => `<div ${a('sobe', { passo: 0.42, antes: i ? 0 : 0.2 })}><img src="${src}"></div>`).join('')}</div>`}
       <p class="label mute" style="margin-top:auto" ${a('surge')}>${EP.resultado.nota}</p>`)}
     ${cena('carbon', () => `${titulo(EP.fecho.titulo, 210)}
       <p class="head" style="margin-top:56px;max-width:880px" ${a('sobe', { antes: 0.2 })}>${fmt(EP.fecho.sub)}</p>
@@ -97,6 +109,7 @@
   const logo = document.getElementById('logo'), conta = document.getElementById('conta'), avanco = document.getElementById('avanco')
   const mouse = document.getElementById('mouse'), botao = document.getElementById('botao')
   const TCLIQUE = +cenas[1].itens.find(x => x.tipo === 'digita').t + TDIG + 0.6   // instante do clique em "Enviar"
+  const tela = document.getElementById('tela'), anda = document.getElementById('anda'), FILME = []
   let temaAtual = ''
   window.FPS = FPS; window.DURACAO = DUR; window.CORTES = INICIO
 
@@ -115,6 +128,11 @@
       else if (tipo === 'digita') el.textContent = el.dataset.texto.slice(0, Math.round(p * el.dataset.texto.length))
       else if (tipo === 'conta') el.textContent = Math.round(e * +el.dataset.n)
     }
+    if (i === 3 && TOCA) {                                             // o vídeo do resultado toca no tempo da cena
+      const k = Math.max(0, Math.min(FILME.length - 1, Math.round(tl * FPS)))
+      tela.getContext('2d').drawImage(FILME[k], 0, 0, 540, 960)
+      anda.style.width = `${lim(tl / (INICIO[4] - INICIO[3])) * 100}%`
+    }
     if (i === 1) {                                                     // o cursor vai até "Enviar" e clica
       const r = botao.getBoundingClientRect(), alvo = [r.left + r.width * 0.45, r.top + r.height * 0.5]
       const k = fora(lim((tl - (TCLIQUE - 0.75)) / 0.7))
@@ -128,7 +146,8 @@
     }
   }
 
-  window.PRONTO = Promise.all([document.fonts.ready, ...[...document.images].filter(i => i.src).map(i => i.decode())]).then(() => {
+  for (const src of TOCA || []) { const im = new Image(); im.src = src; FILME.push(im) }
+  window.PRONTO = Promise.all([document.fonts.ready, ...[...document.images].filter(i => i.src).map(i => i.decode()), ...FILME.map(i => i.decode())]).then(() => {
     for (const el of document.querySelectorAll('.fit')) {
       const s = el.closest('section'); s.style.display = 'flex'
       let px = +el.dataset.fit; el.style.fontSize = px + 'px'
