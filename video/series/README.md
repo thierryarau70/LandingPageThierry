@@ -47,7 +47,7 @@ Regras do modelo:
 ## Reel "Feito com Claude" (`feito-com-claude/`)
 
 Um bastidor por episódio: gancho → 01 o pedido → 02 o código → 03 o resultado → fecho (19 s, 1080×1920).
-Tudo o que aparece é real e vem do repositório: a mensagem do pedido, as linhas do arquivo indicado (o total de
+O que aparece vem do trabalho real: o pedido, as linhas do arquivo indicado (o total de
 linhas é contado pelo `render.cjs`) e o resultado, que pode ser uma grade de imagens ou um vídeo já gerado tocando
 na cena 03, com uma ficha ao lado.
 
@@ -62,7 +62,8 @@ as cenas duram um número inteiro de batidas (`batidas` no episódio, padrão `[
 
 Campos do episódio: `numero`, `gancho` (linhas), `pedido` (`cabeca`, `texto`, `nota`), `codigo` (`cabeca`,
 `arquivo`, `de`, `ate`, `contar`, `rotulo`), `resultado` (`cabeca`, `imagens`, `nota`) e `fecho` (`titulo`, `sub`,
-`cta`). O `texto` do pedido deve ser a mensagem como foi escrita, e as imagens devem ser o resultado de verdade.
+`cta`). O `texto` do pedido pode ser a mensagem literal ou uma versão reescrita por quem pediu; só diga "do jeito que foi
+escrito" na `cabeca` quando for literal. As imagens devem ser o resultado de verdade.
 
 Quando o resultado é um vídeo, o episódio leva também `formato: "quadros"`, `video` (`arquivo`, `inicio`) e `fatos`
 (pares de rótulo e valor), e cada item de `imagens` pode ser `{ "video": …, "t": segundos }`. O vídeo precisa já

@@ -34,7 +34,7 @@ ilustrativo, e os slides dizem isso.
 
 ## Quarta — Reel: Feito com Claude Nº 01
 
-Bastidor do vídeo de segunda. O pedido na tela é um trecho real da mensagem, as linhas de código são do arquivo
+Bastidor do vídeo de segunda. O pedido na tela é a mensagem original reescrita de forma mais clara (o slide não diz que é literal), as linhas de código são do arquivo
 real (`video/studio-3d/em-breve`), as 575 linhas são contadas pelo render e o vídeo que toca na cena 03 é o próprio
 vídeo pronto.
 
