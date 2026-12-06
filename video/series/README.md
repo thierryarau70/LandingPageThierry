@@ -73,3 +73,17 @@ Episódios: `01-video-em-breve.json` (publicado na semana 01) e `reserva-figurin
 grade de imagens, não publicado).
 
 Área segura do Reels: nada importante fica acima de 270 px nem abaixo de 1650 px.
+
+## Reel "Novidade da semana" (`novidade/`)
+
+Uma novidade de IA por edição, em cinco cenas: gancho → 01 o que saiu → 02 o que muda para uma empresa → 03 o que
+ainda não dá para afirmar → fecho (20 s, 1080×1920). Usa a mesma trilha da série "Feito com Claude".
+
+```bash
+bash video/series/novidade/gerar.sh video/series/novidade/edicoes/01-dots-chatgpt.json
+```
+
+Campos da edição: `numero`, `url` (página oficial do anúncio), `gancho`, `semana`, `saiu` (`cabeca`, `fatos`,
+`fonte`), `muda` (`cabeca`, `pontos`), `falta` (`cabeca`, `pontos`) e `fecho`. O render recusa a edição sem `url` e
+sem `saiu.fonte`: a novidade precisa ter sido lida na página de quem lançou, e o vídeo só afirma o que está lá.
+

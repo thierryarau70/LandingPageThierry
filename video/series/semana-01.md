@@ -11,7 +11,7 @@ As legendas seguem o padrão do perfil: sem emojis, sem nome de cliente e com um
 | Terça | Carrossel animado, 7 slides | Do manual ao automático Nº 01: o pedido de orçamento | `ter-pedido-de-orcamento/` |
 | Quarta | Reel, 19 s | Feito com Claude Nº 01: o vídeo de segunda | `qua-feito-com-claude-01-video/reels.mp4` |
 | Quinta | Carrossel animado, 5 slides | Prompt pronto Nº 01: o que automatizar primeiro | `qui-prompt-mapear-processo/` |
-| Sexta | Reel | Uma novidade de IA e o que muda para uma empresa | a produzir na semana (ver abaixo) |
+| Sexta | Reel, 20 s | Novidade da semana Nº 01: os “dots” do ChatGPT | `sex-novidade-01-dots/reels.mp4` |
 | Sábado | Carrossel animado, 5 slides | Mito ou prática Nº 01: IA na empresa | `sab-mitos-ia-na-empresa/` |
 | Domingo | Carrossel animado, 7 slides | A semana em 5 ideias Nº 01 | `dom-semana-em-5-ideias/` |
 
@@ -60,14 +60,24 @@ O prompt completo está no slide 2. Repita-o na legenda, para quem quiser copiar
 >
 > Salve este post para usar depois.
 
-## Sexta — Reel: a novidade da semana
+## Sexta — Reel: Novidade da semana Nº 01
 
-Não está produzido. Uma notícia escrita hoje estaria velha na sexta, e as fontes que encontrei agora são resumos
-de terceiros, sem confirmação oficial. Para cada edição:
+A novidade é o anúncio da OpenAI de 2 de dezembro de 2026 ("Bringing dots to more people in ChatGPT"), lido na
+página oficial: https://openai.com/index/bringing-dots-to-more-people-in-chatgpt/. O vídeo só afirma o que está
+lá. Se a publicação ficar para outra semana, troque a edição por uma novidade mais recente.
 
-1. Na quinta, escolher uma novidade da semana com anúncio oficial (página da empresa que lançou).
-2. Roteiro em três frases: o que saiu; o que muda na rotina de uma empresa; o que ainda não dá para afirmar.
-3. Mesma estrutura de legenda: a novidade, o efeito prático e uma pergunta no fim.
+> O ChatGPT agora toma a iniciativa.
+>
+> Em 2 de dezembro, a OpenAI levou os "dots" a mais planos do ChatGPT: Plus, Pro e Business no mundo todo, e ligado por padrão no Enterprise. É um assistente proativo, que assume tarefas contínuas. Os exemplos da própria OpenAI são achar um cliente em potencial durante a noite e acompanhar retornos pendentes.
+>
+> O que ainda está em aberto: e-mail próprio e ajuda em reuniões aparecem como "em breve", e no Enterprise o uso é gratuito só até 13 de janeiro.
+>
+> Antes de espalhar pela equipe, teste em uma tarefa. Qual você delegaria? Conte nos comentários.
+>
+> Fonte: openai.com
+
+Para as próximas edições: escolher na quinta uma novidade com anúncio oficial, e manter as três partes (o que saiu,
+o que muda para uma empresa, o que ainda não dá para afirmar).
 
 ## Sábado — Carrossel: 3 mitos sobre IA na empresa
 
@@ -92,5 +102,5 @@ não for publicado, tire a ideia correspondente da pauta e gere de novo.
 
 - Carrossel: no Instagram, selecione os `slide-NN.mp4` na ordem. Se adicionar uma música ao carrossel, ele também
   pode aparecer na aba de Reels.
-- Reel de quarta: `reels.mp4` já tem trilha original. Para usar uma música do Instagram, publique o `mudo.mp4`.
+- Reels de quarta e de sexta: `reels.mp4` já tem trilha original. Para usar uma música do Instagram, publique o `mudo.mp4`.
 - Responda os comentários de terça e de sábado: as próximas edições dessas séries saem deles.
