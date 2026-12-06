@@ -111,6 +111,8 @@ própria fala, palavra por palavra, nos tempos de `em-breve/locucao.json`.
 - **Área segura:** nada importante fica acima de 270 px nem abaixo de 1650 px, onde o Reels põe a interface.
 - **Com música fornecida:** `em-breve/com-musica.sh` põe uma música por baixo da locução (14 dB abaixo da voz) e gera
   `-homecoming.mp4`. A música não fica no repositório; o script explica a conta do andamento para o bumbo cair nos cortes.
+- **Capa:** `node video/studio-3d/em-breve/capa.cjs` gera `thierry-studio-em-breve-capa.png` (1080×1920) a partir de
+  `em-breve/capa.html`. O título, o preço e a frase ficam dentro do recorte quadrado da grade (y 420–1500).
 
 ```bash
 bash video/studio-3d/em-breve/gerar.sh
