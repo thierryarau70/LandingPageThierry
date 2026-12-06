@@ -109,6 +109,8 @@ própria fala, palavra por palavra, nos tempos de `em-breve/locucao.json`.
 - **Trilha:** original, sintetizada em `em-breve/trilha.py` (piano elétrico, baixo e bateria leve a 88 BPM), 15 dB
   abaixo da voz. Também sai uma versão só com a voz (`-so-voz.mp4`), para pôr uma música pelo próprio Instagram.
 - **Área segura:** nada importante fica acima de 270 px nem abaixo de 1650 px, onde o Reels põe a interface.
+- **Com música fornecida:** `em-breve/com-musica.sh` põe uma música por baixo da locução (14 dB abaixo da voz) e gera
+  `-homecoming.mp4`. A música não fica no repositório; o script explica a conta do andamento para o bumbo cair nos cortes.
 
 ```bash
 bash video/studio-3d/em-breve/gerar.sh
