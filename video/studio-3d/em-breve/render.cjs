@@ -1,6 +1,7 @@
 // Fotografa o teaser "Em breve" (index.html desta pasta) quadro a quadro.
 //
 //   node em-breve/render.cjs                         → ../out/studio-3d/em-breve/mudo.mp4
+//   node em-breve/render.cjs --fim 4                 → mudo-longo.mp4, com 4 s de logo no fim (padrão: 2,6 s)
 //   node em-breve/render.cjs --quadros 1,4,8 --saida pasta   → fotos + folha.jpg
 //   node em-breve/render.cjs --quadros cenas --saida pasta   → começo, meio e fim de cada cena
 //
@@ -24,7 +25,7 @@ const CODIGO = fonte.slice(i0, i0 + 4).map(l => l.replace(/^  /, '').slice(0, 58
   const erros = []
   pagina.on('pageerror', e => erros.push(e.message))
   await pagina.addInitScript(d => { window.LOC = d.LOC; window.CODIGO = d.CODIGO }, { LOC, CODIGO })
-  await pagina.goto('file://' + path.join(__dirname, 'index.html'))
+  await pagina.goto('file://' + path.join(__dirname, 'index.html') + (arg('fim') ? `?fim=${arg('fim')}` : ''))
   await pagina.evaluate(() => window.PRONTO)
   const { duracao, fps, cortes } = await pagina.evaluate(() => ({ duracao: window.DURACAO, fps: window.FPS, cortes: window.CORTES }))
   const foto = async (t, opcoes) => { await pagina.evaluate(s => window.setTime(s), t); return pagina.screenshot(opcoes) }
@@ -48,7 +49,7 @@ const CODIGO = fonte.slice(i0, i0 + 4).map(l => l.replace(/^  /, '').slice(0, 58
   }
 
   fs.mkdirSync(OUT, { recursive: true })
-  const SAIDA = path.join(OUT, 'mudo.mp4')
+  const SAIDA = path.join(OUT, arg('fim') ? 'mudo-longo.mp4' : 'mudo.mp4')
   const total = Math.round(duracao * fps)
   const ffmpeg = spawn('ffmpeg', ['-y', '-loglevel', 'error', '-f', 'image2pipe', '-framerate', String(fps), '-c:v', 'png', '-i', '-',
     '-c:v', 'libx264', '-preset', 'slow', '-crf', '16', '-pix_fmt', 'yuv420p', '-r', String(fps), '-movflags', '+faststart', SAIDA], { stdio: ['pipe', 'inherit', 'inherit'] })

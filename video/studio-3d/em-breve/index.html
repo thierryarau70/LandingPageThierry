@@ -98,7 +98,8 @@
   const ENTRADA = 0.0                            // a locução já vem com o tempo de entrada embutido (render.cjs)
   const FIM = FR.at(-1).b
   window.LARGURA = 1080; window.ALTURA = 1920; window.FPS = 30
-  window.DURACAO = Math.ceil((FIM + 2.6) * 30) / 30
+  const SOBRA = Number(new URLSearchParams(location.search).get('fim') || 2.6)   // segundos de logo depois da última palavra
+  window.DURACAO = Math.ceil((FIM + SOBRA) * 30) / 30
   const DUR = window.DURACAO
   const W = 1080, H = 1920
   const root = document.getElementById('root')
