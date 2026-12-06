@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="UTF-8"><title>Feito com Claude · THIERRY. Studio</title>
+<style>
+  /* Reel "Feito com Claude" (1080×1920): gancho → 01 o pedido → 02 o código → 03 o resultado → fecho.
+     Tudo o que aparece vem do episódio (window.EP, montado pelo render.cjs): a mensagem real, linhas reais do
+     arquivo e as imagens reais do resultado. Desenhado a partir do tempo, sem animação CSS.
+     Área segura do Reels: nada importante acima de 270 px nem abaixo de 1650 px. */
+  @font-face { font-family: 'Archivo'; src: url('../../studio-3d/assets/fonts/archivo-latin-wght-normal.woff2') format('woff2'); font-weight: 100 900; }
+  @font-face { font-family: 'Manrope'; src: url('../../studio-3d/assets/fonts/manrope-latin-wght-normal.woff2') format('woff2'); font-weight: 200 800; }
+  @font-face { font-family: 'Space Grotesk'; src: url('../../studio-3d/assets/fonts/space-grotesk-latin-wght-normal.woff2') format('woff2'); font-weight: 300 700; }
+  @font-face { font-family: 'Plex Mono'; src: url('../../studio-3d/assets/fonts/ibm-plex-mono-latin-500-normal.woff2') format('woff2'); font-weight: 500; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1920px; }
+  body { position: relative; overflow: hidden; font-family: Manrope, sans-serif; font-weight: 500; -webkit-font-smoothing: antialiased; background: var(--bg); color: var(--ink); }
+  .carbon { --bg: #0D0D0D; --ink: #F3F0EA; --mute: #A1A1A1; --rule: rgba(243,240,234,.34); --hair: rgba(243,240,234,.08); --soft: #1C1C1C; --accent: #FF6A2B; }
+  .paper { --bg: #F3F0EA; --ink: #0D0D0D; --mute: #55524C; --rule: #0D0D0D; --hair: rgba(13,13,13,.1); --soft: #E4E0D8; --accent: #A83C0C; }
+  .cols { position: absolute; inset: 0 72px; background: repeating-linear-gradient(to right, var(--hair) 0 1px, transparent 1px calc((100% - 1px)/6)); }
+  .display { font-family: Archivo, sans-serif; font-weight: 900; text-transform: uppercase; letter-spacing: -.045em; word-spacing: .07em; line-height: .97; }
+  .display .l { display: block; white-space: nowrap; width: max-content; }
+  .fit { width: max-content; }
+  .head { font-family: 'Space Grotesk', sans-serif; font-weight: 700; letter-spacing: -.02em; line-height: 1.12; font-size: 58px; }
+  .label { font-family: 'Plex Mono', monospace; font-weight: 500; text-transform: uppercase; letter-spacing: .08em; font-size: 25px; line-height: 1.3; }
+  .mute { color: var(--mute); } .ac { color: var(--accent); font-weight: inherit; }
+  .dot { display: inline-block; width: .2em; height: .2em; margin-left: .045em; background: #FF6A2B; }
+  .sq { display: inline-block; width: 16px; height: 16px; background: #FF6A2B; margin-right: 18px; }
+  .bar { position: absolute; left: 72px; right: 72px; display: flex; align-items: center; justify-content: space-between; }
+  .bar span { display: flex; align-items: center; }
+  .topo { top: 286px; padding-bottom: 22px; border-bottom: 1px solid var(--rule); }
+  .base { top: 1560px; padding-top: 26px; border-top: 1px solid var(--rule); }
+  .base img { height: 34px; display: block; }
+  #avanco { position: absolute; left: 0; top: -2px; height: 3px; background: #FF6A2B; }
+  section { position: absolute; left: 72px; right: 72px; top: 386px; height: 1140px; display: flex; flex-direction: column; }
+  .passo { margin-bottom: 30px; }
+  .caixa { border: 1px solid var(--rule); background: var(--soft); position: relative; }
+  .msg { padding: 48px 48px 140px; min-height: 760px; font: 600 58px/1.28 Manrope, sans-serif; letter-spacing: -.015em; }
+  .cursor { display: inline-block; width: .5em; height: 1em; background: #FF6A2B; vertical-align: -.14em; margin-left: .08em; }
+  .botao { position: absolute; right: 36px; bottom: 36px; padding: 18px 26px; border: 1px solid var(--rule); display: flex; align-items: center; gap: 14px; }
+  .arrow { display: inline-block; width: 1em; height: 1em; }
+  #mouse { position: absolute; width: 54px; height: 54px; z-index: 5; }
+  .cod { padding: 34px 36px; font: 500 26px/1.6 'Plex Mono', monospace; white-space: pre; overflow: hidden; }
+  .cod p { overflow: hidden; text-overflow: clip; }
+  .cod .n { color: var(--mute); margin-right: 22px; }
+  .grade { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; }
+  .grade div { height: 400px; border: 1px solid var(--rule); background: var(--soft); display: grid; place-items: center; }
+  .grade img { width: 340px; height: 340px; display: block; }
+  .tira { display: grid; grid-template-columns: 1fr 1fr; justify-items: center; margin-top: auto; }
+  .tira img { width: 290px; height: 290px; display: block; margin: -14px 0; }
+  .cta { background: #FF6A2B; color: #0D0D0D; padding: 36px 40px; display: flex; align-items: center; justify-content: space-between; font: 700 44px/1.1 'Space Grotesk', sans-serif; letter-spacing: -.02em; }
+</style></head>
+<body>
+<script>
+  const EP = window.EP, FPS = 30, B = 60 / 88                         // 88 BPM, o mesmo andamento da trilha
+  const BATIDAS = EP.batidas || [4, 7, 6, 6, 5]                        // duração de cada cena, em batidas
+  const INICIO = BATIDAS.map((_, i) => BATIDAS.slice(0, i).reduce((x, y) => x + y, 0) * B)
+  const DUR = Math.round(BATIDAS.reduce((x, y) => x + y, 0) * B * FPS) / FPS
+  const dois = n => String(n).padStart(2, '0')
+  const fmt = s => s.replace(/\*([^*]+)\*/g, '<b class="ac">$1</b>')
+  const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;')
+  const ponto = '<span class="dot"></span>'
+  const seta = '<svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M2 12h19M13 4l8 8-8 8"/></svg>'
+  let relogio = 0
+  const a = (tipo, { d = 0.5, passo = 0.14, antes = 0 } = {}) => { relogio += antes; const t = relogio; relogio += passo; return `data-a="${tipo}" data-t="${t.toFixed(3)}" data-d="${d}"` }
+  const titulo = (linhas, fit) => `<h1 class="display fit" data-fit="${fit}">${linhas.map(l => `<span class="l" ${a('sobe', { passo: 0.16 })}>${l.endsWith('.') ? fmt(l.slice(0, -1)) + ponto : fmt(l)}</span>`).join('')}</h1>`
+  const passo = (n, nome) => `<p class="label passo" ${a('surge', { passo: 0.1 })}><i class="sq"></i>${dois(n)} — ${nome}</p>`
+  const cena = (tema, html) => { relogio = 0.12; return `<section data-tema="${tema}">${html()}</section>` }
+  const TDIG = Math.min(2.6, EP.pedido.texto.length * 0.026)            // quanto dura a digitação do pedido
+
+  document.body.innerHTML = `<div class="cols"></div>
+    <header class="bar topo label"><span><i class="sq"></i>Feito com Claude · Nº ${dois(EP.numero)}</span><span class="mute" id="conta"></span></header>
+    ${cena('carbon', () => `${titulo(EP.gancho, 150)}
+      <div class="tira">${EP.resultado.imagens.map((src, i) => `<img src="${src}" style="rotate:${[-7, 4, -3, 6][i % 4]}deg" ${a('pop', { d: 0.45, passo: 0.13, antes: i ? 0 : 0.15 })}>`).join('')}</div>`)}
+    ${cena('carbon', () => `${passo(1, 'O pedido')}
+      <p class="head" ${a('sobe')}>${fmt(EP.pedido.cabeca)}</p>
+      <div class="caixa msg" style="margin-top:44px" ${a('sobe')}><span data-a="digita" data-t="${(relogio + 0.25).toFixed(3)}" data-d="${TDIG}" data-texto="${esc(EP.pedido.texto).replace(/"/g, '&quot;')}"></span><i class="cursor"></i>
+        <span class="botao label" id="botao">Enviar ${seta}</span></div>
+      <p class="label" style="margin-top:30px" data-a="surge" data-t="${(relogio + 0.25 + TDIG + 0.75).toFixed(3)}" data-d="0.3"><i class="sq"></i>${EP.pedido.nota || 'Enviado'}</p>
+      <svg id="mouse" viewBox="0 0 24 24"><path d="M4 2l15 9-6.5 1.6L9.5 19z" fill="#F3F0EA" stroke="#0D0D0D" stroke-width="1.4" stroke-linejoin="round"/></svg>`)}
+    ${cena('carbon', () => `${passo(2, 'O código')}
+      <p class="head" ${a('sobe')}>${fmt(EP.codigo.cabeca)}</p>
+      <div class="caixa cod" style="margin-top:44px" ${a('sobe', { passo: 0.3 })}>${EP.codigo.linhas.map((l, i) => `<p ${a('surge', { d: 0.12, passo: 0.17 })}><span class="n">${dois(EP.codigo.de + i)}</span>${esc(l)}</p>`).join('')}</div>
+      <div style="display:flex;align-items:flex-end;gap:34px;margin-top:auto">
+        <span class="display" style="font-size:200px;line-height:.8" data-a="conta" data-t="0.9" data-d="${(EP.codigo.linhas.length * 0.17).toFixed(2)}" data-n="${EP.codigo.total}">0</span>
+        <span class="label mute" style="padding-bottom:10px" ${a('surge')}>${EP.codigo.rotulo}</span></div>`)}
+    ${cena('paper', () => `${passo(3, 'O resultado')}
+      <p class="head" ${a('sobe')}>${fmt(EP.resultado.cabeca)}</p>
+      <div class="grade" style="margin-top:44px">${EP.resultado.imagens.map((src, i) => `<div ${a('sobe', { passo: 0.42, antes: i ? 0 : 0.2 })}><img src="${src}"></div>`).join('')}</div>
+      <p class="label mute" style="margin-top:auto" ${a('surge')}>${EP.resultado.nota}</p>`)}
+    ${cena('carbon', () => `${titulo(EP.fecho.titulo, 210)}
+      <p class="head" style="margin-top:56px;max-width:880px" ${a('sobe', { antes: 0.2 })}>${fmt(EP.fecho.sub)}</p>
+      <div class="cta" style="margin-top:auto" ${a('sobe', { antes: 0.3 })}><span>${EP.fecho.cta}</span>${seta}</div>`)}
+    <footer class="bar base label"><i id="avanco"></i><img id="logo" alt="THIERRY. Studio"><span class="mute">@thierrystudio.co</span></footer>`
+
+  const fora = x => 1 - (1 - x) ** 3, lim = x => Math.max(0, Math.min(1, x))
+  const volta = x => 1 + 2.2 * (x - 1) ** 3 + 1.2 * (x - 1) ** 2
+  const cenas = [...document.querySelectorAll('section')].map(el => ({ el, tema: el.dataset.tema,
+    itens: [...el.querySelectorAll('[data-a]')].map(x => ({ el: x, tipo: x.dataset.a, t: +x.dataset.t, d: +x.dataset.d })) }))
+  const logo = document.getElementById('logo'), conta = document.getElementById('conta'), avanco = document.getElementById('avanco')
+  const mouse = document.getElementById('mouse'), botao = document.getElementById('botao')
+  const TCLIQUE = +cenas[1].itens.find(x => x.tipo === 'digita').t + TDIG + 0.6   // instante do clique em "Enviar"
+  let temaAtual = ''
+  window.FPS = FPS; window.DURACAO = DUR; window.CORTES = INICIO
+
+  window.setTime = t => {
+    const i = Math.max(0, INICIO.findLastIndex(s => t >= s - 1e-6)), tl = t - INICIO[i]
+    cenas.forEach((c, j) => { c.el.style.display = j === i ? 'flex' : 'none' })
+    const c = cenas[i]
+    if (c.tema !== temaAtual) { temaAtual = c.tema; document.body.className = c.tema; logo.src = `../../../brand/logos/horizontal${c.tema === 'paper' ? '' : '-on-dark'}.svg` }
+    conta.textContent = i >= 1 && i <= 3 ? `${dois(i)}/03` : ''
+    avanco.style.width = `${lim(t / DUR) * 100}%`
+    for (const { el, tipo, t: t0, d } of c.itens) {
+      const p = lim((tl - t0) / d), e = fora(p)
+      if (tipo === 'sobe') { el.style.opacity = e; el.style.transform = `translateY(${(1 - e) * 44}px)` }
+      else if (tipo === 'surge') el.style.opacity = e
+      else if (tipo === 'pop') { el.style.opacity = lim(p * 3); el.style.scale = p <= 0 ? 0.5 : 0.5 + 0.5 * volta(p) }
+      else if (tipo === 'digita') el.textContent = el.dataset.texto.slice(0, Math.round(p * el.dataset.texto.length))
+      else if (tipo === 'conta') el.textContent = Math.round(e * +el.dataset.n)
+    }
+    if (i === 1) {                                                     // o cursor vai até "Enviar" e clica
+      const r = botao.getBoundingClientRect(), alvo = [r.left + r.width * 0.45, r.top + r.height * 0.5]
+      const k = fora(lim((tl - (TCLIQUE - 0.75)) / 0.7))
+      mouse.style.left = `${900 + (alvo[0] - 72 - 900) * k}px`; mouse.style.top = `${1130 + (alvo[1] - 386 - 1130) * k}px`   // posição dentro da cena
+      mouse.style.opacity = lim((tl - (TCLIQUE - 0.85)) / 0.15)
+      const clicou = tl >= TCLIQUE, aperto = lim(1 - Math.abs(tl - TCLIQUE) / 0.12)
+      mouse.style.scale = 1 - 0.18 * aperto
+      botao.style.background = clicou ? '#FF6A2B' : 'transparent'; botao.style.color = clicou ? '#0D0D0D' : ''
+      botao.style.borderColor = clicou ? '#FF6A2B' : ''
+      c.el.querySelector('.cursor').style.opacity = clicou ? 0 : (Math.floor(tl / 0.4) % 2 === 0 || tl < TCLIQUE - 0.9 ? 1 : 0)
+    }
+  }
+
+  window.PRONTO = Promise.all([document.fonts.ready, ...[...document.images].filter(i => i.src).map(i => i.decode())]).then(() => {
+    for (const el of document.querySelectorAll('.fit')) {
+      const s = el.closest('section'); s.style.display = 'flex'
+      let px = +el.dataset.fit; el.style.fontSize = px + 'px'
+      while (el.getBoundingClientRect().width > 936 && px > 40) el.style.fontSize = (px -= 2) + 'px'
+    }
+    // aviso para o render: algum bloco passou da base da cena? (mede os blocos, não a tinta das letras)
+    window.ESTOURO = cenas.map((c, i) => { c.el.style.display = 'flex'
+      const base = c.el.getBoundingClientRect().bottom, fundo = Math.max(...[...c.el.children].filter(x => x.id !== 'mouse').map(x => x.offsetTop + x.offsetHeight)) + 386
+      return fundo > base + 1 ? `cena ${i + 1}: ${Math.round(fundo - base)}px além da base` : '' }).filter(Boolean).join('; ')
+    window.setTime(0)
+  })
+</script>
+</body></html>

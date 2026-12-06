@@ -1,0 +1,28 @@
+{
+  "id": "semana-01/dom-semana-em-5-ideias",
+  "serie": "A semana em 5 ideias",
+  "slides": [
+    { "tipo": "capa", "tema": "paper", "etiqueta": "A semana em 5 ideias · Nº 01",
+      "titulo": ["A semana", "em 5", "ideias."], "fit": 210,
+      "sub": "O que passou por aqui de segunda a sábado, para quem perdeu algum post." },
+    { "tipo": "ideia", "tema": "carbon", "etiqueta": "Ideia 01", "n": 1, "origem": "Segunda · Reel",
+      "titulo": ["Não falta", "curso."], "fit": 150,
+      "porque": "A documentação é aberta e os cursos oficiais são gratuitos. O que falta é ver funcionando na prática." },
+    { "tipo": "ideia", "tema": "paper", "etiqueta": "Ideia 02", "n": 2, "origem": "Terça · Carrossel",
+      "titulo": ["Todo pedido", "precisa de", "um dono."], "fit": 130,
+      "porque": "Quando o retorno depende da memória de alguém, o pedido se perde. Um sistema registra e avisa o responsável." },
+    { "tipo": "ideia", "tema": "carbon", "etiqueta": "Ideia 03", "n": 3, "origem": "Quarta · Reel",
+      "titulo": ["Um pedido", "claro vira", "entrega."], "fit": 130,
+      "porque": "As figurinhas do estúdio saíram de uma mensagem para o Claude. O trabalho está em saber pedir e conferir." },
+    { "tipo": "ideia", "tema": "paper", "etiqueta": "Ideia 04", "n": 4, "origem": "Quinta · Carrossel",
+      "titulo": ["Peça para", "a IA", "perguntar."], "fit": 150,
+      "porque": "Terminar o prompt com “me faça as perguntas que faltarem” reduz resposta inventada." },
+    { "tipo": "ideia", "tema": "carbon", "etiqueta": "Ideia 05", "n": 5, "origem": "Sábado · Carrossel",
+      "titulo": ["Um processo", "por vez."], "fit": 130,
+      "porque": "Ninguém precisa automatizar a empresa inteira de uma vez. Resolva um caminho e passe para o próximo." },
+    { "tipo": "fecho", "tema": "paper", "etiqueta": "Semana que vem",
+      "titulo": ["Qual delas", "você vai", "testar?"], "fit": 180,
+      "sub": "Conte nos comentários. Semana que vem tem mais, um post por dia.",
+      "cta": "Siga para acompanhar" }
+  ]
+}

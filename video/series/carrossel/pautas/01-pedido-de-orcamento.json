@@ -1,0 +1,50 @@
+{
+  "id": "semana-01/ter-pedido-de-orcamento",
+  "serie": "Do manual ao automático",
+  "slides": [
+    { "tipo": "capa", "tema": "carbon", "etiqueta": "Do manual ao automático · Nº 01",
+      "titulo": ["O pedido", "chegou.", "E agora?"], "fit": 200,
+      "sub": "O caminho de um pedido de orçamento, antes e depois de um sistema." },
+    { "tipo": "fluxo", "tema": "paper", "etiqueta": "Hoje, no improviso", "modo": "manual",
+      "cabeca": "Como costuma ser quando tudo depende de alguém lembrar.",
+      "passos": [
+        { "t": "A mensagem chega", "d": "no celular de quem estiver livre.", "alerta": "Sem responsável" },
+        { "t": "Alguém anota", "d": "no caderno, ou numa planilha.", "alerta": "Se lembrar" },
+        { "t": "O orçamento é feito", "d": "quando sobra tempo.", "alerta": "Sem prazo" },
+        { "t": "A resposta sai", "d": "se o cliente ainda estiver esperando.", "alerta": "Sem registro" }
+      ],
+      "nota": "Exemplo ilustrativo" },
+    { "tipo": "pontos", "tema": "carbon", "etiqueta": "Onde trava",
+      "titulo": ["Onde", "trava."], "fit": 170,
+      "pontos": ["Ninguém sabe *quem ficou* com o pedido.", "O retorno depende da *memória* de alguém.", "O que foi combinado *não fica registrado*."] },
+    { "tipo": "fluxo", "tema": "carbon", "etiqueta": "Com um sistema", "modo": "auto",
+      "cabeca": "O mesmo pedido, quando o caminho já está desenhado.",
+      "passos": [
+        { "t": "Mensagem", "d": "O cliente escreve, como sempre." },
+        { "t": "IA identifica", "d": "Entende que é um pedido de orçamento." },
+        { "t": "Lead registrado", "d": "Nome, contato e o que foi pedido." },
+        { "t": "Tarefa criada", "d": "Com prazo para responder." },
+        { "t": "Responsável notificado", "d": "Alguém da equipe recebe o aviso." }
+      ],
+      "nota": "Exemplo conceitual · sistema sob medida" },
+    { "tipo": "comparar", "tema": "paper", "etiqueta": "O que muda",
+      "cabeca": "O atendimento é o mesmo. O que muda é o que acontece depois.",
+      "colunas": ["Antes", "Depois"],
+      "linhas": [
+        ["Responde quem lembrar.", "Todo pedido tem um responsável."],
+        ["O histórico fica na cabeça.", "O histórico fica registrado."],
+        ["A planilha vive desatualizada.", "O painel se atualiza sozinho."]
+      ] },
+    { "tipo": "lista", "tema": "carbon", "etiqueta": "Por onde começar",
+      "cabeca": "Não precisa automatizar tudo de uma vez.",
+      "itens": [
+        ["Mapeie", "Escreva o caminho de um pedido, do começo ao fim."],
+        ["Escolha", "Ache o passo que mais depende de memória."],
+        ["Automatize", "Comece por ele. Um passo por vez."]
+      ], "corpo": 66 },
+    { "tipo": "fecho", "tema": "paper", "etiqueta": "Sua vez",
+      "titulo": ["Qual", "processo", "você quer", "ver aqui?"], "fit": 170,
+      "sub": "Conte nos comentários um processo da sua empresa. O próximo carrossel sai dos comentários.",
+      "cta": "Comente o seu processo" }
+  ]
+}
