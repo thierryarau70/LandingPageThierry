@@ -92,6 +92,28 @@ A peça usa as mesmas técnicas do resto do projeto: `window.setTime(t)`, Playwr
 MUSICA=caminho/kerala.mp3 bash video/studio-3d/sistema/gerar.sh
 ```
 
+## Em breve (Reels com locução)
+
+`em-breve/` gera `thierry-studio-em-breve-reels.mp4` (vertical, 27,5 s): um teaser com locução. O texto na tela é a
+própria fala, palavra por palavra, nos tempos de `em-breve/locucao.json`.
+
+- **Roteiro:** "Já pensou em pagar caro por um curso de Claude… se já existe tudo na internet? A documentação é
+  aberta. Os cursos oficiais são gratuitos. E tem exemplo pronto pra quase tudo. O que falta não é mais um curso. É
+  ver funcionando na prática. No Thierry Studio, a gente usa o Claude pra construir sistemas, automações, e até este
+  vídeo. Em breve, no Thierry Studio."
+- **Locução:** voz "Afonso - Warm & Resonant" do HeyGen, guardada em `em-breve/locucao.flac`. Os tempos de cada
+  palavra foram medidos no áudio com alinhamento forçado (torchaudio `MMS_FA`).
+- **Imagens:** o cartão do curso e o preço são um exemplo ilustrativo (está escrito no cartão). Os cartões "Sistemas"
+  e "Automações" são quadros reais do filme, e o cartão "Este vídeo" mostra linhas reais do `index.html` e a linha do
+  tempo real da peça.
+- **Trilha:** original, sintetizada em `em-breve/trilha.py` (piano elétrico, baixo e bateria leve a 88 BPM), 15 dB
+  abaixo da voz. Também sai uma versão só com a voz (`-so-voz.mp4`), para pôr uma música pelo próprio Instagram.
+- **Área segura:** nada importante fica acima de 270 px nem abaixo de 1650 px, onde o Reels põe a interface.
+
+```bash
+bash video/studio-3d/em-breve/gerar.sh
+```
+
 ## Limitações reais deste ambiente
 
 - **Sem GPU**: o WebGL roda no SwiftShader (CPU). Um quadro 1080×1920 leva de 2 a 3 s; com motion blur, até cerca de 8 s. Cada formato leva cerca de 40 min. Por isso não há SSAO/GTAO em tela cheia: a oclusão é aproximada com a sombra de contato e o ambiente.

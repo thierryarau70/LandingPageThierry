@@ -1,0 +1,367 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<title>Em breve · THIERRY. Studio</title>
+<style>
+  /*
+    "Em breve" — teaser vertical (1080×1920) com locução: "Já pensou em pagar caro por um curso de Claude…".
+    O texto na tela é a própria locução, palavra por palavra, nos tempos de window.LOC (locucao.json, injetado
+    pelo render.cjs). Tudo sai de window.setTime(t): sem transition, animation ou setTimeout.
+  */
+  @font-face { font-family: 'Archivo'; src: url('../assets/fonts/archivo-latin-wght-normal.woff2') format('woff2'); font-weight: 100 900; }
+  @font-face { font-family: 'Manrope'; src: url('../assets/fonts/manrope-latin-wght-normal.woff2') format('woff2'); font-weight: 200 800; }
+  @font-face { font-family: 'Plex Mono'; src: url('../assets/fonts/ibm-plex-mono-latin-500-normal.woff2') format('woff2'); font-weight: 500; }
+  :root { --carbon: #0D0D0D; --graphite: #1C1C1C; --paper: #F3F0EA; --signal: #FF6A2B; --studio: #ECE8E1; --concrete: #A1A1A1; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 1080px; height: 1920px; overflow: hidden; background: #000; }
+  #root { position: relative; width: 1080px; height: 1920px; overflow: hidden; font-family: 'Manrope', sans-serif; }
+  .cena { position: absolute; inset: 0; overflow: hidden; visibility: hidden; }
+  .mundo { position: absolute; inset: 0; transform-origin: 50% 50%; }
+  .escura { background: var(--carbon); color: var(--paper); }
+  .clara { background: var(--paper); color: var(--carbon); }
+  .estudio { background: var(--studio); color: var(--carbon); }
+  .mono { font-family: 'Plex Mono', monospace; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; }
+
+  /* legenda cinética (a locução) */
+  .leg { position: absolute; font-family: 'Archivo'; font-weight: 900; letter-spacing: -0.035em; line-height: 1.04; }
+  .leg .p { display: inline-block; white-space: pre; }
+  .leg .em { color: var(--signal); }
+  .leg .grupo { display: inline-block; white-space: nowrap; position: relative; }
+  .leg .risco { position: absolute; left: -1%; right: -1%; top: 52%; height: 0.11em; background: var(--signal); transform-origin: 0 50%; border-radius: 99px; }
+
+  /* cursor */
+  .seta { position: absolute; left: 0; top: 0; width: 60px; height: 60px; z-index: 30; filter: drop-shadow(0 6px 8px rgb(0 0 0 / 0.35)); }
+
+  /* 1 · cartão do curso */
+  .curso { position: absolute; left: 150px; top: 830px; width: 780px; border-radius: 44px; background: var(--paper); color: var(--carbon); padding: 34px 38px 30px; box-shadow: 0 50px 120px rgb(0 0 0 / 0.55); transform-origin: 50% 60%; }
+  .curso .topo { display: flex; justify-content: space-between; align-items: center; font-size: 22px; }
+  .curso .vagas { background: var(--signal); color: var(--carbon); padding: 10px 18px; border-radius: 99px; font-size: 20px; }
+  .curso .capa { margin-top: 24px; height: 300px; border-radius: 26px; background: var(--carbon); position: relative; overflow: hidden; }
+  .curso .capa b { position: absolute; left: 34px; bottom: 28px; font: 900 76px/0.95 'Archivo'; letter-spacing: -0.04em; color: var(--paper); }
+  .curso .capa i { position: absolute; right: 34px; top: 30px; width: 84px; height: 84px; border-radius: 50%; background: var(--paper); display: grid; place-items: center; }
+  .curso .capa i::after { content: ''; border-left: 26px solid var(--carbon); border-top: 16px solid transparent; border-bottom: 16px solid transparent; margin-left: 7px; }
+  .curso .barras { display: flex; gap: 10px; margin-top: 22px; }
+  .curso .barras span { flex: 1; height: 10px; border-radius: 9px; background: #d9d4cb; }
+  .curso .preco { margin-top: 26px; display: flex; align-items: baseline; gap: 14px; font-family: 'Archivo'; font-weight: 900; letter-spacing: -0.04em; transform-origin: 0 80%; }
+  .curso .preco small { font-size: 54px; }
+  .curso .preco b { font-size: 150px; line-height: 0.9; font-variant-numeric: tabular-nums; }
+  .curso .botao { margin-top: 26px; height: 104px; border-radius: 99px; background: var(--carbon); color: var(--paper); display: grid; place-items: center; font: 800 34px 'Manrope'; letter-spacing: 0.02em; }
+  .curso .nota { margin-top: 16px; text-align: center; font-size: 17px; color: #8d877d; }
+
+  /* 2 · busca */
+  .busca { position: absolute; left: 80px; top: 700px; width: 920px; height: 118px; border-radius: 99px; background: #fff; box-shadow: 0 0 0 2px rgb(13 13 13 / 0.08), 0 30px 70px rgb(60 45 30 / 0.14); display: flex; align-items: center; gap: 22px; padding: 0 40px; font: 600 42px 'Manrope'; letter-spacing: -0.01em; }
+  .busca svg { width: 46px; height: 46px; flex: none; }
+  .busca .caret { display: inline-block; width: 4px; height: 46px; background: var(--signal); vertical-align: -8px; margin-left: 3px; }
+  .linha { position: absolute; left: 80px; width: 920px; height: 140px; border-radius: 34px; background: #fff; box-shadow: 0 0 0 2px rgb(13 13 13 / 0.06), 0 20px 44px rgb(60 45 30 / 0.1); display: flex; align-items: center; gap: 26px; padding: 0 30px; }
+  .linha .ic { width: 88px; height: 88px; border-radius: 22px; background: var(--carbon); flex: none; display: grid; place-items: center; }
+  .linha .ic svg { width: 48px; height: 48px; }
+  .linha b { font: 800 44px 'Manrope'; letter-spacing: -0.02em; flex: 1; }
+  .linha .tag { font-size: 24px; padding: 14px 22px; border-radius: 99px; background: var(--signal); color: var(--carbon); }
+
+  /* 3 · três provas */
+  .prova { position: absolute; left: 80px; width: 920px; height: 290px; border-radius: 44px; padding: 40px 44px; display: flex; flex-direction: column; justify-content: space-between; transform-origin: 50% 50%; }
+  .prova .n { font-size: 24px; }
+  .prova b { font: 900 72px/0.95 'Archivo'; letter-spacing: -0.04em; }
+  .prova .tag { position: absolute; right: 40px; top: 36px; font-size: 24px; padding: 14px 22px; border-radius: 99px; }
+  .prova .check { position: absolute; right: 44px; bottom: 40px; width: 92px; height: 92px; border-radius: 50%; display: grid; place-items: center; }
+  .prova .check svg { width: 52px; height: 52px; }
+
+  /* 4 · na prática */
+  .tela { position: absolute; left: 150px; top: 860px; width: 780px; height: 790px; border-radius: 44px; overflow: hidden; box-shadow: 0 60px 140px rgb(0 0 0 / 0.6), 0 0 0 2px rgb(255 255 255 / 0.08); transform-origin: 50% 40%; }
+  .tela img { position: absolute; left: 0; top: 0; width: 100%; display: block; }
+
+  /* 5 · o que a gente faz */
+  .trab { position: absolute; border-radius: 34px; overflow: hidden; border: 10px solid #fff; background: #fff; box-shadow: 0 34px 80px rgb(40 30 20 / 0.22); transform-origin: 50% 50%; }
+  .trab img { position: absolute; left: 0; width: 100%; display: block; }
+  .trab .rot { position: absolute; left: 18px; bottom: 18px; font-size: 25px; padding: 12px 18px; border-radius: 99px; background: var(--carbon); color: var(--paper); z-index: 2; }
+  .codigo { background: var(--carbon); border-color: var(--carbon); }
+  .codigo pre { position: absolute; left: 30px; top: 16px; right: 20px; font: 500 25px/1.42 'Plex Mono'; letter-spacing: 0; text-transform: none; color: #8f8a82; white-space: pre; overflow: hidden; height: 180px; }
+  .codigo pre .on { color: var(--paper); background: rgb(255 106 43 / 0.18); display: inline-block; width: 100%; }
+  .codigo .tl { position: absolute; left: 30px; right: 30px; bottom: 80px; height: 14px; border-radius: 9px; background: #2a2a2a; }
+  .codigo .tl i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 9px; background: var(--signal); }
+  .codigo .tl u { position: absolute; top: -8px; width: 3px; height: 30px; background: #555; }
+  .codigo .tempo { position: absolute; right: 30px; bottom: 26px; font-size: 22px; color: var(--paper); }
+
+  /* 6 · em breve */
+  #respingos { position: absolute; inset: 0; z-index: 0; }
+  .leg { z-index: 2; }
+  .fecho { position: absolute; left: 0; width: 1080px; text-align: center; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+  // ---------- dados ----------
+  const LOC = window.LOC                         // { frases: [{ a, b, palavras: [{ a, b }] }] } em segundos
+  const FR = LOC.frases
+  const ENTRADA = 0.0                            // a locução já vem com o tempo de entrada embutido (render.cjs)
+  const FIM = FR.at(-1).b
+  window.LARGURA = 1080; window.ALTURA = 1920; window.FPS = 30
+  window.DURACAO = Math.ceil((FIM + 2.6) * 30) / 30
+  const DUR = window.DURACAO
+  const W = 1080, H = 1920
+  const root = document.getElementById('root')
+  const Q = n => `../../out/studio-3d/sistema/v/f${n}.jpg`              // quadros do filme (sistema/gerar.sh)
+  const LOGO = n => `../../../brand/logos/${n}.svg`
+
+  // ---------- utilidades ----------
+  const lim = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v))
+  const sai = p => 1 - Math.pow(1 - lim(p), 3)
+  const sai5 = p => 1 - Math.pow(1 - lim(p), 5)
+  const vaivem = p => { p = lim(p); return p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2 }
+  const pop = p => { p = lim(p); const c = 1.7; return 1 + (c + 1) * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2) }
+  const entre = (k, t) => {
+    if (t <= k[0][0]) return k[0].slice(1)
+    for (let i = 1; i < k.length; i++) if (t <= k[i][0]) { const a = k[i - 1], b = k[i], p = vaivem((t - a[0]) / (b[0] - a[0])); return a.slice(1).map((v, j) => v + (b[j + 1] - v) * p) }
+    return k.at(-1).slice(1)
+  }
+  let semente = 23
+  const rnd = () => (semente = (semente * 16807) % 2147483647) / 2147483647
+  const h = (tag, cls, pai, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; (pai || root).append(e); return e }
+  const SETA = '<svg viewBox="0 0 24 24"><path d="M4.5 2.5v17l4.6-4.4 3 6.6 3-1.3-3-6.5h6.4z" fill="#0D0D0D" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>'
+  const CHECK = cor => `<svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="${cor}" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`
+  const T = (f, p) => FR[f].palavras[p].a        // início da palavra p da frase f
+
+  // ---------- cenas: cada uma vai do início de uma frase até o início de outra ----------
+  const CORTE = 0.1                              // o corte vem um pouco antes da primeira palavra
+  const ini = f => (f === 0 ? 0 : FR[f].a - CORTE)
+  const cenas = []
+  function cena(cls, f0, f1) {
+    const s = h('section', 'cena ' + cls), m = h('div', 'mundo', s)
+    const c = { s, m, a: ini(f0), b: f1 == null ? DUR + 1 : ini(f1), legs: [], desenha: () => {} }
+    cenas.push(c); return c
+  }
+
+  // legenda: "*palavra*" = destaque; "~grupo de palavras~" = riscado no fim da frase
+  function legenda(c, f, texto, est) {
+    const el = h('div', 'leg', c.m)
+    Object.assign(el.style, { left: (est.x ?? 80) + 'px', top: est.y + 'px', width: (est.w ?? 920) + 'px', fontSize: est.fs + 'px', textAlign: est.centro ? 'center' : 'left' })
+    const spans = []
+    let grupo = null, pai = el
+    for (const bruto of texto.split(' ')) {
+      let w = bruto, em = false
+      if (w.startsWith('|')) { h('br', '', pai); w = w.slice(1) }                // quebra de linha forçada
+      if (w.startsWith('~')) { grupo = h('span', 'grupo', el); pai = grupo; w = w.slice(1) }
+      const fecha = w.endsWith('~'); if (fecha) w = w.slice(0, -1)
+      if (w.startsWith('*')) { em = true; w = w.replace(/\*/g, '') }
+      spans.push(h('span', 'p' + (em ? ' em' : ''), pai, w + ' '))
+      if (fecha) { el.risco = h('i', 'risco', grupo); pai = el; grupo = null }
+    }
+    if (spans.length !== FR[f].palavras.length) throw new Error(`frase ${f}: ${spans.length} palavras na tela, ${FR[f].palavras.length} na locução`)
+    const fim = est.ate ?? (FR[f + 1] ? ini(f + 1) : DUR + 1)
+    c.legs.push({ el, spans, f, a: ini(f), b: fim })
+    return el
+  }
+  function desenhaLegendas(c, t) {
+    for (const l of c.legs) {
+      const vis = t >= l.a && t < l.b
+      l.el.style.visibility = vis ? 'inherit' : 'hidden'
+      if (!vis) continue
+      l.spans.forEach((s, k) => {
+        const p = sai((t - FR[l.f].palavras[k].a + 0.06) / 0.2)
+        s.style.opacity = p; s.style.transform = `translateY(${(1 - p) * 26}px)`
+      })
+      if (l.el.risco) l.el.risco.style.transform = `scaleX(${sai5((t - FR[l.f].b + 0.12) / 0.35)})`
+    }
+  }
+
+  // ======================================================================
+  // 1 · "Já pensou em pagar caro por um curso de Claude…" — o cartão do curso, com o preço subindo
+  // ======================================================================
+  const c1 = cena('escura', 0, 1)
+  legenda(c1, 0, 'Já pensou em pagar *caro* por um curso de *Claude…*', { y: 270, fs: 104 })
+  const curso = h('div', 'curso', c1.m, `
+    <div class="topo"><span class="mono">Curso online</span><span class="vagas mono">Últimas vagas</span></div>
+    <div class="capa"><i></i><b>Curso de<br>Claude</b></div>
+    <div class="barras"><span></span><span></span><span></span><span></span><span></span></div>
+    <div class="preco"><small>R$</small><b>97</b></div>
+    <div class="botao">COMPRAR AGORA</div>
+    <div class="nota mono">Exemplo ilustrativo</div>`)
+  const precoEl = curso.querySelector('.preco'), precoN = precoEl.querySelector('b'), vagas = curso.querySelector('.vagas'), botao = curso.querySelector('.botao')
+  const seta1 = h('div', 'seta', c1.m, SETA)
+  const fmt = n => n.toLocaleString('pt-BR')
+  c1.desenha = t => {
+    const e = sai((t - 0.05) / 0.6)
+    const z = 1 + 0.05 * lim(t / c1.b)
+    c1.m.style.transform = `scale(${z})`
+    curso.style.transform = `translateY(${(1 - e) * 500}px) rotate(${-3 + (1 - e) * -6}deg)`
+    // o preço sobe de "pagar" até o fim de "caro" e bate
+    const a = T(0, 3), b = FR[0].palavras[4].b
+    const k = sai((t - a) / (b - a))
+    const valor = Math.round((97 + (1997 - 97) * k) / (k < 1 ? 10 : 1)) * (k < 1 ? 10 : 1)
+    precoN.textContent = fmt(k < 1 ? Math.max(97, valor - 3) : 1997)
+    const bate = t - b
+    precoEl.style.transform = `scale(${bate > 0 ? 1 + 0.12 * (1 - sai(bate / 0.35)) : 1})`
+    precoEl.style.color = bate > 0 ? '#FF6A2B' : '#0D0D0D'
+    const pv = pop((t - T(0, 7)) / 0.35)                                   // "Últimas vagas" aparece em "curso"
+    vagas.style.opacity = t > T(0, 7) ? 1 : 0; vagas.style.transform = `scale(${0.4 + 0.6 * pv})`
+    // cursor vai até o botão e fica em cima, sem clicar
+    const chega = T(0, 9)
+    const [x, y] = entre([[chega - 0.9, 940, 1730], [chega - 0.1, 600, 1642], [c1.b, 585, 1636]], t)
+    seta1.style.opacity = t > chega - 0.9 ? 1 : 0
+    seta1.style.transform = `translate(${x}px, ${y}px)`
+    botao.style.background = t > chega - 0.1 ? '#FF6A2B' : '#0D0D0D'
+    botao.style.color = t > chega - 0.1 ? '#0D0D0D' : '#F3F0EA'
+  }
+
+  // ======================================================================
+  // 2 · "se já existe tudo na internet?" — a busca e os resultados, todos de graça
+  // ======================================================================
+  const c2 = cena('clara', 1, 2)
+  legenda(c2, 1, 'se já existe *tudo* na internet?', { y: 270, fs: 118 })
+  const LUPA = '<svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" fill="none" stroke="#0D0D0D" stroke-width="2.6"/><path d="M15.5 15.5L21 21" stroke="#0D0D0D" stroke-width="2.6" stroke-linecap="round"/></svg>'
+  const busca = h('div', 'busca', c2.m, `${LUPA}<span></span>`)
+  const buscaTxt = busca.querySelector('span'), PERGUNTA = 'como usar o claude'
+  const IC = {
+    doc: '<svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6z" fill="none" stroke="#F3F0EA" stroke-width="2"/><path d="M9 11h6M9 15h6" stroke="#FF6A2B" stroke-width="2" stroke-linecap="round"/></svg>',
+    curso: '<svg viewBox="0 0 24 24"><path d="M3 9l9-5 9 5-9 5z" fill="none" stroke="#F3F0EA" stroke-width="2" stroke-linejoin="round"/><path d="M7 12v5c3 2 7 2 10 0v-5" fill="none" stroke="#FF6A2B" stroke-width="2"/></svg>',
+    guia: '<svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z" fill="none" stroke="#F3F0EA" stroke-width="2" stroke-linejoin="round"/><path d="M8 9h8M8 12h5" stroke="#FF6A2B" stroke-width="2" stroke-linecap="round"/></svg>',
+    codigo: '<svg viewBox="0 0 24 24"><path d="M8 7l-5 5 5 5M16 7l5 5-5 5" fill="none" stroke="#F3F0EA" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><path d="M13.5 5l-3 14" stroke="#FF6A2B" stroke-width="2.2" stroke-linecap="round"/></svg>',
+    video: '<svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3" fill="none" stroke="#F3F0EA" stroke-width="2"/><path d="M10 9l5 3-5 3z" fill="#FF6A2B"/></svg>',
+  }
+  const RES = [['doc', 'Documentação oficial'], ['curso', 'Cursos oficiais'], ['guia', 'Guias de prompt'], ['codigo', 'Exemplos de código'], ['video', 'Tutoriais em vídeo']]
+  const linhas = RES.map(([ic, nome], i) => { const l = h('div', 'linha', c2.m, `<div class="ic">${IC[ic]}</div><b>${nome}</b><span class="tag mono">Grátis</span>`); l.style.top = (860 + i * 160) + 'px'; return l })
+  c2.desenha = t => {
+    const lt = t - c2.a, dur = c2.b - c2.a
+    c2.m.style.transform = `scale(${1.04 - 0.04 * sai(lt / 0.5)})`
+    const eb = sai(lt / 0.3)
+    busca.style.opacity = eb; busca.style.transform = `translateY(${(1 - eb) * 40}px)`
+    const n = Math.round(PERGUNTA.length * lim((lt - 0.15) / Math.min(0.8, dur * 0.4)))
+    buscaTxt.innerHTML = PERGUNTA.slice(0, n) + (n < PERGUNTA.length || Math.floor(t * 3) % 2 === 0 ? '<i class="caret"></i>' : '')
+    const t0 = Math.min(0.75, dur * 0.38), passo = Math.min(0.2, (dur - t0 - 0.35) / RES.length)
+    linhas.forEach((l, i) => {
+      const e = pop((lt - t0 - i * passo) / 0.38)
+      l.style.opacity = lt > t0 + i * passo ? 1 : 0
+      l.style.transform = `translateY(${(1 - sai((lt - t0 - i * passo) / 0.38)) * 70}px) scale(${0.9 + 0.1 * e})`
+    })
+  }
+
+  // ======================================================================
+  // 3 · "A documentação é aberta. Os cursos oficiais são gratuitos. E tem exemplo pronto pra quase tudo."
+  // ======================================================================
+  const c3 = cena('clara', 2, 5)
+  legenda(c3, 2, 'A documentação é *aberta.*', { y: 270, fs: 104 })
+  legenda(c3, 3, 'Os cursos oficiais são *gratuitos.*', { y: 270, fs: 104 })
+  legenda(c3, 4, 'E tem exemplo pronto pra quase *tudo.*', { y: 270, fs: 104 })
+  const PROVAS = [['01', 'Documentação', 'Aberta'], ['02', 'Cursos oficiais', 'Gratuitos'], ['03', 'Exemplos prontos', 'Na internet']]
+  const provas = PROVAS.map(([n, nome, tag], i) => {
+    const p = h('div', 'prova', c3.m, `<span class="n mono">${n}</span><b>${nome}</b><span class="tag mono">${tag}</span><div class="check"></div>`)
+    p.style.top = (720 + i * 330) + 'px'; return p
+  })
+  c3.desenha = t => {
+    c3.m.style.transform = `scale(${1 + 0.03 * lim((t - c3.a) / (c3.b - c3.a))})`
+    provas.forEach((p, i) => {
+      const a = ini(2 + i), ativo = t >= a && (i === 2 || t < ini(3 + i))
+      const e = pop((t - a) / 0.42)
+      p.style.opacity = t >= a ? 1 : 0
+      p.style.transform = `translateY(${(1 - sai((t - a) / 0.42)) * 90}px) scale(${(0.88 + 0.12 * e) * (ativo ? 1 : 0.94)})`
+      p.style.background = ativo ? '#0D0D0D' : '#fff'
+      p.style.color = ativo ? '#F3F0EA' : '#0D0D0D'
+      p.style.boxShadow = ativo ? '0 40px 90px rgb(13 13 13 / 0.3)' : '0 0 0 2px rgb(13 13 13 / 0.06)'
+      const tag = p.querySelector('.tag'), ck = p.querySelector('.check')
+      tag.style.background = ativo ? '#FF6A2B' : '#ECE8E1'; tag.style.color = '#0D0D0D'
+      // o "check" aparece na palavra em destaque (a última da frase)
+      const tk = FR[2 + i].palavras.at(-1).a, ek = pop((t - tk) / 0.35)
+      ck.style.opacity = t > tk ? 1 : 0; ck.style.transform = `scale(${0.3 + 0.7 * ek})`
+      ck.style.background = ativo ? '#FF6A2B' : '#0D0D0D'
+      ck.innerHTML = CHECK(ativo ? '#0D0D0D' : '#F3F0EA')
+    })
+  }
+
+  // ======================================================================
+  // 4 · "O que falta não é mais um curso. É ver funcionando na prática."
+  // ======================================================================
+  const c4 = cena('escura', 5, 7)
+  legenda(c4, 5, 'O que falta não é ~mais um curso.~', { y: 580, fs: 106 })
+  legenda(c4, 6, 'É ver funcionando *na* *prática.*', { y: 270, fs: 124 })
+  const tela = h('div', 'tela', c4.m, `<img src="${Q('16.5')}" alt="">`)
+  const telaImg = tela.querySelector('img')
+  c4.desenha = t => {
+    const a = ini(6), e = sai((t - a - 0.1) / 0.7)
+    tela.style.opacity = t >= a ? 1 : 0
+    tela.style.transform = `translateY(${(1 - e) * 620}px) rotate(${(1 - e) * 5}deg) scale(${1 + 0.03 * lim((t - a) / (c4.b - a))})`
+    // recorte no painel "Organize" do filme, com um zoom lento
+    const zi = 1 + 0.05 * lim((t - a) / (c4.b - a))
+    telaImg.style.transform = `translate(${-780 * (zi - 1) / 2}px, ${-52 * zi}px) scale(${zi})`; telaImg.style.transformOrigin = '0 0'
+    c4.m.style.transform = t < a ? `scale(${1 + 0.04 * lim((t - c4.a) / (a - c4.a))})` : 'none'
+  }
+
+  // ======================================================================
+  // 5 · "No Thierry Studio, a gente usa o Claude pra construir sistemas, automações, e até este vídeo."
+  // ======================================================================
+  const c5 = cena('estudio', 7, 8)
+  legenda(c5, 7, 'No THIERRY. Studio, a gente usa o Claude pra construir *sistemas,* *automações,* e até *este* *vídeo.*', { y: 270, fs: 76 })
+  const TRAB = [
+    { x: 60, y: 800, w: 460, hh: 440, r: -3, f: 10, img: Q('16.5'), iy: -62, rot: 'Sistemas' },
+    { x: 560, y: 850, w: 460, hh: 440, r: 3, f: 11, img: Q('18.8'), iy: -62, rot: 'Automações' },
+    { x: 60, y: 1350, w: 960, hh: 320, r: -1, f: 14, rot: 'Este vídeo' },
+  ]
+  for (const p of TRAB) {
+    p.el = h('div', 'trab mono' + (p.img ? '' : ' codigo'), c5.m, (p.img ? `<img src="${p.img}" alt="" style="top:${p.iy}px">` : '') + `<span class="rot">${p.rot}</span>`)
+    Object.assign(p.el.style, { left: p.x + 'px', top: p.y + 'px', width: p.w + 'px', height: p.hh + 'px' })
+  }
+  // cartão "este vídeo": o código desta página (window.CODIGO, lido do arquivo pelo render.cjs) e a linha do tempo real
+  const cod = TRAB[2].el
+  const pre = h('pre', '', cod), tl = h('div', 'tl', cod, '<i></i>'), tempo = h('span', 'tempo mono', cod)
+  const CODIGO = window.CODIGO || []
+  for (const f of FR.slice(1)) { const u = h('u', '', tl); u.style.left = (ini(FR.indexOf(f)) / DUR * 100) + '%' }
+  c5.desenha = t => {
+    c5.m.style.transform = `scale(${1 + 0.025 * lim((t - c5.a) / (c5.b - c5.a))})`
+    for (const p of TRAB) {
+      const a = T(7, p.f) - 0.05, e = pop((t - a) / 0.45)
+      p.el.style.opacity = t >= a ? 1 : 0
+      p.el.style.transform = `translateY(${(1 - sai((t - a) / 0.45)) * 110}px) rotate(${p.r}deg) scale(${0.8 + 0.2 * e})`
+    }
+    const lin = Math.floor(t * 3) % Math.max(1, CODIGO.length)
+    pre.innerHTML = CODIGO.map((l, i) => `<span${i === lin ? ' class="on"' : ''}>${l.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</span>`).join('\n')
+    tl.firstChild.style.width = (t / DUR * 100) + '%'
+    tempo.textContent = `${t.toFixed(2).replace('.', ',')} s / ${DUR.toFixed(1).replace('.', ',')} s`
+  }
+
+  // ======================================================================
+  // 6 · "Em breve, no Thierry Studio." — fecho com o símbolo e o logo oficiais
+  // ======================================================================
+  const c6 = cena('escura', 8, null)
+  legenda(c6, 8, '*Em* *breve,* |no THIERRY. |Studio.', { y: 290, fs: 140, centro: true, x: 40, w: 1000 })
+  const resp = h('canvas', '', c6.m); resp.id = 'respingos'; resp.width = W; resp.height = H
+  const gR = resp.getContext('2d')
+  const simbolo = h('img', 'fecho', c6.m); simbolo.src = LOGO('symbol-on-dark')
+  const marca = h('img', 'fecho', c6.m); marca.src = LOGO('primary-on-dark')
+  const arroba = h('div', 'fecho mono', c6.m, '@thierrystudio.co')
+  const GOTAS = Array.from({ length: 80 }, () => ({ a: rnd() * Math.PI * 2, d: 90 + Math.pow(rnd(), 1.5) * 300, r: 3 + Math.pow(rnd(), 2.2) * 18, o: rnd() * 0.12 }))
+  c6.desenha = t => {
+    const fimVoz = FR[8].b
+    c6.m.style.transform = `scale(${1 + 0.03 * lim((t - c6.a) / (DUR - c6.a))})`
+    // símbolo entra em "Thierry Studio" e o logo logo depois
+    const ts = T(8, 3) - 0.05, e = pop((t - ts) / 0.45)
+    Object.assign(simbolo.style, { width: '300px', left: '390px', top: '880px', opacity: t >= ts ? 1 : 0, transform: `scale(${0.5 + 0.5 * e})` })
+    gR.clearRect(0, 0, W, H)
+    for (const g of GOTAS) {
+      const k = lim((t - ts - 0.03 - g.o) / 0.55), d = sai(k) * g.d
+      const alpha = t - ts < 1.0 ? 1 : 1 - lim((t - ts - 1.0) / 0.5)
+      if (k <= 0 || alpha <= 0) continue
+      gR.globalAlpha = alpha; gR.fillStyle = '#FF6A2B'
+      gR.beginPath(); gR.ellipse(540 + Math.cos(g.a) * d, 1030 + Math.sin(g.a) * d, g.r * (1 + (1 - k) * 0.8), g.r * (1 - (1 - k) * 0.3), g.a, 0, Math.PI * 2); gR.fill()
+    }
+    const em = sai((t - fimVoz - 0.05) / 0.5)
+    Object.assign(marca.style, { width: '560px', left: '260px', top: '1290px', opacity: em, transform: `translateY(${(1 - em) * 30}px)` })
+    const ea = sai((t - fimVoz - 0.45) / 0.5)
+    Object.assign(arroba.style, { top: '1530px', fontSize: '34px', color: '#A1A1A1', opacity: ea, transform: `translateY(${(1 - ea) * 20}px)` })
+  }
+
+  // ---------- quadro a quadro ----------
+  window.setTime = t => {
+    for (const c of cenas) {
+      const ativa = t >= c.a && t < c.b
+      c.s.style.visibility = ativa ? 'visible' : 'hidden'
+      if (ativa) { c.desenha(t); desenhaLegendas(c, t) }
+    }
+  }
+  window.CORTES = cenas.map(c => c.a)
+  window.PRONTO = Promise.all([document.fonts.ready, ...[...document.images].map(i => i.decode().catch(() => {}))])
+  window.ESPERA = () => Promise.resolve()
+  window.setTime(0)
+</script>
+</body>
+</html>
