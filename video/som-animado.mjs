@@ -4,7 +4,8 @@
 //   taca:   brilho de sininhos enquanto a linha desenha e bolhas enquanto o vinho enche
 //   brinde: ar das taças entrando pelos lados e o "TIN" forte do brinde em 0,85 s com faíscas
 //   gota:   assobio da gota caindo, "ploc" em 1,05 s e bolhas enquanto as letras se enchem
-// Uso: node video/som-animado.mjs <saida.wav> [taca|brinde|gota]
+//   brinde-festa: o brinde mais o estouro do confete, faíscas que cintilam e uma cascata de sininhos no impacto
+// Uso: node video/som-animado.mjs <saida.wav> [taca|brinde|brinde-festa|gota]
 import fs from 'node:fs'
 const [out, modelo = 'taca'] = process.argv.slice(2)
 const SR = 48000, TOTAL = 3, N = SR * TOTAL, L = new Float32Array(N), R = new Float32Array(N)
@@ -68,11 +69,17 @@ if (modelo === 'taca') {
   [84, 86, 88, 91, 93, 96, 98, 100, 103, 105, 108].forEach((m, k) => sino(.15 + k * .08, m, .03, -.6 + k * .12, 6))   // brilho da linha desenhando
   for (let k = 0; k < 14; k++) bolha(.92 + k * .05 + (k % 3) * .012, 380 + (k * 53) % 300, .08, (k % 2 ? .3 : -.3))   // vinho enchendo
   sopro(1.2, .5, .5, -.3, .3)                                                                                         // título entrando
-} else if (modelo === 'brinde') {
+} else if (modelo === 'brinde' || modelo === 'brinde-festa') {
   sopro(.1, .8, .9, -1, 0); sopro(.1, .8, .9, 1, 0)                                                                   // taças entrando pelos lados
   cristal(.85, 2217, .17, -.25); cristal(.856, 2349, .13, .25)                                                       // o brinde
   ;[100, 103, 105, 108].forEach((m, k) => sino(.9 + k * .045, m, .035, k % 2 ? .5 : -.5, 5))                         // faíscas
   sopro(1.0, .5, .45, .3, -.3)                                                                                        // título entrando
+  if (modelo === 'brinde-festa') {
+    { let lp = 0; for (let j = 0; j < SR * .25; j++) { const t = j / SR, n = noise(); lp += .25 * (n - lp); add(at(.86) + j, lp * .5 * Math.exp(-t * 22)) } }   // estouro do confete
+    bumbo(.86, .35)
+    ;[96, 98, 100, 103, 105, 108, 103, 110].forEach((m, k) => sino(.95 + k * .07 + (k % 3) * .015, m, .028, (k % 2 ? .6 : -.6), 6))      // faíscas cintilando
+    ;[108, 105, 103, 100, 98, 96, 93, 91].forEach((m, k) => sino(2.05 + k * .045, m, .03, (k % 2 ? .5 : -.5), 5))                        // cascata no impacto
+  }
 } else if (modelo === 'gota') {
   [84, 88, 91, 96].forEach((m, k) => sino(.3 + k * .18, m, .03, -.4 + k * .25, 6))                                    // contorno desenhando
   { let ph = 0; for (let j = 0; j < SR * .43; j++) { const p = j / (SR * .43), f = 1900 - 1300 * p * p; ph += 2 * Math.PI * f / SR; add(at(.62) + j, Math.sin(ph) * .045 * Math.sin(Math.PI * p)) } } // gota caindo

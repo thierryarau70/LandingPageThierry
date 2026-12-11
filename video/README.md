@@ -109,4 +109,12 @@ SOM=animado REUSAR_VIDEO=1 MODELO=brinde bash video/build-vinheta.sh
 SOM=animado REUSAR_VIDEO=1 MODELO=gota bash video/build-vinheta.sh
 ```
 
-Abrir `video/vinheta.html`, `video/brinde.html` ou `video/gota.html` no navegador mostra a vinheta em loop. Cenas em `vinheta.html`, render em `render-vinheta.mjs`, som em `som-vinheta.mjs` (elegante) e `som-animado.mjs` (animado). A fonte fica em `video/fonts/` (licença OFL).
+**Brinde com enfeites** (`MODELO=brinde-festa`): o brinde com confete dourado e bordô estourando no encontro das taças, gotas de vinho, faíscas, estrelinhas piscando, luzes desfocadas e câmera pulsando na batida, bolhinhas nas taças, título com quique e um ornamento dourado. Usa a fonte de rótulo (`fonte=rotulo`: Cinzel nas capitulares e Pinyon Script no destaque) e a trilha sóbria (`som-serio.mjs`: pulso grave, acordes quentes, piano e o "tin" do cristal, sem palmas nem chimbal).
+
+```bash
+MODELO=brinde-festa bash video/build-vinheta.sh
+```
+
+Gera `video/out/vinheta/bora-tomar-um-vinho-brinde-festa-serio-16x9.mp4` e `-9x16.mp4`. `SOM=animado` troca pela trilha animada. Os parâmetros `enfeites=1` e `fonte=rotulo` também funcionam soltos na URL de `brinde.html`.
+
+Abrir `video/vinheta.html`, `video/brinde.html` ou `video/gota.html` no navegador mostra a vinheta em loop. Cenas em `vinheta.html`, render em `render-vinheta.mjs`, som em `som-vinheta.mjs` (elegante), `som-serio.mjs` (sóbrio) e `som-animado.mjs` (animado). A fonte fica em `video/fonts/` (licença OFL).
