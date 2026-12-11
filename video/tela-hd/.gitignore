@@ -1,0 +1,6 @@
+quadros/
+previa/
+*.mp4
+*.png
+*.jpg
+xvfb.pid

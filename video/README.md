@@ -120,3 +120,16 @@ node video/gm-digital/render.cjs --formato vertical --quadros cenas --saida vide
 
 Os logos, fotos e capturas da GM ficam só em `video/out/gm-digital/` (fora do git); o motor é uma cópia do de `servicos/`.
 
+## THIERRY. Studio — From Chaos to Control (3D)
+
+Filme 3D de 30 s (Three.js renderizado quadro a quadro, trilha e efeitos originais), vertical para Reels e horizontal. O símbolo T.S é o protagonista: o caos das notificações vira um sistema organizado e a marca se revela em metal no escuro. Detalhes em `studio-3d/README.md`.
+
+```bash
+bash video/studio-3d/gerar.sh
+```
+
+Resultado: `video/out/studio-3d/thierry-studio-from-chaos-to-control-{reels,horizontal}.mp4`.
+
+## Site na tela, com câmera virtual
+
+Gravação HD de um site de verdade num monitor 3D filmado por uma câmera de celular virtual (1080×1920). Detalhes em `tela-hd/README.md`.

@@ -1,0 +1,35 @@
+{
+  "id": "semana-01/qui-prompt-mapear-processo",
+  "serie": "Prompt pronto",
+  "slides": [
+    { "tipo": "capa", "tema": "paper", "etiqueta": "Prompt pronto · Nº 01",
+      "titulo": ["Descubra", "o que", "automatizar", "primeiro."], "fit": 170,
+      "sub": "Um prompt para colar no Claude ou no ChatGPT e mapear um processo da sua empresa." },
+    { "tipo": "prompt", "tema": "carbon", "etiqueta": "Copie e cole",
+      "cabeca": "Troque o que está entre colchetes e envie.",
+      "linhas": [
+        "Atue como analista de processos.",
+        "Vou descrever como funciona hoje o processo de [nome do processo] na minha empresa, que é [tipo de empresa].",
+        "Como é hoje: [descreva o passo a passo, do jeito que acontece de verdade].",
+        "1. Organize em etapas numeradas, com quem faz cada uma.",
+        "2. Marque onde há retrabalho, espera ou risco de esquecer.",
+        "3. Diga qual etapa automatizar primeiro e por quê.",
+        "Antes de responder, me faça as perguntas que faltarem."
+      ], "corpo": 29,
+      "nota": "Salve para usar depois" },
+    { "tipo": "lista", "tema": "paper", "etiqueta": "Por que funciona",
+      "cabeca": "Três coisas que fazem esse prompt render.",
+      "itens": [
+        ["Papel", "Dizer quem a IA deve ser muda o tipo de resposta."],
+        ["Contexto", "Quanto mais real a descrição, menos genérico o resultado."],
+        ["Perguntas", "Pedir que ela pergunte antes reduz resposta inventada."]
+      ], "corpo": 66 },
+    { "tipo": "pontos", "tema": "carbon", "etiqueta": "Antes de confiar",
+      "titulo": ["Confira", "a resposta."], "fit": 160,
+      "pontos": ["A IA só sabe o que *você contou*.", "Mostre o resultado para *quem faz* o processo.", "Comece pela etapa *mais simples* de testar."] },
+    { "tipo": "fecho", "tema": "paper", "etiqueta": "Sua vez",
+      "titulo": ["Testou?", "Conte o", "que saiu."], "fit": 180,
+      "sub": "Salve este post para usar quando sentar para organizar a rotina, e mande para quem divide o trabalho com você.",
+      "cta": "Salve e envie para a equipe" }
+  ]
+}

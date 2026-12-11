@@ -1,0 +1,343 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<title>Estúdio · From Chaos to Control</title>
+<style>
+  /*
+    "Estúdio" (Reels 1080×1920): a tela de um notebook filmada no escuro, com um estúdio de edição em que o filme
+    "From Chaos to Control" toca no palco. A interface é cenário; o que ela mostra é real: o filme quadro a quadro,
+    as cenas e os tempos, os eventos de som, o código, os textos e a onda da trilha (injetados pelo render.cjs).
+    Tudo sai de window.setTime(t): sem transition, animation ou setTimeout.
+  */
+  @font-face { font-family: 'Archivo'; src: url('../assets/fonts/archivo-latin-wght-normal.woff2') format('woff2'); font-weight: 100 900; }
+  @font-face { font-family: 'Manrope'; src: url('../assets/fonts/manrope-latin-wght-normal.woff2') format('woff2'); font-weight: 200 800; }
+  @font-face { font-family: 'Plex Mono'; src: url('../assets/fonts/ibm-plex-mono-latin-500-normal.woff2') format('woff2'); font-weight: 500; }
+  :root {
+    --carbon: #0D0D0D; --graphite: #1C1C1C; --concrete: #A1A1A1; --paper: #F3F0EA; --signal: #FF6A2B;
+    --painel: #111111; --linha: #222222; --texto: #CFCAC1; --fraco: #6B6862;
+  }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body, #root { width: 1080px; height: 1920px; overflow: hidden; background: #030303; }
+  #root { position: relative; perspective: 2300px; perspective-origin: 50% 42%; font-family: 'Manrope', sans-serif; }
+  .mono { font-family: 'Plex Mono', monospace; font-weight: 500; }
+
+  /* ---------- o notebook ---------- */
+  #notebook { position: absolute; left: 0; top: 0; width: 1716px; height: 1086px; transform-style: preserve-3d; transform-origin: 858px 543px; }
+  .moldura { position: absolute; inset: 0; border-radius: 30px; background: #070707; box-shadow: 0 0 0 2px #1a1a1a, 0 0 160px rgb(255 240 225 / 0.07); }
+  .tela { position: absolute; left: 18px; top: 18px; width: 1680px; height: 1050px; border-radius: 12px; overflow: hidden; background: #0A0A0A; color: var(--texto); }
+  .brilho { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(118deg, rgb(255 255 255 / 0.06), transparent 32%, transparent 70%, rgb(255 255 255 / 0.025)); }
+  #teclado { position: absolute; left: -40px; top: 1086px; width: 1796px; height: 880px; transform-origin: 50% 0; transform: rotateX(72deg);
+    border-radius: 0 0 40px 40px; background: linear-gradient(#1b1b1d, #121213 60%, #0c0c0d); padding: 70px 110px 0; }
+  .fila { display: flex; gap: 14px; margin-bottom: 14px; }
+  .tecla { height: 96px; flex: 1 1 96px; border-radius: 12px; background: #101011; box-shadow: inset 0 -3px 0 #050505, 0 0 0 1px #262628;
+    color: #8a857e; font: 500 26px 'Manrope'; display: flex; align-items: flex-end; justify-content: flex-start; padding: 0 0 12px 16px; }
+  .fila.f .tecla { height: 54px; font-size: 18px; padding-bottom: 8px; }
+  .tecla.l2 { flex-grow: 1.6; } .tecla.l3 { flex-grow: 2.3; }
+
+  /* ---------- interface do estúdio (coordenadas da tela: 1680×1050) ---------- */
+  .menu { position: absolute; left: 0; top: 0; width: 1680px; height: 40px; display: flex; align-items: center; gap: 26px; padding: 0 22px; border-bottom: 1px solid var(--linha); font-size: 15px; color: #8c8881; }
+  .menu .marca { font-family: 'Archivo'; font-weight: 900; font-size: 17px; color: var(--paper); letter-spacing: -0.02em; }
+  .menu .marca i { color: var(--signal); font-style: normal; }
+  .menu .arquivo { position: absolute; left: 50%; transform: translateX(-50%); text-align: center; line-height: 1.05; }
+  .menu .arquivo b { display: block; color: var(--paper); font-size: 14px; }
+  .menu .arquivo span { font-size: 11px; color: var(--fraco); }
+  .menu .status { margin-left: auto; display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--paper); padding: 5px 12px; border-radius: 99px; background: #1a1a1a; }
+  .menu .status i { width: 8px; height: 8px; border-radius: 50%; background: var(--signal); }
+  .painel { position: absolute; background: var(--painel); border: 1px solid var(--linha); border-radius: 10px; overflow: hidden; }
+  .rotulo { display: flex; justify-content: space-between; padding: 10px 14px 8px; font-size: 11px; letter-spacing: 0.1em; text-transform: uppercase; color: #8c8881; }
+  .rotulo b { color: var(--paper); font-weight: 500; }
+
+  /* esquerda */
+  #esq { left: 16px; top: 52px; width: 384px; height: 716px; }
+  .cenas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding: 2px 14px 6px; }
+  .cenas div { position: relative; }
+  .cenas img { width: 100%; height: 132px; object-fit: cover; border-radius: 6px; display: block; outline: 2px solid transparent; outline-offset: 2px; }
+  .cenas div.atual img { outline-color: var(--signal); }
+  .cenas span { display: block; margin-top: 5px; font-size: 10.5px; color: var(--fraco); letter-spacing: 0.04em; }
+  .cenas div.atual span { color: var(--paper); }
+  .paleta { display: flex; gap: 8px; padding: 2px 14px 6px; }
+  .paleta div { flex: 1; } .paleta i { display: block; height: 30px; border-radius: 5px; box-shadow: inset 0 0 0 1px #2a2a2a; }
+  .paleta span { display: block; margin-top: 4px; font-size: 9.5px; color: var(--fraco); }
+  #onda-mini { display: block; margin: 0 14px; width: 356px; height: 44px; }
+  .trilha-info { padding: 4px 14px 6px; font-size: 10.5px; color: var(--fraco); }
+  .frentes { padding: 0 14px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px 12px; }
+  .frentes div { display: flex; align-items: center; gap: 9px; font-size: 12px; color: var(--texto); }
+  .frentes i { width: 9px; height: 9px; border-radius: 3px; flex: none; }
+
+  /* palco */
+  #palco { left: 416px; top: 52px; width: 424px; height: 716px; }
+  #filme { position: absolute; left: 19px; top: 30px; width: 386px; height: 686px; object-fit: cover; }
+
+  /* direita */
+  #editor { left: 856px; top: 52px; width: 808px; height: 400px; }
+  #codigo { position: absolute; left: 0; right: 0; top: 34px; bottom: 0; overflow: hidden; }
+  #linhas { position: absolute; left: 0; right: 0; top: 0; font-family: 'Plex Mono', monospace; font-size: 14.5px; line-height: 23px; white-space: pre; }
+  #linhas div { display: flex; height: 23px; padding-right: 10px; }
+  #linhas div.on { background: rgb(255 106 43 / 0.13); box-shadow: inset 3px 0 0 var(--signal); }
+  #linhas .n { width: 44px; padding-right: 12px; text-align: right; color: #45423d; flex: none; }
+  #linhas .k { color: var(--signal); } #linhas .s { color: #9FB89A; } #linhas .d { color: var(--paper); } #linhas .c { color: #5d5a54; }
+  #camadas { left: 856px; top: 464px; width: 380px; height: 304px; }
+  #lista-camadas { padding: 4px 14px; display: grid; gap: 8px; }
+  #lista-camadas div { display: flex; align-items: center; gap: 10px; font-size: 13px; color: var(--texto); white-space: nowrap; overflow: hidden; }
+  #lista-camadas i { width: 8px; height: 8px; border-radius: 2px; flex: none; }
+  #lista-camadas small { margin-left: auto; color: var(--fraco); font-size: 10.5px; }
+  #registro { left: 1248px; top: 464px; width: 416px; height: 304px; }
+  #lista-registro { padding: 2px 14px; font-family: 'Plex Mono', monospace; font-size: 12px; line-height: 23px; color: var(--fraco); white-space: nowrap; }
+  #lista-registro div:last-child { color: var(--paper); }
+  #lista-registro b { font-weight: 500; }
+
+  /* linha do tempo */
+  #linha-tempo { left: 16px; top: 780px; width: 1648px; height: 256px; }
+  .transporte { display: flex; align-items: center; gap: 18px; padding: 10px 16px 4px; font-size: 11px; letter-spacing: 0.08em; color: #8c8881; }
+  .transporte .play { width: 26px; height: 26px; border-radius: 6px; background: var(--signal); display: grid; place-items: center; }
+  .transporte .play i { width: 0; height: 0; border-left: 10px solid #0d0d0d; border-top: 6px solid transparent; border-bottom: 6px solid transparent; margin-left: 2px; }
+  #tc { font-size: 22px; color: var(--paper); letter-spacing: 0.02em; font-variant-numeric: tabular-nums; }
+  .ao-vivo { color: var(--paper); } .ao-vivo i { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: #e5484d; margin-right: 6px; }
+  #trilhas { position: absolute; left: 0; top: 46px; width: 1648px; height: 210px; }
+  .nome-trilha { position: absolute; left: 14px; font-size: 10px; letter-spacing: 0.1em; color: #5d5a54; text-transform: uppercase; }
+  .clipe { position: absolute; height: 26px; border-radius: 6px; padding: 0 8px; font-size: 11px; line-height: 26px; white-space: nowrap; overflow: hidden; }
+  .clipe.cena { background: #1b1b1b; box-shadow: inset 0 0 0 1px #2c2c2c; color: var(--texto); }
+  .clipe.cena.atual { box-shadow: inset 0 0 0 1.5px var(--signal); color: var(--paper); }
+  .clipe.texto { height: 22px; line-height: 22px; border-radius: 11px; background: transparent; box-shadow: inset 0 0 0 1px #3a3631; color: #a39e96; font-size: 10.5px; }
+  .clipe.texto.atual { box-shadow: inset 0 0 0 1.5px var(--paper); color: var(--paper); }
+  #marcas, #onda, #onda-tocada { position: absolute; left: 96px; }
+  #cabeca { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--signal); }
+  #cabeca::before { content: ''; position: absolute; left: -6px; top: -2px; width: 14px; height: 12px; border-radius: 3px; background: var(--signal); }
+  .regua { position: absolute; left: 96px; top: 0; height: 18px; }
+  .regua span { position: absolute; top: 0; font-size: 9.5px; color: #5d5a54; }
+
+  /* cursores das frentes */
+  .cursor { position: absolute; left: 0; top: 0; z-index: 10; }
+  .cursor svg { width: 18px; height: 18px; display: block; filter: drop-shadow(0 2px 3px rgb(0 0 0 / 0.6)); }
+  .cursor span { position: absolute; left: 16px; top: 15px; padding: 2px 7px; border-radius: 4px; font: 500 11px 'Plex Mono'; color: #0d0d0d; white-space: nowrap; }
+  .cursor .caixa { position: absolute; border: 1.5px solid; border-radius: 3px; opacity: 0; }
+  .cursor .caixa b { position: absolute; width: 7px; height: 7px; background: #0d0d0d; border: 1.5px solid; border-color: inherit; }
+  .cursor .caixa b:nth-child(1) { left: -4px; top: -4px; } .cursor .caixa b:nth-child(2) { right: -4px; top: -4px; }
+  .cursor .caixa b:nth-child(3) { left: -4px; bottom: -4px; } .cursor .caixa b:nth-child(4) { right: -4px; bottom: -4px; }
+  .cursor .anel { position: absolute; left: -12px; top: -12px; width: 26px; height: 26px; border-radius: 50%; border: 2px solid; opacity: 0; }
+
+  /* ---------- por cima: legenda, vinheta e grão ---------- */
+  #legenda { position: absolute; left: 0; right: 0; top: 240px; text-align: center; font: 800 58px 'Manrope'; letter-spacing: -0.02em; color: #fff; text-shadow: 0 2px 18px rgb(0 0 0 / 0.6); z-index: 20; }
+  #vinheta { position: absolute; inset: 0; z-index: 19; background: radial-gradient(85% 60% at 50% 50%, transparent 40%, rgb(0 0 0 / 0.55) 75%, rgb(0 0 0 / 0.85)); }
+  #grao { position: absolute; inset: 0; width: 1080px; height: 1920px; z-index: 21; opacity: 0.07; mix-blend-mode: screen; }
+</style>
+</head>
+<body>
+<div id="root">
+  <div id="notebook">
+    <div class="moldura"></div>
+    <div class="tela">
+      <div class="menu mono">
+        <span class="marca">T<i>.</i>S edit</span><span>Arquivo</span><span>Cena</span><span>Câmera</span><span>Luz</span><span>Som</span><span>Render</span>
+        <div class="arquivo"><b>from_chaos_to_control_v3</b><span>reels 1080×1920 · 30 fps · salvo</span></div>
+        <div class="status"><i></i>Claude · editando</div>
+      </div>
+
+      <div class="painel" id="esq">
+        <div class="rotulo mono"><span>Cenas</span><b>6</b></div>
+        <div class="cenas" id="cenas"></div>
+        <div class="rotulo mono"><span>Paleta</span><span>marca oficial</span></div>
+        <div class="paleta" id="paleta"></div>
+        <div class="rotulo mono"><span>Trilha</span><span>120 bpm</span></div>
+        <canvas id="onda-mini" width="712" height="88"></canvas>
+        <div class="trilha-info mono">Kerala · Bonobo · −14 LUFS</div>
+        <div class="rotulo mono"><span>Frentes</span><b id="n-frentes"></b></div>
+        <div class="frentes" id="frentes"></div>
+      </div>
+
+      <div class="painel" id="palco">
+        <div class="rotulo mono"><span>Palco</span><span id="palco-info"></span></div>
+        <img id="filme" alt="" />
+      </div>
+
+      <div class="painel" id="editor">
+        <div class="rotulo mono"><span>src/timeline.ts</span><span id="editor-info">TypeScript</span></div>
+        <div id="codigo"><div id="linhas"></div></div>
+      </div>
+      <div class="painel" id="camadas">
+        <div class="rotulo mono"><span>Camadas · <b id="camadas-cena"></b></span><span>cena atual</span></div>
+        <div id="lista-camadas"></div>
+      </div>
+      <div class="painel" id="registro">
+        <div class="rotulo mono"><span>Registro</span><span id="registro-n"></span></div>
+        <div id="lista-registro"></div>
+      </div>
+
+      <div class="painel" id="linha-tempo">
+        <div class="transporte mono"><span class="play"><i></i></span><span id="tc">00:00:00:00</span><span class="ao-vivo"><i></i>tocando</span><span>· 900 quadros</span></div>
+        <div id="trilhas"></div>
+      </div>
+      <div id="cursores"></div>
+      <div class="brilho"></div>
+    </div>
+    <div id="teclado"></div>
+  </div>
+  <div id="vinheta"></div>
+  <canvas id="grao" width="540" height="960"></canvas>
+  <div id="legenda">Claude editando meu<br>comercial 3D</div>
+</div>
+
+<script>
+  window.DURACAO = 30
+  window.FPS = 30
+  const D = window.DADOS                                  // injetado pelo render.cjs antes deste script rodar
+  const quadro = k => `../../out/studio-3d/estudio/filme/f${String(k + 1).padStart(3, '0')}.jpg`
+  const lim = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v))
+  const suave = p => { p = lim(p); return p * p * (3 - 2 * p) }
+  const vaivem = p => { p = lim(p); return p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2 }
+  const tcFmt = t => { const f = Math.floor(t * 30 + 1e-6); const s = Math.floor(f / 30); return `00:00:${String(s).padStart(2, '0')}:${String(f % 30).padStart(2, '0')}` }
+  const seg = t => `${String(Math.floor(t)).padStart(2, '0')}.${String(Math.round((t % 1) * 100)).padStart(2, '0')}`
+  const el = id => document.getElementById(id)
+  const cenaEm = t => Math.max(0, D.cenas.findLastIndex(c => t >= c.a))
+
+  // ---------- montagem estática ----------
+  el('cenas').innerHTML = D.cenas.map((c, i) => `<div><img src="${quadro(Math.round(c.quadro * 30))}"><span>0${i + 1} ${c.nome}</span></div>`).join('')
+  el('paleta').innerHTML = D.paleta.map(([n, h]) => `<div><i style="background:${h}"></i><span>${n}</span></div>`).join('')
+  el('frentes').innerHTML = D.frentes.map(f => `<div><i style="background:${f.cor}"></i>${f.nome}</div>`).join('')
+  el('n-frentes').textContent = D.frentes.length
+  const esc = s => s.replace(/&/g, '&amp;').replace(/</g, '&lt;')
+  const realce = s => esc(s).replace(/(\/\/.*$|\/\*\*.*$)|('[^']*')|\b(const|let|return|export|function|import|from|if|else|for|new|of|type)\b|\b(\d+(?:\.\d+)?)\b/g,
+    (m, c, s, k, d) => c ? `<span class="c">${c}</span>` : s ? `<span class="s">${s}</span>` : k ? `<span class="k">${k}</span>` : `<span class="d">${d}</span>`)
+  el('linhas').innerHTML = D.codigo.map((l, i) => `<div><span class="n">${i + 1}</span><span>${realce(l)}</span></div>`).join('')
+  el('editor-info').textContent = `TypeScript · ${D.codigo.length} linhas`
+
+  // linha do tempo: 30 s em 1536 px
+  const X0 = 96, PX = 1536 / 30, xt = t => X0 + t * PX
+  const trilhas = el('trilhas')
+  let html = '<div class="regua mono">' + Array.from({ length: 16 }, (_, i) => `<span style="left:${i * 2 * PX}px">${String(i * 2).padStart(2, '0')}s</span>`).join('') + '</div>'
+  const nomes = [['cenas', 24], ['texto', 62], ['som', 98], ['onda', 140]]
+  html += nomes.map(([n, y]) => `<span class="nome-trilha mono" style="top:${y + 6}px">${n}</span>`).join('')
+  html += D.cenas.map((c, i) => `<div class="clipe cena mono" data-i="${i}" style="left:${xt(c.a) + 1}px;top:24px;width:${(c.b - c.a) * PX - 3}px">0${i + 1} ${c.nome}</div>`).join('')
+  html += D.textos.map((x, i) => `<div class="clipe texto" data-i="${i}" style="left:${xt(x.a)}px;top:62px;width:${Math.max(26, (x.b - x.a) * PX - 2)}px">${esc(x.texto)}</div>`).join('')
+  html += `<canvas id="marcas" width="3072" height="56" style="top:96px;width:1536px;height:28px"></canvas>`
+  html += `<canvas id="onda" width="3072" height="120" style="top:136px;width:1536px;height:60px"></canvas>`
+  html += `<div id="cabeca" style="left:${X0}px"></div>`
+  trilhas.innerHTML = html
+  // marcas dos eventos de som (cor da frente responsável)
+  { const g = el('marcas').getContext('2d')
+    for (const c of D.eventos) { g.fillStyle = D.frentes[c.frente].cor; g.globalAlpha = 0.85; g.fillRect((c.t * PX) * 2 - 2, 8, 4, 40) } }
+  // onda da trilha: desenhada duas vezes (apagada e tocada); a tocada é recortada pela cabeça de leitura
+  function desenhaOnda(canvas, cor) {
+    const g = canvas.getContext('2d'), w = canvas.width, h = canvas.height, n = D.onda.length
+    g.clearRect(0, 0, w, h); g.fillStyle = cor
+    for (let i = 0; i < n; i++) { const a = D.onda[i] * h * 0.48; g.fillRect((i / n) * w, h / 2 - a, Math.max(1, w / n - 1), a * 2) }
+  }
+  desenhaOnda(el('onda'), '#3a3631')
+  const tocada = el('onda').cloneNode(); tocada.id = 'onda-tocada'; el('onda').after(tocada); desenhaOnda(tocada, '#F3F0EA')
+  desenhaOnda(el('onda-mini'), '#6B6862')
+
+  // teclado
+  const FILAS = [
+    { f: 1, t: ['esc', 'F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9', 'F10', 'F11', 'F12', ''] },
+    { t: ['~', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-', '=', ['delete', 2]] },
+    { t: [['tab', 2], 'Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P', '[', ']', '\\'] },
+    { t: [['caps', 3], 'A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', ';', "'", ['return', 3]] },
+    { t: [['shift', 3], 'Z', 'X', 'C', 'V', 'B', 'N', 'M', ',', '.', '/', ['shift', 3]] },
+  ]
+  el('teclado').innerHTML = FILAS.map(r => `<div class="fila ${r.f ? 'f' : ''}">` + r.t.map(k => Array.isArray(k)
+    ? `<div class="tecla l${k[1]}">${k[0]}</div>` : `<div class="tecla">${esc(k)}</div>`).join('') + '</div>').join('')
+
+  // cursores: cada frente circula por pontos das suas áreas da tela (sorteio fixo, sempre o mesmo vídeo)
+  let semente = 7
+  const aleatorio = () => (semente = (semente * 16807) % 2147483647) / 2147483647
+  // no fecho (a partir de 24,4 s) nenhum cursor para em cima do logo e do contato no palco
+  const LOGO = [380, 440, 850, 745], noPalco = ([x, y]) => x > 440 && x < 830 && y > 85 && y < 760
+  const CAMINHOS = D.frentes.map((f, i) => {
+    const periodo = 0.85 + (i % 5) * 0.13, fase = i * 0.29, pontos = []
+    for (let k = 0; k < 60; k++) {
+      const z = f.zonas[Math.floor(aleatorio() * f.zonas.length)]
+      let x = z[0] + aleatorio() * (z[2] - z[0]), y = z[1] + aleatorio() * (z[3] - z[1])
+      const chega = (k - 1 + 0.55) * periodo - fase                     // quando o cursor chega neste ponto
+      if (chega + periodo > 24.4 && x > LOGO[0] && x < LOGO[2] && y > LOGO[1] && y < LOGO[3]) y = 115 + (y - LOGO[1]) * 0.8
+      pontos.push([x, y])
+    }
+    return { pontos, periodo, fase }
+  })
+  const CAIXAS = D.frentes.map((_, i) => [70 + (i * 37) % 110, 46 + (i * 23) % 70])
+  el('cursores').innerHTML = D.frentes.map((f, i) => `<div class="cursor"><i class="caixa" style="border-color:${f.cor};background:${f.cor}14;width:${CAIXAS[i][0]}px;height:${CAIXAS[i][1]}px;left:${-CAIXAS[i][0] * 0.55}px;top:${-CAIXAS[i][1] * 0.6}px"><b></b><b></b><b></b><b></b></i><i class="anel" style="border-color:${f.cor}"></i>
+    <svg viewBox="0 0 24 24"><path d="M4 2l15 9-6.5 1.6L9 19z" fill="${f.cor}" stroke="#0d0d0d" stroke-width="1.4" stroke-linejoin="round"/></svg>
+    <span style="background:${f.cor}">${f.nome}</span></div>`).join('')
+
+  // grão (sorteio fixo por quadro)
+  const grao = el('grao').getContext('2d'), imgGrao = grao.createImageData(540, 960)
+  function desenhaGrao(k) {
+    let s = (k * 9301 + 49297) % 233280 || 1
+    const d = imgGrao.data
+    for (let i = 0; i < d.length; i += 4) { s = (s * 16807) % 2147483647; const v = s & 255; d[i] = d[i + 1] = d[i + 2] = v; d[i + 3] = 255 }
+    grao.putImageData(imgGrao, 0, 0)
+  }
+
+  const imagens = [...document.images]
+  window.PRONTO = Promise.all([document.fonts.ready, ...imagens.map(i => i.decode().catch(() => {}))])
+
+  // ---------- quadro a quadro ----------
+  window.setTime = t => {
+    const k = Math.min(899, Math.floor(t * 30 + 1e-6))
+    const ci = cenaEm(t), cena = D.cenas[ci]
+
+    // câmera "na mão": aproxima devagar, com balanço leve
+    const s = 0.95 + 0.06 * suave(t / 30)
+    const bx = 6 * Math.sin(t * 0.9) + 3 * Math.sin(t * 2.3 + 1), by = 5 * Math.sin(t * 0.7 + 2) + 2.5 * Math.sin(t * 1.9)
+    const rz = -2.6 + 0.35 * Math.sin(t * 0.6) + 0.15 * Math.sin(t * 1.7)
+    const nb = el('notebook')
+    nb.style.transform = `translate(${540 - 858 + 205 + bx}px, ${945 - 543 + by}px) rotateX(${15 + 0.6 * Math.sin(t * 0.5)}deg) rotateY(${-13 + 0.8 * Math.sin(t * 0.4)}deg) rotateZ(${rz}deg) scale(${s})`
+
+    // menu e palco
+    el('filme').src = quadro(k)
+    el('palco-info').textContent = `cena 0${ci + 1} · ${tcFmt(t)}`
+    el('tc').textContent = tcFmt(t)
+
+    // cenas e frentes
+    el('cenas').querySelectorAll(':scope > div').forEach((d, i) => d.classList.toggle('atual', i === ci))
+
+    // código: destaca a linha do evento mais recente e rola até ela
+    const ativo = D.destaques.filter(d => t >= d.t).at(-1)
+    el('linhas').querySelectorAll(':scope > div').forEach((d, i) => d.classList.toggle('on', ativo && i === ativo.linha))
+    const alvo = ativo ? ativo.linha : 0
+    const anterior = D.destaques.filter(d => t >= d.t).at(-2)
+    const de = anterior ? anterior.linha : 0, p = ativo ? vaivem((t - ativo.t) / 0.45) : 1
+    const linhaMeio = de + (alvo - de) * p
+    el('linhas').style.transform = `translateY(${Math.min(0, Math.max(-(D.codigo.length * 23 - 360), 150 - linhaMeio * 23))}px)`
+
+    // camadas da cena atual
+    el('camadas-cena').textContent = `0${ci + 1} ${cena.nome}`
+    if (el('lista-camadas').dataset.c !== String(ci)) {
+      el('lista-camadas').dataset.c = ci
+      el('lista-camadas').innerHTML = D.camadas[ci].map(([n, tipo], j) => `<div data-j="${j}"><i style="background:${D.tipos[tipo]}"></i>${esc(n)}<small>${tipo}</small></div>`).join('')
+    }
+    el('lista-camadas').querySelectorAll('div').forEach((d, j) => { const e = suave((t - cena.a - j * 0.08) / 0.25); d.style.opacity = e; d.style.transform = `translateX(${(1 - e) * 14}px)` })
+
+    // registro dos eventos (os mais recentes embaixo)
+    const feitos = D.eventos.filter(e => e.t <= t)
+    el('registro-n').textContent = `${feitos.length}/${D.eventos.length} eventos`
+    el('lista-registro').innerHTML = feitos.slice(-11).map(e => `<div>${seg(e.t)}  <b style="color:${D.frentes[e.frente].cor}">${D.frentes[e.frente].nome.padEnd(10)}</b> ${e.desc}</div>`).join('')
+
+    // linha do tempo
+    el('cabeca').style.left = xt(t) + 'px'
+    el('onda-tocada').style.clipPath = `inset(0 ${(1 - t / 30) * 100}% 0 0)`
+    trilhas.querySelectorAll('.clipe.cena').forEach((c, i) => c.classList.toggle('atual', i === ci))
+    trilhas.querySelectorAll('.clipe.texto').forEach((c, i) => c.classList.toggle('atual', t >= D.textos[i].a && t < D.textos[i].b))
+
+    // cursores
+    el('cursores').querySelectorAll('.cursor').forEach((c, i) => {
+      const cam = CAMINHOS[i], u = (t + cam.fase) / cam.periodo, n = Math.floor(u), f = u - n
+      const a = cam.pontos[n % 60], b = cam.pontos[(n + 1) % 60], e = vaivem(f / 0.55)
+      const x = a[0] + (b[0] - a[0]) * e + 2 * Math.sin(t * 3 + i), y = a[1] + (b[1] - a[1]) * e + 2 * Math.cos(t * 2.6 + i)
+      const clique = f > 0.6 ? (f - 0.6) / 0.35 : -1
+      c.style.transform = `translate(${x}px, ${y}px) scale(${clique >= 0 && clique < 0.25 ? 0.86 : 1})`
+      const anel = c.querySelector('.anel')
+      anel.style.opacity = clique >= 0 && clique < 1 ? 1 - clique : 0
+      anel.style.transform = `scale(${0.4 + Math.max(0, clique) * 1.2})`
+      // ao clicar em cima do filme, abre uma caixa de seleção que some em seguida
+      const caixa = c.querySelector('.caixa')
+      caixa.style.opacity = noPalco(b) && clique >= 0 ? Math.min(1, clique * 6) * (1 - suave((clique - 0.55) / 0.45)) : 0
+    })
+
+    desenhaGrao(k)
+  }
+  window.ESPERA = () => el('filme').decode().catch(() => {})
+  window.setTime(0)
+</script>
+</body>
+</html>

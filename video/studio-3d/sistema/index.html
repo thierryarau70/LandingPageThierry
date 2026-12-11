@@ -1,0 +1,473 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<title>Mais sistema · THIERRY. Studio</title>
+<style>
+  /*
+    "Mais sistema." — peça curta de motion para o THIERRY. Studio (horizontal 1920×1080 e vertical 1080×1920, ?f=vertical).
+    Dock de apps → pedido digitado → resultado e grade com quadros do filme → "Menos [improviso]" → "Mais sistema." em 3D
+    → símbolo com respingos e logo. Tudo sai de window.setTime(t): sem transition, animation ou setTimeout.
+  */
+  @font-face { font-family: 'Archivo'; src: url('../assets/fonts/archivo-latin-wght-normal.woff2') format('woff2'); font-weight: 100 900; }
+  @font-face { font-family: 'Manrope'; src: url('../assets/fonts/manrope-latin-wght-normal.woff2') format('woff2'); font-weight: 200 800; }
+  @font-face { font-family: 'Plex Mono'; src: url('../assets/fonts/ibm-plex-mono-latin-500-normal.woff2') format('woff2'); font-weight: 500; }
+  :root { --carbon: #0D0D0D; --paper: #F3F0EA; --signal: #FF6A2B; --studio: #ECE8E1; --concrete: #A1A1A1; --ink: #000; --label: #3A3732; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { overflow: hidden; background: #000; }
+  #root { position: relative; overflow: hidden; font-family: 'Manrope', sans-serif; }
+  .cena { position: absolute; inset: 0; overflow: hidden; visibility: hidden; }
+  .abs { position: absolute; left: 0; top: 0; }
+  .centro { position: absolute; left: 50%; top: 50%; }
+
+  /* cursor (seta genérica) */
+  .seta { position: absolute; left: 0; top: 0; width: 44px; height: 44px; z-index: 30; filter: drop-shadow(0 4px 6px rgb(0 0 0 / 0.3)); }
+  .anel { position: absolute; left: 0; top: 0; width: 70px; height: 70px; margin: -35px 0 0 -35px; border-radius: 50%; border: 4px solid var(--signal); opacity: 0; z-index: 29; }
+
+  /* A · dock */
+  #dock { background: var(--studio); }
+  .doca { display: flex; gap: 18px; padding: 16px; border-radius: 36px; background: rgb(255 255 255 / 0.82); box-shadow: 0 0 0 1px rgb(0 0 0 / 0.05), 0 30px 70px rgb(60 45 30 / 0.16); transform-origin: 50% 100%; }
+  .app { width: 104px; height: 104px; border-radius: 26px; position: relative; transform-origin: 50% 100%; overflow: hidden; }
+  .app svg, .app img { position: absolute; inset: 0; width: 100%; height: 100%; }
+  #pixels i { position: absolute; left: 0; top: 0; border-radius: 3px; }
+
+  /* B · explosão */
+  #explosao { background: var(--signal); z-index: 2; }
+  #explosao i { position: absolute; left: 0; top: 0; border-radius: 2px; }
+
+  /* C · pedido */
+  #pedido { background: var(--studio); }
+  #fundo-c { position: absolute; inset: -40px; background-size: cover; background-position: center; filter: blur(10px) saturate(1.05); }
+  #mundo-c { position: absolute; inset: 0; transform-origin: 0 0; }
+  .barra { position: absolute; display: flex; align-items: center; gap: 22px; height: 116px; padding: 0 18px 0 30px; border-radius: 999px; background: rgb(255 255 255 / 0.9);
+    box-shadow: 0 0 0 1px rgb(255 255 255 / 0.6), 0 40px 90px rgb(40 30 20 / 0.25); }
+  .barra .icone { width: 54px; height: 54px; flex: none; }
+  .barra .campo { flex: 1; height: 60px; overflow: hidden; position: relative; }
+  .barra .texto { position: absolute; left: 0; top: 0; height: 60px; line-height: 60px; white-space: pre; font-size: 40px; font-weight: 600; color: var(--ink); letter-spacing: -0.01em; }
+  .barra .texto .ph { color: #9a958d; }
+  .barra .caret { display: inline-block; width: 4px; height: 44px; vertical-align: -8px; background: var(--signal); margin-left: 2px; }
+  .barra .enviar { width: 84px; height: 84px; flex: none; border-radius: 50%; background: var(--signal); display: grid; place-items: center; }
+  .barra .enviar svg { width: 40px; height: 40px; }
+
+  /* D · resultado */
+  #resultado { background: var(--paper); }
+  #grade { position: absolute; inset: 0; transform-origin: 0 0; }
+  .card { position: absolute; border-radius: 28px; overflow: hidden; background: #ddd; box-shadow: 0 24px 50px rgb(40 30 20 / 0.16); }
+  .card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .acao { position: absolute; right: 18px; top: 18px; height: 58px; padding: 0 24px; border-radius: 999px; display: flex; align-items: center; gap: 10px; font: 700 24px 'Manrope'; color: #fff; background: var(--signal); }
+  .acao.feito { background: var(--carbon); }
+  .acao svg { width: 24px; height: 24px; }
+
+  /* E · menos [x] */
+  #menos { background: #050505; }
+  #teclado-e { position: absolute; left: 50%; top: 50%; width: 2200px; margin-left: -1100px; margin-top: -380px; transform: perspective(1400px) rotateX(48deg) rotateZ(-8deg); filter: blur(7px); opacity: 0.55; }
+  .fila { display: flex; gap: 16px; margin-bottom: 16px; }
+  .tecla { height: 120px; flex: 1 1 120px; border-radius: 16px; background: #141415; box-shadow: inset 0 -4px 0 #070707, 0 0 0 1px #242426; color: #6f6b65; font: 500 30px 'Manrope'; padding: 0 0 14px 18px; display: flex; align-items: flex-end; }
+  .lista { position: absolute; font-family: 'Archivo'; font-weight: 800; letter-spacing: -0.03em; }
+  .lista div { position: absolute; left: 0; white-space: nowrap; }
+  .fixo { position: absolute; font-family: 'Archivo'; font-weight: 900; letter-spacing: -0.035em; color: var(--paper); white-space: nowrap; }
+  .selecao { position: absolute; border: 3px solid #7FB2FF; z-index: 3; }
+  .selecao b { position: absolute; width: 14px; height: 14px; background: #fff; border: 3px solid #7FB2FF; }
+  .selecao b:nth-child(1) { left: -9px; top: -9px; } .selecao b:nth-child(2) { right: -9px; top: -9px; }
+  .selecao b:nth-child(3) { left: -9px; bottom: -9px; } .selecao b:nth-child(4) { right: -9px; bottom: -9px; }
+
+  /* F · mais sistema. */
+  #mais { background: var(--paper); perspective: 1800px; }
+  #palco-f { position: absolute; inset: 0; transform-style: preserve-3d; }
+  .mais-txt { position: absolute; font-family: 'Archivo'; font-weight: 800; letter-spacing: -0.03em; color: var(--ink); white-space: pre; }
+  .extrusao { position: absolute; transform-style: preserve-3d; }
+  .extrusao span { position: absolute; left: 0; top: 0; font-family: 'Archivo'; font-weight: 900; letter-spacing: -0.045em; white-space: nowrap; line-height: 1; }
+  .extrusao span i { font-style: normal; }
+  .peca { position: absolute; transform-style: preserve-3d; }
+  .cubo { position: absolute; transform-style: preserve-3d; }
+  .cubo div { position: absolute; inset: 0; }
+  .figurinha { position: absolute; border-radius: 22px; overflow: hidden; border: 8px solid #fff; box-shadow: 0 30px 60px rgb(40 30 20 / 0.22); }
+  .figurinha img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+  /* G · logo */
+  #logo { background: var(--paper); }
+  #respingos { position: absolute; inset: 0; }
+  .url { position: absolute; font: 500 30px 'Plex Mono'; letter-spacing: 0.08em; color: var(--label); white-space: nowrap; }
+</style>
+</head>
+<body>
+<div id="root"></div>
+<script>
+  // ---------- formato ----------
+  const VERT = new URLSearchParams(location.search).get('f') === 'vertical'
+  const W = VERT ? 1080 : 1920, H = VERT ? 1920 : 1080
+  window.LARGURA = W; window.ALTURA = H; window.DURACAO = 25; window.FPS = 30
+  const root = document.getElementById('root')
+  for (const e of [document.documentElement, document.body, root]) { e.style.width = W + 'px'; e.style.height = H + 'px' }
+  const FMT = VERT ? 'v' : 'h'
+  const Q = n => `../../out/studio-3d/sistema/${FMT}/f${n}.jpg`          // quadros do filme (gerar.sh)
+  const QO = (fmt, n) => `../../out/studio-3d/sistema/${fmt}/f${n}.jpg`
+  const LOGO = n => `../../../brand/logos/${n}.svg`
+
+  // ---------- utilidades ----------
+  const lim = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v))
+  const sai = p => 1 - Math.pow(1 - lim(p), 3)
+  const sai5 = p => 1 - Math.pow(1 - lim(p), 5)
+  const vaivem = p => { p = lim(p); return p < 0.5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2 }
+  const pop = p => { p = lim(p); const c = 1.7; return 1 + (c + 1) * Math.pow(p - 1, 3) + c * Math.pow(p - 1, 2) }
+  const entre = (k, t) => {            // interpola quadros-chave [t, ...valores] com vaivem
+    if (t <= k[0][0]) return k[0].slice(1)
+    for (let i = 1; i < k.length; i++) if (t <= k[i][0]) { const a = k[i - 1], b = k[i], p = vaivem((t - a[0]) / (b[0] - a[0])); return a.slice(1).map((v, j) => v + (b[j + 1] - v) * p) }
+    return k.at(-1).slice(1)
+  }
+  let semente = 11
+  const rnd = () => (semente = (semente * 16807) % 2147483647) / 2147483647
+  const h = (tag, cls, pai, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; (pai || root).append(e); return e }
+  const SETA = '<svg viewBox="0 0 24 24"><path d="M4.5 2.5v17l4.6-4.4 3 6.6 3-1.3-3-6.5h6.4z" fill="#0D0D0D" stroke="#fff" stroke-width="1.5" stroke-linejoin="round"/></svg>'
+  const CHECK = '<svg viewBox="0 0 24 24"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+  function cursor(pai) { const s = h('div', 'seta', pai, SETA); const a = h('i', 'anel', pai); return { s, a } }
+  function moveCursor(c, k, cliques, t, some) {
+    const [x, y] = entre(k, t)
+    const perto = Math.min(...cliques.map(c => Math.abs(t - c)))
+    const vis = t < k[0][0] - 0.05 || (some != null && t > some) ? 0 : 1
+    c.s.style.opacity = vis
+    c.s.style.transform = `translate(${x - 8}px, ${y - 4}px) scale(${1 - 0.16 * Math.max(0, 1 - perto / 0.12)})`
+    const d = Math.min(...cliques.map(c => (t >= c ? t - c : 9))) / 0.45
+    c.a.style.opacity = d < 1 ? (1 - d) * vis : 0
+    c.a.style.transform = `translate(${x}px, ${y}px) scale(${0.3 + sai(d) * 1.1})`
+    return [x, y]
+  }
+  const cena = (id, a, b) => { const s = h('section', 'cena'); s.id = id; s.dataset.a = a; s.dataset.b = b; return s }
+
+  // ======================================================================
+  // A · DOCK (0–3 s): o cursor passa pelos apps do dia a dia e escolhe o T.S
+  // ======================================================================
+  const cA = cena('dock', 0, 3.02)
+  const ICONES = [
+    `<svg viewBox="0 0 104 104"><rect width="104" height="104" fill="#F7D148"/><rect y="0" width="104" height="26" fill="#F0B92E"/><g stroke="#B98B12" stroke-width="5" stroke-linecap="round"><path d="M22 48h60M22 64h60M22 80h40"/></g></svg>`,
+    `<svg viewBox="0 0 104 104"><rect width="104" height="104" fill="#3DBE5C"/><path d="M52 24c-17 0-30 11-30 25 0 8 4 14 11 19l-3 12 13-7c3 1 6 1 9 1 17 0 30-11 30-25S69 24 52 24z" fill="#fff"/></svg>`,
+    `<img src="${LOGO('favicon')}" alt="">`,
+    `<svg viewBox="0 0 104 104"><rect width="104" height="104" fill="#1F7A4A"/><rect x="20" y="22" width="64" height="60" rx="6" fill="#fff"/><g stroke="#1F7A4A" stroke-width="4"><path d="M20 42h64M20 62h64M42 22v60M63 22v60"/></g></svg>`,
+    `<svg viewBox="0 0 104 104"><rect width="104" height="104" fill="#3E7BF0"/><rect x="18" y="30" width="68" height="46" rx="6" fill="#fff"/><path d="M20 33l32 24 32-24" fill="none" stroke="#3E7BF0" stroke-width="5" stroke-linejoin="round"/></svg>`,
+    `<svg viewBox="0 0 104 104"><rect width="104" height="104" fill="#fff"/><rect width="104" height="30" fill="#E5484D"/><text x="52" y="22" font-family="Manrope" font-weight="800" font-size="16" fill="#fff" text-anchor="middle">DEZ</text><text x="52" y="84" font-family="Manrope" font-weight="800" font-size="48" fill="#111" text-anchor="middle">12</text></svg>`,
+  ]
+  const IT = 2                                                         // índice do app T.S
+  const doca = h('div', 'doca centro', cA)
+  const apps = ICONES.map(svg => h('div', 'app', doca, svg))
+  const pixA = h('div', '', cA); pixA.id = 'pixels'
+  const PIX = Array.from({ length: 70 }, () => ({ a: rnd() * Math.PI * 2, d: 140 + rnd() * (VERT ? 520 : 680), s: 10 + rnd() * 26, o: rnd() * 0.25, c: rnd() < 0.7 ? '#FF6A2B' : '#0D0D0D', el: h('i', '', pixA) }))
+  const curA = cursor(cA)
+  const DOCK_W = 6 * 104 + 5 * 18 + 32
+  const appX = i => W / 2 - DOCK_W / 2 + 16 + i * 122 + 52, appY = H / 2 + 4
+  const KA = [[0.25, W / 2 - 360, H / 2 + 330], [0.85, appX(0), appY + 6], [1.35, appX(4), appY], [1.95, appX(IT) + 6, appY + 4], [2.3, appX(IT) + 4, appY + 2]]
+  const CLIQUE_A = 2.32
+  function desenhaA(t) {
+    const e = sai((t - 0.05) / 0.45)
+    doca.style.transform = `translate(-50%, -50%) translateY(${(1 - e) * 60}px) scale(${0.9 + 0.1 * e})`
+    doca.style.opacity = e
+    const [cx] = moveCursor(curA, KA, [CLIQUE_A], t, 2.5)
+    apps.forEach((ap, i) => {
+      const dist = Math.abs(cx - appX(i)) / 170, mag = t > 0.3 && t < CLIQUE_A + 0.1 ? Math.max(0, 1 - dist) : 0
+      let s = 1 + 0.32 * mag, y = -26 * mag
+      if (i === IT && t >= CLIQUE_A) {                                  // clique: afunda e cresce até cobrir a tela
+        const p = (t - CLIQUE_A) / 0.62
+        s = p < 0.12 ? 1.32 - 0.25 * (p / 0.12) : 1.07 + Math.pow(lim((p - 0.12) / 0.88), 3) * (VERT ? 34 : 30)
+        y = -26 * Math.max(0, 1 - p * 4)
+        ap.style.zIndex = 5
+        ap.style.background = p > 0.35 ? '#FF6A2B' : ''
+        ap.querySelector('img').style.opacity = 1 - lim((p - 0.3) / 0.3)
+      }
+      ap.style.transform = `translateY(${y}px) scale(${s})`
+    })
+    // pixels saindo do ícone
+    const p = (t - CLIQUE_A - 0.05) / 0.6
+    for (const q of PIX) {
+      const k = lim((p - q.o) / 0.75), d = sai(k) * q.d
+      q.el.style.width = q.el.style.height = q.s + 'px'; q.el.style.background = q.c
+      q.el.style.opacity = k > 0 && k < 1 ? 1 - k * 0.7 : 0
+      q.el.style.transform = `translate(${appX(IT) + Math.cos(q.a) * d - q.s / 2}px, ${appY - 20 + Math.sin(q.a) * d - q.s / 2}px) rotate(${k * 90}deg)`
+    }
+  }
+
+  // ======================================================================
+  // B · EXPLOSÃO (3,0–3,7 s): no drop, a tela laranja explode em quadradinhos e abre o pedido
+  // ======================================================================
+  const cB = cena('explosao', 3.0, 3.72)
+  const DIAG = Math.hypot(W, H)
+  const PART = Array.from({ length: 240 }, () => ({ a: rnd() * Math.PI * 2, d: 200 + rnd() * DIAG * 0.7, s: 6 + rnd() * 22, r: rnd() * 720 - 360, o: rnd() * 0.15, c: ['#F3F0EA', '#FF6A2B', '#0D0D0D'][Math.floor(rnd() * 3)], el: h('i', '', cB) }))
+  function desenhaB(t) {
+    const lt = t - 3.0, raio = Math.pow(lim(lt / 0.62), 1.6) * DIAG * 0.62
+    cB.style.clipPath = `circle(${DIAG}px at 50% 50%)`
+    cB.style.webkitMaskImage = `radial-gradient(circle at 50% 50%, transparent ${raio}px, #000 ${raio + 2}px)`
+    for (const q of PART) {
+      const k = lim((lt - q.o) / 0.6), d = sai(k) * q.d
+      q.el.style.width = q.el.style.height = q.s + 'px'; q.el.style.background = q.c
+      q.el.style.opacity = k > 0 ? 1 - k * k : 0
+      q.el.style.transform = `translate(${W / 2 + Math.cos(q.a) * d}px, ${H / 2 + Math.sin(q.a) * d}px) rotate(${q.r * k}deg) scale(${1 - k * 0.5})`
+    }
+  }
+
+  // ======================================================================
+  // C · PEDIDO (3,0–9,0 s): barra de pedido, texto digitado com a câmera indo atrás, clique em enviar
+  // ======================================================================
+  const cC = cena('pedido', 3.0, 9.0)
+  const fundoC = h('div', '', cC); fundoC.id = 'fundo-c'; fundoC.style.backgroundImage = `url(${Q('1.0')})`
+  const mundoC = h('div', '', cC); mundoC.id = 'mundo-c'
+  const BW = Math.min(1180, W - 110), BX = W / 2 - BW / 2, BY = H / 2 - 58
+  const barra = h('div', 'barra', mundoC, `<img class="icone" src="${LOGO('symbol')}" alt=""><div class="campo"><div class="texto"></div></div>
+    <div class="enviar"><svg viewBox="0 0 24 24"><path d="M12 19V5M5.5 11.5L12 5l6.5 6.5" fill="none" stroke="#0D0D0D" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></div>`)
+  barra.style.left = BX + 'px'; barra.style.top = BY + 'px'; barra.style.width = BW + 'px'
+  const texto = barra.querySelector('.texto'), campo = barra.querySelector('.campo'), enviar = barra.querySelector('.enviar')
+  const FRASE = 'Preciso de um sistema para organizar minha empresa.'
+  const curC = cursor(mundoC)
+  const ENV_X = BX + BW - 18 - 42, ENV_Y = BY + 58
+  const KC = [[3.75, W / 2 + 420, BY + 330], [4.35, BX + 260, BY + 62], [6.9, BX + 260, BY + 62], [7.45, ENV_X + 6, ENV_Y + 6], [8.0, ENV_X + 6, ENV_Y + 6]]
+  const CLIQUE_C1 = 4.45, CLIQUE_C2 = 7.55, DIG = [4.6, 6.75]
+  const medidor = h('span', '', document.body); medidor.style.cssText = 'position:absolute;visibility:hidden;font:600 40px Manrope;letter-spacing:-0.01em;white-space:pre'
+  function desenhaC(t) {
+    const lt = t - 3.0
+    fundoC.style.transform = `scale(${1.18 - 0.1 * sai(lt / 6)})`
+    const eb = sai((t - 3.45) / 0.5)
+    // texto digitado (a caixa rola para a esquerda quando passa da largura)
+    const n = Math.round(FRASE.length * lim((t - DIG[0]) / (DIG[1] - DIG[0])))
+    const escrito = FRASE.slice(0, n)
+    medidor.textContent = escrito
+    const largura = medidor.getBoundingClientRect().width, cw = campo.clientWidth
+    const desloc = Math.max(0, largura - cw + 30)
+    const pisca = (t > DIG[0] && t < DIG[1]) || Math.floor(t * 3) % 2 === 0
+    texto.innerHTML = (n ? escrito.replace(/&/g, '&amp;') : '<span class="ph">Descreva o que a sua empresa precisa</span>') + (t > CLIQUE_C1 && t < CLIQUE_C2 && pisca ? '<i class="caret"></i>' : '')
+    if (!n) texto.innerHTML = (t > CLIQUE_C1 && pisca ? '<i class="caret"></i>' : '') + '<span class="ph">Descreva o que a sua empresa precisa</span>'
+    texto.style.transform = `translateX(${-desloc}px)`
+    // câmera: aproxima no texto enquanto digita e volta para mostrar o enviar
+    const caretX = BX + 30 + 54 + 22 + Math.min(largura, cw - 30)
+    const [fx, fy, z] = entre([[4.3, W / 2, H / 2, 1], [4.9, caretX - (VERT ? 120 : 260), BY + 58, VERT ? 1.9 : 2.1], [6.75, caretX - (VERT ? 120 : 260), BY + 58, VERT ? 2.0 : 2.25], [7.3, W / 2, H / 2, 1.0], [8.4, W / 2, H / 2, 1.04]], t)
+    mundoC.style.transform = `translate(${W / 2 - fx * z}px, ${H / 2 - fy * z}px) scale(${z})`
+    // enviar: aperta e a barra sobe e some no fim da cena
+    const pe = t - CLIQUE_C2
+    enviar.style.transform = `scale(${pe > 0 && pe < 0.2 ? 0.86 : 1})`
+    const saida = sai((t - 8.2) / 0.7)
+    barra.style.opacity = eb * (1 - saida)
+    barra.style.transform = `translateY(${(1 - eb) * 70 - saida * 90}px) scale(${0.94 + 0.06 * eb - 0.06 * saida})`
+    cC.style.filter = t > 8.3 ? `brightness(${1 + sai((t - 8.3) / 0.7) * 0.25})` : 'none'
+    moveCursor(curC, KC, [CLIQUE_C1, CLIQUE_C2], t, 8.2)
+  }
+
+  // ======================================================================
+  // D · RESULTADO (9–13 s): um cartão aparece, a câmera abre na grade; o cursor clica em "Automatizar"
+  // ======================================================================
+  const cD = cena('resultado', 9.0, 13.0)
+  const grade = h('div', '', cD); grade.id = 'grade'
+  const FOTOS = ['0.6', '6.0', '11.0', '13.0', '14.6', '16.5', '18.8', '20.5', '22.4', '26.5', '1.0', '22.6', '28.5']
+  const COLS = VERT ? 4 : 6, CW = VERT ? 360 : 380, GAP = 34
+  const cards = [], central = { col: VERT ? 1 : 2, row: 1 }
+  const largG = COLS * CW + (COLS - 1) * GAP, x0 = W / 2 - largG / 2 - (VERT ? CW / 2 + GAP / 2 : 0)
+  let f = 0
+  for (let c = 0; c < COLS; c++) {
+    let y = -120 - (c % 2) * 190
+    for (let r = 0; r < 4; r++) {
+      const fmt = (c + r) % 3 === 0 ? 'v' : 'h'
+      const ch = fmt === 'v' ? CW * 1.5 : CW * 0.72
+      const ehCentral = c === central.col && r === central.row
+      const el = h('div', 'card', grade, `<img src="${ehCentral ? QO('v', '28.5') : QO(fmt, FOTOS[f++ % FOTOS.length])}" alt="">`)
+      const hh = ehCentral ? CW * 1.5 : ch
+      cards.push({ el, x: x0 + c * (CW + GAP), y, w: CW, h: hh, central: ehCentral })
+      y += hh + GAP
+    }
+  }
+  const cCentral = cards.find(c => c.central)
+  const acao = h('div', 'acao', cCentral.el, `<span class="a1">Automatizar</span>`)
+  const curD = cursor(grade)
+  const cxD = cCentral.x + cCentral.w / 2, cyD = cCentral.y + cCentral.h / 2
+  const BOT_X = cCentral.x + cCentral.w - 18 - 90, BOT_Y = cCentral.y + 18 + 29
+  const KD = [[10.25, cxD + 260, cyD + 380], [10.75, cxD + 20, cyD + 40], [11.15, BOT_X, BOT_Y + 4], [11.7, BOT_X + 4, BOT_Y + 6], [12.6, BOT_X + 60, BOT_Y + 120]]
+  const CLIQUE_D = 11.3
+  function desenhaD(t) {
+    const lt = t - 9.0
+    // câmera: começa fechada no cartão central e abre para a grade, depois desliza devagar
+    const [fx, fy, z] = entre([[0, cxD, cyD, VERT ? 1.7 : 1.55], [0.9, cxD, cyD, VERT ? 1.62 : 1.5], [1.7, cxD + (VERT ? 0 : 40), cyD + 40, VERT ? 0.62 : 0.78], [4, cxD + (VERT ? 0 : 90), cyD + 120, VERT ? 0.66 : 0.82]], lt)
+    grade.style.transform = `translate(${W / 2 - fx * z}px, ${H / 2 - fy * z}px) scale(${z})`
+    for (const c of cards) {
+      const atraso = c.central ? 0 : 0.95 + (Math.abs(c.x - cCentral.x) + Math.abs(c.y - cCentral.y)) / 4000
+      const e = c.central ? pop((lt - 0.05) / 0.45) : sai((lt - atraso) / 0.5)
+      Object.assign(c.el.style, { left: c.x + 'px', top: c.y + 'px', width: c.w + 'px', height: c.h + 'px' })
+      c.el.style.opacity = c.central ? lim(lt / 0.12) : e
+      c.el.style.transform = c.central ? `scale(${0.5 + 0.5 * e})` : `translateY(${(1 - e) * 80}px) scale(${0.92 + 0.08 * e})`
+    }
+    // botão "Automatizar" aparece quando o cursor chega e vira "Automatizado"
+    const hv = sai((t - 10.85) / 0.25)
+    acao.style.opacity = hv
+    acao.style.transform = `scale(${0.8 + 0.2 * hv}) ${t > CLIQUE_D && t < CLIQUE_D + 0.12 ? 'scale(0.92)' : ''}`
+    const feito = t >= CLIQUE_D + 0.08
+    acao.classList.toggle('feito', feito)
+    acao.innerHTML = feito ? `${CHECK}<span>Automatizado</span>` : '<span>Automatizar</span>'
+    moveCursor(curD, KD, [CLIQUE_D], t)
+    curD.s.style.width = curD.s.style.height = '62px'                   // na escala da grade, maior
+  }
+
+  // ======================================================================
+  // E · MENOS [x] (13–16 s): a lista gira e para em "improviso."
+  // ======================================================================
+  const cE = cena('menos', 13.0, 16.0)
+  const tec = h('div', '', cE); tec.id = 'teclado-e'
+  tec.innerHTML = [['esc', 'F1', 'F2', 'F3', 'F4', 'F5', 'F6', 'F7', 'F8', 'F9', 'F10', 'F11', 'F12'], ['~', '1', '2', '3', '4', '5', '6', '7', '8', '9', '0', '-', '='],
+    ['tab', 'Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P', '[', ']'], ['caps', 'A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', ';', "'", 'return'], ['shift', 'Z', 'X', 'C', 'V', 'B', 'N', 'M', ',', '.', '/', 'shift']]
+    .map(r => '<div class="fila">' + r.map(k => `<div class="tecla">${k}</div>`).join('') + '</div>').join('')
+  const PALAVRAS = ['planilha', 'retrabalho', 'atraso', 'ruído', 'urgência', 'esquecimento', 'bagunça', 'planilha', 'retrabalho', 'atraso', 'ruído', 'urgência', 'bagunça', 'esquecimento', 'improviso.', 'surpresa', 'atrito']
+  const ALVO = PALAVRAS.indexOf('improviso.')
+  const FS = VERT ? 112 : 128, LH = FS * 1.12
+  const menosEl = h('div', 'fixo', cE, 'Menos')
+  const lista = h('div', 'lista', cE); lista.style.fontSize = FS + 'px'
+  const linhas = PALAVRAS.map(p => h('div', '', lista, p))
+  const sel = h('div', 'selecao', cE, '<b></b><b></b><b></b><b></b>')
+  const medE = h('span', '', document.body); medE.style.cssText = `position:absolute;visibility:hidden;font:800 ${FS}px Archivo;letter-spacing:-0.03em;white-space:nowrap`
+  const larg = s => { medE.textContent = s; return medE.getBoundingClientRect().width }
+  menosEl.style.fontSize = FS + 'px'
+  const VAO = 70, LY = VERT ? H / 2 + 90 : H / 2
+  function desenhaE(t) {
+    // medido aqui (e não ao carregar) para usar a fonte já carregada
+    const menosW = menosEl.getBoundingClientRect().width
+    const LX = VERT ? null : W / 2 - (menosW + VAO + larg('improviso.')) / 2 + menosW + VAO
+    const lt = t - 13.0
+    const pos = ALVO * sai5(lt / 2.1) + (1 - sai5(lt / 2.1)) * 0           // rola rápido e desacelera até o alvo
+    const ativo = Math.round(pos)
+    const e = sai(lt / 0.35)
+    if (VERT) { menosEl.style.left = (W / 2 - menosW / 2) + 'px'; menosEl.style.top = (LY - LH * 1.45 - FS * 0.56) + 'px' }
+    else { menosEl.style.left = (LX - VAO - menosW) + 'px'; menosEl.style.top = (H / 2 - FS * 0.56) + 'px' }
+    menosEl.style.opacity = e; menosEl.style.transform = `translateY(${(1 - e) * 30}px)`
+    linhas.forEach((el, i) => {
+      const d = i - pos, w = larg(PALAVRAS[i])
+      const x = VERT ? W / 2 - w / 2 : LX
+      el.style.transform = `translate(${x}px, ${LY + d * LH - FS * 0.56}px)`
+      const ad = Math.abs(d)
+      el.style.color = ad < 0.5 ? (i === ALVO && lt > 2.15 ? '#FF6A2B' : '#F3F0EA') : '#5f5b55'
+      el.style.opacity = Math.max(0, 1 - ad * (VERT && d < 0 ? 0.85 : 0.28)) * e
+      el.style.filter = ad > 0.6 ? `blur(${Math.min(4, (ad - 0.6) * 2.5)}px)` : 'none'
+    })
+    const w = larg(PALAVRAS[ativo]) + 36
+    const sx = VERT ? W / 2 - w / 2 : LX - 18
+    Object.assign(sel.style, { left: sx + 'px', top: (LY - LH / 2 - 4) + 'px', width: w + 'px', height: (LH + 8) + 'px', opacity: e })
+    sel.style.borderColor = lt > 2.15 ? '#FF6A2B' : '#7FB2FF'
+    sel.querySelectorAll('b').forEach(b => { b.style.borderColor = lt > 2.15 ? '#FF6A2B' : '#7FB2FF' })
+  }
+
+  // ======================================================================
+  // F · MAIS SISTEMA. (16–21 s): "Mais_" digitado, depois "sistema." em 3D com peças do filme em volta
+  // ======================================================================
+  const cF = cena('mais', 16.0, 21.0)
+  const palcoF = h('div', '', cF); palcoF.id = 'palco-f'
+  const FS_F = VERT ? 210 : 300
+  const maisEl = h('div', 'mais-txt', palcoF); maisEl.style.fontSize = (VERT ? 104 : 124) + 'px'
+  const selF = h('div', 'selecao', palcoF, '<b></b><b></b><b></b><b></b>')
+  const ext = h('div', 'extrusao', palcoF)
+  const CAMADAS = 34
+  for (let i = CAMADAS; i >= 0; i--) {
+    const s = h('span', '', ext, 'sistema<i>.</i>'); s.style.fontSize = FS_F + 'px'
+    s.style.transform = `translateZ(${-i * 2.4}px)`
+    if (i === 0) { s.style.color = '#0D0D0D'; s.querySelector('i').style.color = '#FF6A2B' }
+    else { const k = i / CAMADAS; const c = Math.round(58 - 40 * k); s.style.color = `rgb(${c},${c - 2},${c - 4})`; s.querySelector('i').style.color = `rgb(${Math.round(200 - 90 * k)},${Math.round(80 - 40 * k)},${Math.round(30 - 15 * k)})` }
+  }
+  const medF = h('span', '', document.body); medF.style.cssText = `position:absolute;visibility:hidden;font:900 ${FS_F}px Archivo;letter-spacing:-0.045em;white-space:nowrap;line-height:1`
+  medF.innerHTML = 'sistema<i>.</i>'
+  // peças em volta: cubo laranja, figurinhas do filme e o símbolo
+  function cuboEl(lado) {
+    const c = h('div', 'cubo', palcoF); c.style.width = c.style.height = lado + 'px'
+    const faces = [[`translateZ(${lado / 2}px)`, '#FF7A3D'], [`rotateY(90deg) translateZ(${lado / 2}px)`, '#D9531B'], [`rotateY(-90deg) translateZ(${lado / 2}px)`, '#E86327'],
+      [`rotateX(90deg) translateZ(${lado / 2}px)`, '#FF9A66'], [`rotateX(-90deg) translateZ(${lado / 2}px)`, '#B8460F'], [`rotateY(180deg) translateZ(${lado / 2}px)`, '#C94E15']]
+    for (const [tr, cor] of faces) { const f = h('div', '', c); f.style.transform = tr; f.style.background = cor; f.style.borderRadius = (lado * 0.08) + 'px' }
+    return c
+  }
+  const PECAS = [
+    { el: cuboEl(VERT ? 120 : 140), x: VERT ? 0.8 : 0.085, y: VERT ? 0.3 : 0.27, z: 120, t: 17.55, rot: true },
+    { el: h('div', 'figurinha', palcoF, `<img src="${QO('h', '16.5')}">`), w: VERT ? 300 : 330, hh: VERT ? 190 : 200, x: VERT ? 0.26 : 0.84, y: VERT ? 0.24 : 0.22, z: 60, t: 17.7, r: 8 },
+    { el: h('div', 'figurinha', palcoF, `<img src="${QO('v', '28.5')}">`), w: VERT ? 200 : 210, hh: VERT ? 280 : 290, x: VERT ? 0.2 : 0.11, y: VERT ? 0.74 : 0.8, z: 90, t: 17.85, r: -9 },
+    { el: h('div', 'figurinha', palcoF, `<img src="${QO('h', '18.8')}">`), w: VERT ? 320 : 360, hh: VERT ? 180 : 200, x: VERT ? 0.72 : 0.84, y: VERT ? 0.74 : 0.76, z: 40, t: 18.0, r: 6 },
+    { el: h('img', 'peca', palcoF), src: LOGO('symbol'), w: VERT ? 150 : 170, hh: VERT ? 150 : 170, x: VERT ? 0.62 : 0.6, y: VERT ? 0.15 : 0.2, z: 150, t: 18.15, r: -12 },
+  ]
+  PECAS.forEach(p => { if (p.src) p.el.src = p.src; if (p.w) { p.el.style.width = p.w + 'px'; p.el.style.height = p.hh + 'px' } })
+  const curF = cursor(cF)
+  const KF = [[16.05, W * 0.12, H * 0.14], [16.45, W / 2 - (VERT ? 150 : 200), H / 2 - 30], [16.9, W / 2 - (VERT ? 150 : 200), H / 2 - 30]]
+  const MAIS_TXT = 'Mais ', DIG_F = [16.15, 16.85]
+  function desenhaF(t) {
+    const lt = t - 16.0
+    const n = Math.round(MAIS_TXT.length * lim((t - DIG_F[0]) / (DIG_F[1] - DIG_F[0])))
+    const sub = t < 17.5 && Math.floor(t * 3) % 2 === 0 ? '_' : ' '
+    const grande = sai((t - 17.45) / 0.35)                             // "sistema." entra
+    maisEl.textContent = MAIS_TXT.slice(0, n).trimEnd() + (t < 17.5 ? sub : '')
+    const mw = maisEl.getBoundingClientRect().width
+    const sw = medF.getBoundingClientRect().width
+    // posição: antes, "Mais_" no centro; depois sobe e "sistema." ocupa o centro
+    const maisY = H / 2 - (VERT ? 60 : 70) - grande * (FS_F * 0.62 + (VERT ? 40 : 30))
+    const maisX = W / 2 - (grande > 0 ? (sw / 2) * grande + mw / 2 * (1 - grande) : mw / 2)
+    maisEl.style.transform = `translate(${maisX}px, ${maisY}px)`
+    Object.assign(selF.style, { left: (maisX - 16) + 'px', top: (maisY - 6) + 'px', width: (mw + 32) + 'px', height: (VERT ? 136 : 160) + 'px', opacity: t < 17.4 ? 1 : 1 - sai((t - 17.4) / 0.3) })
+    // "sistema." em 3D: entra batendo e a câmera gira em volta
+    const ry = -28 + 40 * vaivem((t - 18.0) / 3.0), rx = 14 - 10 * vaivem((t - 18.0) / 3.0)
+    const esc = (0.6 + 0.4 * pop((t - 17.45) / 0.45)) * (1 + 0.1 * vaivem((t - 18.4) / 2.6))
+    ext.style.opacity = grande > 0 ? 1 : 0
+    ext.style.transform = `translate(${W / 2 - sw / 2}px, ${H / 2 - FS_F * 0.5 + (VERT ? 40 : 30)}px) translate(${sw / 2}px, ${FS_F / 2}px) rotateX(${rx}deg) rotateY(${ry}deg) scale(${esc}) translate(${-sw / 2}px, ${-FS_F / 2}px)`
+    palcoF.style.transform = `translateZ(${vaivem((t - 18.4) / 2.6) * 70}px)`
+    for (const p of PECAS) {
+      const e = pop((t - p.t) / 0.45), fl = Math.sin((t - p.t) * 1.6) * 10
+      p.el.style.opacity = t > p.t ? 1 : 0
+      const giro = p.rot ? `rotateX(${-25 + (t - p.t) * 40}deg) rotateY(${35 + (t - p.t) * 55}deg)` : `rotate(${p.r}deg)`
+      const w = p.w || (VERT ? 120 : 140)
+      p.el.style.transform = `translate(${W * p.x - w / 2}px, ${H * p.y - (p.hh || w) / 2 + fl}px) translateZ(${p.z}px) ${giro} scale(${0.3 + 0.7 * e})`
+    }
+    moveCursor(curF, KF, [16.5], t, 17.35)
+  }
+
+  // ======================================================================
+  // G · LOGO (21–25 s): o símbolo chega com respingos laranja e abre no logo com o site
+  // ======================================================================
+  const cG = cena('logo', 21.0, 25.0)
+  const resp = h('canvas', '', cG); resp.id = 'respingos'; resp.width = W; resp.height = H
+  const gR = resp.getContext('2d')
+  const simbolo = h('img', 'abs', cG); simbolo.src = LOGO('symbol')
+  const marca = h('img', 'abs', cG); marca.src = LOGO('primary')
+  const url = h('div', 'url', cG, 'thierrystudio.com.br')
+  const GOTAS = Array.from({ length: 90 }, () => ({ a: -Math.PI * 0.9 + rnd() * Math.PI * 1.8, d: 60 + Math.pow(rnd(), 1.6) * (VERT ? 360 : 420), r: 2 + Math.pow(rnd(), 2.2) * 16, o: rnd() * 0.12 }))
+  const SS = VERT ? 300 : 320
+  function desenhaG(t) {
+    const lt = t - 21.0
+    const abre = vaivem((lt - 1.25) / 0.7)
+    const sTam = SS * (1 - 0.32 * abre)
+    const mW = VERT ? 520 : 600, mH = mW * 146 / 562
+    // símbolo: chega com escala e, depois, vai para o lado (ou para cima no vertical)
+    const e = pop(lt / 0.4)
+    const sx = VERT ? W / 2 - sTam / 2 : W / 2 - sTam / 2 - abre * (mW / 2 + 40)
+    const sy = VERT ? H / 2 - sTam / 2 - abre * (mH / 2 + 50) : H / 2 - sTam / 2
+    Object.assign(simbolo.style, { width: sTam + 'px', height: sTam + 'px', opacity: lim(lt / 0.1) })
+    simbolo.style.transform = `translate(${sx}px, ${sy}px) scale(${0.55 + 0.45 * e})`
+    // respingos saindo do ponto laranja (o ponto fica no centro do símbolo)
+    gR.clearRect(0, 0, W, H)
+    const ox = sx + sTam / 2, oy = sy + sTam / 2
+    for (const g of GOTAS) {
+      const k = lim((lt - 0.05 - g.o) / 0.5), d = sai(k) * g.d
+      const alpha = lt < 0.9 ? 1 : 1 - lim((lt - 0.9) / 0.4)
+      if (k <= 0 || alpha <= 0) continue
+      gR.globalAlpha = alpha; gR.fillStyle = '#FF6A2B'
+      gR.beginPath(); gR.ellipse(ox + Math.cos(g.a) * d, oy + Math.sin(g.a) * d, g.r * (1 + (1 - k) * 0.8), g.r * (1 - (1 - k) * 0.3), g.a, 0, Math.PI * 2); gR.fill()
+    }
+    // logo e site
+    const sFim = SS * 0.68                                               // o logo já nasce na posição final, sem passar por baixo do símbolo
+    const mx = VERT ? W / 2 - mW / 2 : W / 2 - mW / 2 + sFim / 2 + 40, my = VERT ? H / 2 - mH / 2 + sFim / 2 + 10 : H / 2 - mH / 2
+    Object.assign(marca.style, { width: mW + 'px', height: mH + 'px', opacity: lim((abre - 0.6) / 0.4) })
+    marca.style.transform = `translate(${mx + (1 - abre) * 40}px, ${my}px)`
+    const eu = sai((lt - 2.0) / 0.5)
+    url.style.opacity = eu
+    const uw = url.getBoundingClientRect().width
+    url.style.transform = `translate(${W / 2 - uw / 2}px, ${(VERT ? my + mH + 90 : H / 2 + Math.max(sTam, mH) / 2 + 70) + (1 - eu) * 20}px)`
+    cG.style.opacity = 1 - lim((t - 24.55) / 0.45)
+  }
+
+  // ---------- quadro a quadro ----------
+  const CENAS = [[cA, desenhaA], [cB, desenhaB], [cC, desenhaC], [cD, desenhaD], [cE, desenhaE], [cF, desenhaF], [cG, desenhaG]]
+  window.setTime = t => {
+    for (const [c, fn] of CENAS) {
+      const ativa = t >= Number(c.dataset.a) && t < Number(c.dataset.b)
+      c.style.visibility = ativa ? 'visible' : 'hidden'
+      if (ativa) fn(t)
+    }
+  }
+  window.PRONTO = Promise.all([document.fonts.ready, ...[...document.images].map(i => i.decode().catch(() => {})),
+    new Promise(r => { const i = new Image(); i.onload = i.onerror = r; i.src = Q('1.0') })])
+  window.ESPERA = () => Promise.resolve()
+  window.setTime(0)
+</script>
+</body>
+</html>
