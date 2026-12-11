@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="UTF-8"><title>Site na tela, câmera virtual</title>
+<style>html,body{margin:0;background:#000;overflow:hidden}canvas{display:block}</style>
+<script type="importmap">{ "imports": {
+  "three": "/home/user/LandingPageThierry/video/studio-3d/node_modules/three/build/three.module.js",
+  "three/addons/": "/home/user/LandingPageThierry/video/studio-3d/node_modules/three/examples/jsm/" } }</script>
+</head><body>
+<script type="module">
+// Um monitor num quarto escuro, filmado por uma "câmera de celular" virtual: inclinada, perto, com tremor de mão,
+// foco e brilho da tela. Na tela, a gravação real do site em 1920x1080 (window.CFG.quadros, um JPG por quadro).
+// Desenhado a partir do tempo: window.setTime(t) devolve uma promessa que resolve quando o quadro está pronto.
+import * as THREE from 'three'
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
+import { RectAreaLightUniformsLib } from 'three/addons/lights/RectAreaLightUniformsLib.js'
+import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js'
+import { RenderPass } from 'three/addons/postprocessing/RenderPass.js'
+import { BokehPass } from 'three/addons/postprocessing/BokehPass.js'
+import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js'
+import { ShaderPass } from 'three/addons/postprocessing/ShaderPass.js'
+import { OutputPass } from 'three/addons/postprocessing/OutputPass.js'
+
+const CFG = window.CFG, W = CFG.largura, H = CFG.altura, FPS = 30
+const rad = THREE.MathUtils.degToRad
+
+// ---------- cena ----------
+const renderer = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true })
+renderer.setSize(W, H); renderer.setPixelRatio(1)
+renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0
+renderer.outputColorSpace = THREE.SRGBColorSpace
+document.body.appendChild(renderer.domElement)
+RectAreaLightUniformsLib.init()
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0x020203)
+const pmrem = new THREE.PMREMGenerator(renderer)
+scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.04).texture
+scene.environmentIntensity = 0.05
+
+// monitor de 27" (16:9): tela 0,598 x 0,336 m
+const SW = 0.598, SH = 0.336, BZ = 0.009
+const monitor = new THREE.Group(); scene.add(monitor)
+const corpo = new THREE.MeshPhysicalMaterial({ color: 0x0b0b0c, roughness: 0.42, metalness: 0.2, clearcoat: 0.3, clearcoatRoughness: 0.4 })
+const moldura = new THREE.Mesh(new THREE.BoxGeometry(SW + 2 * BZ, SH + 2 * BZ + 0.012, 0.018), corpo)
+moldura.position.set(0, -0.006, -0.0095); monitor.add(moldura)
+const costas = new THREE.Mesh(new THREE.BoxGeometry(SW * 0.7, SH * 0.6, 0.05), corpo); costas.position.set(0, -0.02, -0.04); monitor.add(costas)
+const haste = new THREE.Mesh(new THREE.BoxGeometry(0.05, 0.26, 0.02), corpo); haste.position.set(0, -0.2, -0.08); monitor.add(haste)
+const base = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.012, 0.18), corpo); base.position.set(0, -0.33, -0.05); monitor.add(base)
+
+const textura = new THREE.Texture(); textura.colorSpace = THREE.SRGBColorSpace
+textura.minFilter = THREE.LinearMipmapLinearFilter; textura.anisotropy = renderer.capabilities.getMaxAnisotropy()
+const tela = new THREE.Mesh(new THREE.PlaneGeometry(SW, SH), new THREE.MeshBasicMaterial({ map: textura, toneMapped: false, color: new THREE.Color(1.0, 1.0, 1.0) }))
+monitor.add(tela)
+// vidro: um reflexo leve e largo, como o de um monitor fosco
+const vidro = new THREE.Mesh(new THREE.PlaneGeometry(SW, SH), new THREE.ShaderMaterial({ transparent: true, depthWrite: false,
+  uniforms: { uT: { value: 0 } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+  fragmentShader: 'varying vec2 vUv; uniform float uT; void main(){ float d = abs(vUv.x*0.8 - vUv.y + 0.35 + 0.05*sin(uT*0.3)); float a = 0.035*smoothstep(0.35,0.0,d); gl_FragColor = vec4(vec3(1.), a); }' }))
+vidro.position.z = 0.0012; monitor.add(vidro)
+
+// mesa, parede, teclado com luz vermelha embaixo e um mouse
+const mesa = new THREE.Mesh(new THREE.PlaneGeometry(3, 2), new THREE.MeshStandardMaterial({ color: 0x141312, roughness: 0.55, metalness: 0.0 }))
+mesa.rotation.x = -Math.PI / 2; mesa.position.set(0, -0.336, 0.3); scene.add(mesa)
+const parede = new THREE.Mesh(new THREE.PlaneGeometry(4, 3), new THREE.MeshStandardMaterial({ color: 0x1a1a1d, roughness: 0.95 }))
+parede.position.set(0, 0.6, -0.42); scene.add(parede)
+const teclado = new THREE.Group(); teclado.position.set(-0.02, -0.322, 0.36); teclado.rotation.y = rad(-4); scene.add(teclado)
+teclado.add(new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.022, 0.14), new THREE.MeshStandardMaterial({ color: 0x0c0c0d, roughness: 0.6 })))
+const teclas = new THREE.InstancedMesh(new THREE.BoxGeometry(0.0165, 0.009, 0.0165), new THREE.MeshStandardMaterial({ color: 0x18181a, roughness: 0.5, emissive: 0x7a0606, emissiveIntensity: 0.1 }), 15 * 5)
+const m4 = new THREE.Matrix4(); let k = 0
+for (let r = 0; r < 5; r++) for (let c = 0; c < 15; c++) { m4.makeTranslation(-0.2 + c * 0.0285 + (r % 2) * 0.006, 0.015, -0.056 + r * 0.028); teclas.setMatrixAt(k++, m4) }
+teclado.add(teclas)
+const grad = Object.assign(document.createElement('canvas'), { width: 256, height: 128 }), gc = grad.getContext('2d')
+const rg = gc.createRadialGradient(128, 64, 4, 128, 64, 120); rg.addColorStop(0, 'rgba(255,255,255,1)'); rg.addColorStop(1, 'rgba(255,255,255,0)')
+gc.setTransform(1, 0, 0, 0.5, 0, 32); gc.fillStyle = rg; gc.fillRect(0, 0, 256, 256)
+const brilho = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.26), new THREE.MeshBasicMaterial({ color: 0xff1a1a, alphaMap: new THREE.CanvasTexture(grad), transparent: true, opacity: 0.16, toneMapped: false, depthWrite: false }))
+brilho.rotation.x = -Math.PI / 2; brilho.position.y = -0.0105; teclado.add(brilho)
+const luzTeclado = new THREE.PointLight(0xff2020, 0.05, 0.25, 2); luzTeclado.position.set(0, 0.01, 0.02); teclado.add(luzTeclado)
+const mouse = new THREE.Mesh(new THREE.SphereGeometry(0.03, 24, 16), new THREE.MeshStandardMaterial({ color: 0x0d0d0e, roughness: 0.4 }))
+mouse.scale.set(1, 0.45, 1.6); mouse.position.set(0.32, -0.325, 0.36); scene.add(mouse)
+
+// a luz que sai da tela: cor e força seguem a média do quadro
+const luzTela = new THREE.RectAreaLight(0xffffff, 4, SW, SH); luzTela.position.set(0, 0, 0.002); luzTela.lookAt(0, 0, 1); monitor.add(luzTela)
+const luzVolta = new THREE.RectAreaLight(0xffffff, 1.2, SW * 0.9, SH * 0.9); luzVolta.position.set(0, 0, -0.06); luzVolta.lookAt(0, 0, -1); monitor.add(luzVolta)
+scene.add(new THREE.AmbientLight(0x1a1d2a, 0.06))
+const amostra = Object.assign(document.createElement('canvas'), { width: 32, height: 18 }).getContext('2d', { willReadFrequently: true })
+
+// ---------- câmera e pós ----------
+const camera = new THREE.PerspectiveCamera(CFG.fov, W / H, 0.01, 20)
+const composer = new EffectComposer(renderer)
+composer.addPass(new RenderPass(scene, camera))
+const bokeh = new BokehPass(scene, camera, { focus: 0.5, aperture: 0.0025, maxblur: 0.006 }); composer.addPass(bokeh)
+composer.addPass(new UnrealBloomPass(new THREE.Vector2(W, H), 0.32, 0.55, 0.82))
+const acabamento = new ShaderPass({ uniforms: { tDiffuse: { value: null }, uT: { value: 0 }, uFade: { value: 1 }, uRes: { value: new THREE.Vector2(W, H) } },
+  vertexShader: 'varying vec2 vUv; void main(){ vUv=uv; gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.); }',
+  fragmentShader: `uniform sampler2D tDiffuse; uniform float uT, uFade; uniform vec2 uRes; varying vec2 vUv;
+    float h(vec2 p){ return fract(sin(dot(p, vec2(12.9898,78.233))) * 43758.5453); }
+    void main(){
+      vec2 c = vUv - 0.5; float r = dot(c, c);
+      vec2 off = c * 0.0025;                                   // aberração cromática leve nas bordas, como lente de celular
+      vec3 col = vec3(texture2D(tDiffuse, vUv + off).r, texture2D(tDiffuse, vUv).g, texture2D(tDiffuse, vUv - off).b);
+      col *= 1.0 - 0.42 * smoothstep(0.08, 0.6, r);           // vinheta
+      col += (h(vUv * uRes + fract(uT * 7.13) * 91.7) - 0.5) * 0.028;   // grão do sensor no escuro
+      gl_FragColor = vec4(col * uFade, 1.0);
+    }` })
+composer.addPass(acabamento)
+composer.addPass(new OutputPass())
+
+// ---------- tempo ----------
+const CLIPES = CFG.clipes
+const INI = CLIPES.map((_, i) => CLIPES.slice(0, i).reduce((s, c) => s + (c.fim - c.ini), 0))
+const DUR = Math.round(CLIPES.reduce((s, c) => s + (c.fim - c.ini), 0) * FPS) / FPS
+window.FPS = FPS; window.DURACAO = DUR; window.CORTES = INI
+const suave = x => x * x * (3 - 2 * x), lerp = (a, b, p) => a + (b - a) * p
+// tremor de mão: soma de senos com frequências "tortas" (determinístico)
+const tremor = (t, s) => 0.55 * Math.sin(t * 1.31 + s) + 0.3 * Math.sin(t * 2.71 + s * 1.7) + 0.15 * Math.sin(t * 5.3 + s * 3.1)
+const imagens = new Map()
+const carrega = n => { if (!imagens.has(n)) { const im = new Image(); im.src = CFG.quadros + String(n + 1).padStart(5, '0') + '.jpg'; imagens.set(n, im.decode().then(() => im)) } return imagens.get(n) }
+
+window.setTime = async t => {
+  const i = Math.max(0, INI.findLastIndex(s => t >= s - 1e-6)), c = CLIPES[i], tl = t - INI[i], d = c.fim - c.ini
+  const n = Math.min(CFG.total - 1, Math.round((c.ini + tl) * FPS))
+  const im = await carrega(n)
+  for (const m of [n - 60, n - 61]) if (imagens.has(m)) imagens.delete(m)                // não acumula memória
+  carrega(Math.min(CFG.total - 1, n + 1))
+  textura.image = im; textura.needsUpdate = true
+  amostra.drawImage(im, 0, 0, 32, 18); const px = amostra.getImageData(0, 0, 32, 18).data
+  let r = 0, g = 0, b = 0; for (let j = 0; j < px.length; j += 4) { r += px[j]; g += px[j + 1]; b += px[j + 2] }
+  const cor = new THREE.Color(r / 576 / 255, g / 576 / 255, b / 576 / 255).convertSRGBToLinear()
+  const luz = (cor.r + cor.g + cor.b) / 3
+  luzTela.color.copy(cor).multiplyScalar(1 / Math.max(0.05, luz)); luzTela.intensity = 2 + 26 * luz
+  luzVolta.color.copy(luzTela.color); luzVolta.intensity = 0.5 + 6 * luz
+
+  // câmera: vai do enquadramento "de" ao "para" do clipe, com tremor por cima
+  const p = suave(Math.min(1, tl / d)), A = c.de, B = c.para, tt = t + i * 17
+  const u = lerp(A.u, B.u, p), v = lerp(A.v, B.v, p), dist = lerp(A.dist, B.dist, p)
+  const yaw = rad(lerp(A.yaw, B.yaw, p) + 0.5 * tremor(tt * 0.9, 1)), pitch = rad(lerp(A.pitch, B.pitch, p) + 0.45 * tremor(tt * 0.8, 2))
+  const roll = rad(lerp(A.roll, B.roll, p) + 0.7 * tremor(tt * 0.7, 3))
+  const alvo = new THREE.Vector3(u * SW, v * SH, 0)
+  const dir = new THREE.Vector3(Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch))
+  camera.position.copy(alvo).addScaledVector(dir, dist)
+  camera.position.x += 0.004 * tremor(tt * 1.1, 4); camera.position.y += 0.004 * tremor(tt * 1.2, 5); camera.position.z += 0.003 * tremor(tt, 6)
+  camera.up.set(-Math.sin(roll), Math.cos(roll), 0); camera.lookAt(alvo)
+  bokeh.uniforms.focus.value = camera.position.distanceTo(alvo)
+  vidro.material.uniforms.uT.value = t
+  acabamento.uniforms.uT.value = t
+  acabamento.uniforms.uFade.value = Math.min(1, t / 0.35, (DUR - t) / 0.7)
+  composer.render()
+}
+window.PRONTO = carrega(0).then(() => window.setTime(0))
+</script>
+</body></html>

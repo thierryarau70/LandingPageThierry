@@ -1,0 +1,37 @@
+{
+  "id": "semana-01/sex-novidade-01-dots",
+  "numero": 1,
+  "url": "https://openai.com/index/bringing-dots-to-more-people-in-chatgpt/",
+  "gancho": ["O ChatGPT", "agora toma", "*a iniciativa.*"],
+  "semana": "Anunciado em 2 de dezembro de 2026",
+  "saiu": {
+    "cabeca": "A OpenAI levou os “dots” a mais planos do ChatGPT.",
+    "fatos": [
+      ["O que é", "Um assistente *proativo*, que assume tarefas contínuas"],
+      ["Para quem", "Planos Plus, Pro e Business, no mundo todo"],
+      ["No Enterprise", "Já vem ligado por padrão"]
+    ],
+    "fonte": "Fonte: openai.com · 2 dez 2026"
+  },
+  "muda": {
+    "cabeca": "Tarefa que se repete pode sair da sua lista.",
+    "pontos": [
+      "Exemplo da OpenAI: achar um cliente em potencial *durante a noite*.",
+      "Outro: acompanhar os *retornos pendentes*.",
+      "Teste em *uma tarefa* antes de espalhar pela equipe."
+    ]
+  },
+  "falta": {
+    "cabeca": "Três pontos ainda em aberto.",
+    "pontos": [
+      "E-mail próprio e ajuda em reuniões aparecem como *“em breve”*.",
+      "No Enterprise, é gratuito *até 13 de janeiro*. Depois, é cobrado.",
+      "Quanto ele acerta sem revisão: *só testando*."
+    ]
+  },
+  "fecho": {
+    "titulo": ["Qual tarefa", "você", "delegaria?"],
+    "sub": "Toda sexta, uma novidade de IA e o que ela muda na prática.",
+    "cta": "Comente a sua tarefa"
+  }
+}

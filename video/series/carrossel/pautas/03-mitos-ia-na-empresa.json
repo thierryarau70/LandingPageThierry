@@ -1,0 +1,25 @@
+{
+  "id": "semana-01/sab-mitos-ia-na-empresa",
+  "serie": "Mito ou prática",
+  "slides": [
+    { "tipo": "capa", "tema": "carbon", "etiqueta": "Mito ou prática · Nº 01",
+      "titulo": ["IA na", "empresa:", "3 mitos."], "fit": 200,
+      "sub": "O que costuma travar quem quer começar, e como é na prática." },
+    { "tipo": "mito", "tema": "paper", "etiqueta": "Mito 01",
+      "mito": "“Preciso saber programar para usar IA na empresa.”",
+      "verdade": ["Precisa saber", "explicar."], "fit": 130,
+      "porque": "Quem conhece o processo descreve o problema melhor do que ninguém. Programar entra quando a solução precisa conversar com os seus outros sistemas." },
+    { "tipo": "mito", "tema": "carbon", "etiqueta": "Mito 02",
+      "mito": "“A IA faz tudo sozinha. É só ligar.”",
+      "verdade": ["Alguém", "confere."], "fit": 150,
+      "porque": "Ela erra, e erra com confiança. Um bom sistema decide o que a IA faz sozinha e o que passa por uma pessoa antes de sair." },
+    { "tipo": "mito", "tema": "paper", "etiqueta": "Mito 03",
+      "mito": "“Tenho que automatizar a empresa inteira de uma vez.”",
+      "verdade": ["Um processo", "por vez."], "fit": 130,
+      "porque": "Escolha um caminho que se repete todo dia, resolva esse e só então passe para o próximo. Fica mais fácil de testar e de corrigir." },
+    { "tipo": "fecho", "tema": "carbon", "etiqueta": "Sua vez",
+      "titulo": ["Qual mito", "você já", "ouviu?"], "fit": 180,
+      "sub": "Conte nos comentários o que já te disseram sobre IA. Os mais repetidos viram a próxima edição.",
+      "cta": "Comente o mito" }
+  ]
+}

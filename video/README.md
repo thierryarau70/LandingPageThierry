@@ -70,3 +70,66 @@ STILLS=1 node video/rebranding.mjs                                 # só quadros
 Os projetos que aparecem ficam em `REEL_PROJECTS`, no topo de `rebranding.mjs`. As cenas usam a geometria da marca (`brand/scripts/geometry.mjs`) e as capturas de `public/projetos`. Resultado: `video/out/rebranding/reels-rebranding-thierry-studio.mp4`. A trilha é escolhida por quem publica; confira os direitos de uso da música no Instagram.
 
 A grade segue frases de 4 compassos: nome antigo nas batidas 0–4, wordmark 4–12, projetos 12–36 (um compasso cada), três faixas em movimento 36–48, sistema 48–60 e chamada final nas 10 batidas finais. Para sincronizar, faça a entrada da batida da música cair na batida 4: `INICIO` = instante dessa entrada − 4 batidas. Com "Territory", do The Blaze (120 BPM, versão do vídeo oficial, batida em 2:20,11), fica `BPM=120 INICIO=138.11`; o arquivo da música não entra no repositório.
+
+## Reels "agentes de IA e sites" (vídeo de produto)
+
+Reels vertical (1080×1920) de ~33 s, sem narração, no estilo de vídeo de lançamento: frases curtas que entram palavra por palavra, peças de tela flutuando sem moldura, câmera sempre em movimento e cortes secos na batida da trilha. A história: a abertura é uma tela de bloqueio às 23:04, em modo descanso, com a mensagem de uma cliente chegando pelo WhatsApp; o agente de IA responde e marca a consulta, o resumo do dia mostra os atendimentos, depois um site é montado e publicado, e o fecho traz o prazo real do site (primeira versão em 35 horas, no ar em até 5 dias) e o contato.
+
+```bash
+cd video/reels-agentes-sites
+node trilha.mjs ../out/agentes-sites/trilha.wav 112                 # trilha sintetizada, 112 batidas por minuto
+node render.cjs --quadros cenas --saida ../out/agentes-sites/quadros  # fotos de cada cena para conferir (folha.jpg)
+node render.cjs --trilha ../out/agentes-sites/trilha.wav --saida ../out/agentes-sites/reels-agentes-sites-thierry.mp4
+```
+
+As cenas ficam em `reels-agentes-sites/index.html`: cada `<section>` dura `data-dur` batidas e os tempos dos itens (`data-b`) também são em batidas. As mesmas durações estão em `CENAS`, no `trilha.mjs`; mudou uma, mude a outra. Nada é gravado da tela: a página desenha o quadro de cada instante (`window.setTime`) e o `render.cjs` fotografa e junta com o ffmpeg, então não use `transition`, `animation` nem `setTimeout`. `window.FPS = 30` gera na metade do tempo, para testar. As fontes (Space Grotesk e Inter, licença OFL) ficam em `fontes/`. Clientes, conversas e números das telas são de exemplo; o prazo e o endereço do site vêm de `app/utils/offer.ts` e do `nuxt.config.ts`.
+
+## Vídeo de serviços THIERRY. Studio (horizontal e vertical)
+
+Vídeo de 47 s (96 batidas a 122 BPM, o andamento da faixa "Sun", de Gallago) na identidade THIERRY. Studio (`brand/BRAND_GUIDELINES.md`): Carbon, Paper e uma única peça em Signal Orange, Archivo 900 em caixa alta com o ponto quadrado, rótulos em IBM Plex Mono, grade de colunas visível, fios de 1 px e raio 0. Os contornos do logo são os de `brand/logos` (nada redigitado em fonte).
+
+Roteiro: a grade se desenha e o quadrado laranja vira a assinatura · "Design. Software. Inteligência." · "O que eu construo" com os cinco serviços · para cada serviço de `app/data/services.ts`, um cartão "Nº 0X — Serviço" (título digitado, número e hachura) seguido das telas reais: **landing pages** (gravação e celular da Dra. Emile Vitória, com o cursor tocando em "Agendar minha avaliação" e a mensagem pronta no WhatsApp), **sites institucionais** (Centro de Isoladas, com o cursor tocando em "Conheça as turmas" no celular), **software sob medida** (Agenda Emi e Nexo, com o diagrama UI — API — IA), **inteligência artificial** (agentes Léo, Marcos e Ás) e **automação e integrações** (site → WhatsApp → agenda → planilha → e-mail, com o ponto percorrendo o fluxo, e a Plataforma Prumo) · mosaico com "12 projetos no ar" · "Inicie seu projeto" com o cursor clicando no botão, Instagram, site e WhatsApp. As fichas usam nome, tipo, status e endereço de `app/data/projects.ts`; só aparecem projetos visíveis no site.
+
+Os efeitos sonoros (whoosh nos cortes, impacto nos títulos, teclas na digitação, clique do mouse, sino nas confirmações, blips no fluxo) saem dos próprios atributos das cenas, então acompanham qualquer mudança de tempo. Com `MUSICA`, a música entra por baixo dos efeitos; sem ela, sai uma trilha sintetizada no mesmo andamento. Para trocar de música, meça o BPM (`python3 batidas.py faixa.mp3` da skill de vídeo de produto), ponha o valor em `BPM` no `index.html` e escolha o `INICIO` para a entrada forte cair numa batida de corte. A música não vai para o git.
+
+```bash
+MUSICA=sun.mp3 INICIO=43.506 bash video/servicos/gerar.sh   # com a música: o drop cai na batida 8 (manifesto)
+bash video/servicos/gerar.sh                    # trilha sintetizada
+FORMATOS=vertical bash video/servicos/gerar.sh  # só um formato
+node video/servicos/render.cjs --formato vertical --quadros cenas --saida video/out/servicos/quadros   # conferir antes
+```
+
+Saídas em `video/out/servicos/`: `servicos-horizontal.mp4` (1920×1080), `servicos-vertical.mp4` (1080×1920), as versões `-so-efeitos.mp4` (sem trilha, para pôr outra música por baixo) e os áudios separados (`musica-*.wav`, `efeitos-*.wav`, `mix-*.wav`). As cenas ficam em `servicos/index.html` (`?formato=vertical` mostra a versão vertical; peças `.pos` têm uma posição por formato) e o motor de animação em `servicos/motor.js`. A mensagem do WhatsApp na cena de landing pages é um exemplo.
+
+## Vídeo de serviços da Agência GM Digital (horizontal e vertical)
+
+Vídeo de 54 s (96 batidas a 106 BPM, no andamento de "Omen", de Disclosure) apresentando a Agência GM Digital / Grupo GM, feito a partir do material público deles: o site agenciagmdigital.com.br, a "Apresentação geral GM Digital 2024" (PDF no Google Drive) e a bio pública do Instagram @agenciagmdigital. Identidade do site: azul #3BA0FF, marinho #242A56, fundo claro #EFF2FF, Poppins e Open Sans.
+
+Roteiro: anéis e o logo se revelando com "Uma agência de laços." · "Social media, tráfego pago, consultorias e soluções que mudam empresas!" · "11 anos de mercado" com GM Digital, GM Assessoria e GM Capacita · os seis serviços do site · o perfil do Instagram com os posts e "+7 mil layouts e vídeos produzidos" · tráfego pago com "+R$ 4 mi de retorno" (gráfico ilustrativo) · fotos de palestras com "+20 mil alunos capacitados" · o site da GM rolando depois do clique em "Saiba mais agora" · números · logos dos clientes · Gabriel Martins com "Nossa meta é mudar milhões de vidas." · "Gostaria de iniciar um projeto conosco?" com o clique em "Fale conosco" e os contatos.
+
+```bash
+bash video/gm-digital/preparar.sh                                    # baixa e separa o material público (video/out/gm-digital/assets)
+MUSICA=sun.mp3 INICIO=43.506 bash video/gm-digital/gerar.sh          # com "Sun" (exige BPM = 122 no index.html)
+MUSICA=cola.mp3 INICIO=35.446 bash video/gm-digital/gerar.sh         # com "Cola" (BPM = 122 no index.html): drop na batida 8 e o segundo drop na chamada final
+python3 -m demucs --two-stems=vocals -n htdemucs -o sep omen.wav     # separa voz e instrumental (pip install demucs)
+python3 video/gm-digital/trilha_loop.py --musica omen.wav --sep sep/htdemucs/omen --t0 18.627 --bpm 106.05 \
+  --plano sv:16:18,sv:18:22,cv:22:30,cv:18:26,cv:18:20 --saida omen-loop.wav --saida-sem-voz omen-loop-sem-voz.wav
+MUSICA=omen-loop.wav INICIO=0 bash video/gm-digital/gerar.sh          # versão atual: "Omen" (Disclosure), 106 BPM, refrão em loop
+node video/gm-digital/render.cjs --formato vertical --quadros cenas --saida video/out/gm-digital/quadros   # conferir antes
+```
+
+Os logos, fotos e capturas da GM ficam só em `video/out/gm-digital/` (fora do git); o motor é uma cópia do de `servicos/`.
+
+## THIERRY. Studio — From Chaos to Control (3D)
+
+Filme 3D de 30 s (Three.js renderizado quadro a quadro, trilha e efeitos originais), vertical para Reels e horizontal. O símbolo T.S é o protagonista: o caos das notificações vira um sistema organizado e a marca se revela em metal no escuro. Detalhes em `studio-3d/README.md`.
+
+```bash
+bash video/studio-3d/gerar.sh
+```
+
+Resultado: `video/out/studio-3d/thierry-studio-from-chaos-to-control-{reels,horizontal}.mp4`.
+
+## Site na tela, com câmera virtual
+
+Gravação HD de um site de verdade num monitor 3D filmado por uma câmera de celular virtual (1080×1920). Detalhes em `tela-hd/README.md`.
