@@ -20,3 +20,14 @@ node render.cjs                                                                 
   luz da tela que segue a cor média do quadro, profundidade de campo, bloom e acabamento de lente.
 - `render.cjs`: serve os arquivos localmente, fotografa quadro a quadro (WebGL por SwiftShader, ~1,2 s por quadro em
   1080×1920) e monta o mp4.
+
+Trilha: os trechos em `cfg.json` duram 16 batidas cada (130 BPM → 7,385 s), para os cortes caírem na música. A
+versão entregue usa "TRANSACTION" (Crypt17, Pixabay; o arquivo não fica no repositório), a partir de 66,23 s, com
+o drop (73,6 s) no corte para a TopCars e a virada seguinte no corte para a HM:
+
+```bash
+ffmpeg -i tela-hd-mudo.mp4 -ss 66.23 -t 22.17 -i trilha.mp3 \
+  -filter_complex "[1:a]aresample=48000,afade=t=in:d=0.25,afade=t=out:st=19.97:d=2.2,loudnorm=I=-14:TP=-1.5[a]" \
+  -map 0:v -map "[a]" -c:v libx264 -preset slow -crf 21 -maxrate 25M -bufsize 50M -pix_fmt yuv420p \
+  -c:a aac -b:a 192k -shortest -movflags +faststart tela-hd-musica.mp4
+```
