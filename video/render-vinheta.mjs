@@ -1,4 +1,4 @@
-// Renderiza vinheta.html quadro a quadro e grava um MP4 mudo com exatamente 90 quadros (3 s a 30 fps).
+// Renderiza vinheta.html (ou PAGE=brinde.html) quadro a quadro e grava um MP4 mudo com exatamente 90 quadros (3 s a 30 fps).
 // Uso: node video/render-vinheta.mjs <saida.mp4> <largura> <altura> ["l1=...&l2=...&destaque=...&liquido=...&traco=..."]
 //      STILLS="0.5,1.2,2.3" node video/render-vinheta.mjs <prefixo> 1920 1080   (só salva prints nesses segundos)
 import { chromium } from '/opt/node-tools/node_modules/playwright/index.mjs'
@@ -10,7 +10,7 @@ const FPS = 30
 const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium' })
 const p = await b.newPage({ viewport: { width: Number(w), height: Number(h) } })
 p.on('pageerror', e => { console.error('PAGEERROR', e); process.exit(1) })
-await p.goto('file://' + path.join(dir, 'vinheta.html') + (query ? '?' + query : ''), { waitUntil: 'load' })
+await p.goto('file://' + path.join(dir, process.env.PAGE || 'vinheta.html') + (query ? '?' + query : ''), { waitUntil: 'load' })
 await p.evaluate(() => document.fonts.ready)
 const total = Math.round(FPS * await p.evaluate(() => window.TOTAL))
 if (process.env.STILLS) {

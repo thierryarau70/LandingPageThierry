@@ -70,4 +70,12 @@ Gera `video/out/vinheta/bora-tomar-um-vinho-16x9.mp4` (1920×1080) e `-9x16.mp4`
 NOME=bora-tomar-um-cafe QUERY="l1=Bora tomar&l2=um café?&destaque=café?&liquido=4A2A1A" bash video/build-vinheta.sh
 ```
 
-Abrir `video/vinheta.html` no navegador mostra a vinheta em loop. Cenas em `vinheta.html`, render em `render-vinheta.mjs`, som em `som-vinheta.mjs`. A fonte fica em `video/fonts/` (licença OFL).
+Segunda versão, **o brinde**: duas taças entram pelas laterais e se tocam no centro com um brilho dourado e o "tin" duplo do cristal, o vinho balança e o título entra letra por letra.
+
+```bash
+MODELO=brinde bash video/build-vinheta.sh
+```
+
+Gera `video/out/vinheta/bora-tomar-um-vinho-brinde-16x9.mp4` e `-9x16.mp4`, com os mesmos parâmetros de texto e cor (cenas em `brinde.html`).
+
+Abrir `video/vinheta.html` ou `video/brinde.html` no navegador mostra a vinheta em loop. Cenas em `vinheta.html`, render em `render-vinheta.mjs`, som em `som-vinheta.mjs`. A fonte fica em `video/fonts/` (licença OFL).
