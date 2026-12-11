@@ -5,6 +5,7 @@
 # Uso: bash video/build-vinheta.sh                         ("Bora tomar um vinho?", modelo taça)
 #      MODELO=brinde bash video/build-vinheta.sh           (mesmo título, modelo brinde)
 #      MODELO=gota bash video/build-vinheta.sh             (mesmo título, modelo gota)
+#      MODELO=brinde-rotulo bash video/build-vinheta.sh    (o brinde sem enfeites, com fonte de rótulo e trilha sóbria)
 #      MODELO=brinde-festa bash video/build-vinheta.sh     (o brinde com enfeites, fonte de rótulo e trilha sóbria)
 #      NOME=cafe QUERY="l1=Bora tomar&l2=um café?&destaque=café?&liquido=4A2A1A" bash video/build-vinheta.sh
 #      SOM=animado MODELO=gota bash video/build-vinheta.sh (trilha animada em vez do som elegante; arquivos com -animado)
@@ -18,8 +19,9 @@ case "$MODELO" in
   taca) PAGE=vinheta.html; NOME=${NOME:-bora-tomar-um-vinho} ;;
   brinde) PAGE=brinde.html; NOME=${NOME:-bora-tomar-um-vinho-brinde} ;;
   gota) PAGE=gota.html; NOME=${NOME:-bora-tomar-um-vinho-gota} ;;
+  brinde-rotulo) PAGE=brinde.html; NOME=${NOME:-bora-tomar-um-vinho-brinde-rotulo}; QUERY="fonte=rotulo${QUERY:+&$QUERY}"; SOM=${SOM:-serio} ;;
   brinde-festa) PAGE=brinde.html; NOME=${NOME:-bora-tomar-um-vinho-brinde-festa}; QUERY="enfeites=1&fonte=rotulo${QUERY:+&$QUERY}"; SOM=${SOM:-serio} ;;
-  *) echo "MODELO deve ser taca, brinde, brinde-festa ou gota" >&2; exit 2 ;;
+  *) echo "MODELO deve ser taca, brinde, brinde-rotulo, brinde-festa ou gota" >&2; exit 2 ;;
 esac
 export PAGE
 QUERY=${QUERY:-}
@@ -32,7 +34,7 @@ elif [[ "${SOM:-}" == serio ]]; then
   node som-serio.mjs "$WAV" "$MODELO"
 else
   WAV="$OUT/som-$MODELO.wav"; SUF=
-  node som-vinheta.mjs "$WAV" "${MODELO%-festa}"
+  node som-vinheta.mjs "$WAV" "${MODELO%-*}"
 fi
 for fmt in "16x9 1920 1080" "9x16 1080 1920"; do
   read -r tag w h <<<"$fmt"
