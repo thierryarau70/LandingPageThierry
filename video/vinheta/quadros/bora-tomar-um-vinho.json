@@ -1,0 +1,15 @@
+{
+  "nome": "bora-tomar-um-vinho",
+  "titulo": "Bora tomar | um *vinho?*",
+  "rotulo": "",
+  "icone": "taca",
+  "cores": {
+    "fundo": "#0B0909",
+    "brilho": "#5A0F1C",
+    "linha": "#C9A96E",
+    "liquido": "#6B0F1F",
+    "superficie": "#A3243A",
+    "texto": "#F0E9DD",
+    "destaque": "#C9A96E"
+  }
+}
