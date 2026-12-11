@@ -1,7 +1,8 @@
 // Som da vinheta (3 s), sintetizado sem samples de terceiros: grave suave que cresce, brilho enquanto a linha desenha,
 // vinho sendo servido enquanto a taça enche e um "tin" de cristal quando o título termina de entrar.
-// Uso: node video/som-vinheta.mjs <saida.wav> [taca|brinde]
+// Uso: node video/som-vinheta.mjs <saida.wav> [taca|brinde|gota]
 //      brinde: ar das taças se aproximando, "tin" duplo do brinde em 0,85 s, grave e um brilho que se dissolve.
+//      gota: brilho enquanto o contorno desenha, "ploc" da gota em 1,05 s, vinho enchendo as letras e um "tin" suave no reflexo.
 import fs from 'node:fs'
 const [out, modelo = 'taca'] = process.argv.slice(2)
 const SR = 48000, TOTAL = 3, N = SR * TOTAL, L = new Float32Array(N), R = new Float32Array(N)
@@ -44,6 +45,34 @@ if (modelo === 'brinde') {
       const n = noise(); a += .35 * (n - a); const hp = n - a; b += .5 * (hp - b)
       add(i, b * .03 * e * (1 + .5 * Math.sin(t * 9)), b * .03 * e * (1 - .5 * Math.sin(t * 9)))
     } }
+} else if (modelo === 'gota') {
+  // brilho enquanto o contorno dourado desenha (0,3–1,15 s)
+  { let a = 0, b = 0
+    for (let i = Math.floor(.25 * SR); i < 1.2 * SR; i++) {
+      const t = i / SR, p = (t - .25) / .95, e = Math.sin(Math.PI * p) ** 2
+      const n = noise(); a += .35 * (n - a); const hp = n - a; b += .5 * (hp - b)
+      add(i, b * .045 * e * (1 - p * .5), b * .045 * e * (.5 + p * .5))
+    } }
+  // "ploc" da gota: seno que sobe rápido de tom, mais um respingo curto
+  { const i0 = Math.floor(1.05 * SR); let ph = 0
+    for (let j = 0; j < SR * .12; j++) { const t = j / SR, f = 520 + 1100 * (1 - Math.exp(-t * 45)); ph += 2 * Math.PI * f / SR; add(i0 + j, Math.sin(ph) * .22 * Math.exp(-t * 38) * Math.min(1, t / .001)) }
+    let lp = 0; for (let j = 0; j < SR * .09; j++) { const t = j / SR, n = noise(); lp += .3 * (n - lp); add(i0 + j, (n - lp) * .06 * Math.exp(-t * 50), (n - lp) * .05 * Math.exp(-t * 45)) } }
+  // vinho enchendo as letras (1,05–2,0 s)
+  { let lp = 0, lp2 = 0, prev = 0
+    for (let i = Math.floor(1.05 * SR); i < 2.05 * SR; i++) {
+      const t = i / SR, p = (t - 1.05) / 1.0, e = smooth(p / .1) * (1 - smooth((p - .55) / .45))
+      const gl = .6 + .4 * Math.sin(2 * Math.PI * (12 + 6 * p) * t + Math.sin(t * 31) * 2), cut = .07 + .05 * gl
+      const n = noise(); lp += cut * (n - lp); lp2 += cut * (lp - lp2); const bp = lp2 - prev; prev = lp2
+      add(i, bp * 1.6 * e * gl, bp * 1.5 * e * gl)
+    } }
+  // grave que cresce com o vinho
+  for (let i = 0; i < N; i++) {
+    const t = i / SR, e = smooth((t - .2) / 1.6) * (1 - smooth((t - 1.9) / 1.1))
+    const v = (Math.sin(2 * Math.PI * 73.4 * t) + .5 * Math.sin(2 * Math.PI * 110 * t) + .25 * Math.sin(2 * Math.PI * 146.8 * t + Math.sin(t * 3))) * .085 * e
+    add(i, v * .95, v)
+  }
+  // "tin" suave quando o reflexo atravessa a palavra
+  cristal(2.05, 3136, .035, .2)
 } else {
   // grave: Ré com quinta, cresce até 1,5 s e se dissolve
   for (let i = 0; i < N; i++) {

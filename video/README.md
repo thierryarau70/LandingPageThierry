@@ -93,4 +93,12 @@ MODELO=brinde bash video/build-vinheta.sh
 
 Gera `video/out/vinheta/bora-tomar-um-vinho-brinde-16x9.mp4` e `-9x16.mp4`, com os mesmos parâmetros de texto e cor (cenas em `brinde.html`).
 
-Abrir `video/vinheta.html` ou `video/brinde.html` no navegador mostra a vinheta em loop. Cenas em `vinheta.html`, render em `render-vinheta.mjs`, som em `som-vinheta.mjs`. A fonte fica em `video/fonts/` (licença OFL).
+Terceira versão, **a gota**: a palavra de destaque é a taça. "BORA TOMAR UM" entra em caixa alta, "vinho?" é desenhado em contorno dourado, uma gota de vinho cai dentro da palavra e as letras se enchem de vinho, com a superfície ondulando e um reflexo no fim.
+
+```bash
+MODELO=gota bash video/build-vinheta.sh
+```
+
+Gera `video/out/vinheta/bora-tomar-um-vinho-gota-16x9.mp4` e `-9x16.mp4` (cenas em `gota.html`). A palavra grande é o `destaque`; o resto da frase vira a linha pequena.
+
+Abrir `video/vinheta.html`, `video/brinde.html` ou `video/gota.html` no navegador mostra a vinheta em loop. Cenas em `vinheta.html`, render em `render-vinheta.mjs`, som em `som-vinheta.mjs`. A fonte fica em `video/fonts/` (licença OFL).
