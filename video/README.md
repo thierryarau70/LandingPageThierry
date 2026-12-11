@@ -55,3 +55,19 @@ VIDEO=agente REUSAR_VOZ=1 bash video/build-motion.sh # remonta sem gerar a voz d
 ```
 
 `VOZ_GRATIS=1` usa o modelo gratuito da HeyGen (`heygen-voice-1-turbo-free`), que não gasta crédito de API mas tem limite diário. O roteiro fica em `narrar-motion.mjs` (`SCRIPTS.agente`) e as cenas em `agente.html`. Resultado: `video/out/agente/reels-agente-thierry.mp4`.
+
+## Vinheta de quadro "Bora tomar um vinho?"
+
+Vinheta de exatamente 3 s (90 quadros a 30 fps) para inserir em vídeo: fundo escuro com brilho bordô, uma linha dourada desenha a taça, o vinho enche, o título entra em Cormorant Garamond (com "vinho?" em itálico dourado) e tudo volta ao preto, para cortar direto no vídeo. O som é sintetizado: grave suave, brilho enquanto a linha desenha, vinho sendo servido e um "tin" de cristal.
+
+```bash
+bash video/build-vinheta.sh
+```
+
+Gera `video/out/vinheta/bora-tomar-um-vinho-16x9.mp4` (1920×1080) e `-9x16.mp4` (1080×1920), e as versões `-sem-som`. É um template: textos e cores vêm da URL de `vinheta.html` (`l1`, `l2`, `destaque`, `liquido`, `traco`, `fundo`), por exemplo:
+
+```bash
+NOME=bora-tomar-um-cafe QUERY="l1=Bora tomar&l2=um café?&destaque=café?&liquido=4A2A1A" bash video/build-vinheta.sh
+```
+
+Abrir `video/vinheta.html` no navegador mostra a vinheta em loop. Cenas em `vinheta.html`, render em `render-vinheta.mjs`, som em `som-vinheta.mjs`. A fonte fica em `video/fonts/` (licença OFL).

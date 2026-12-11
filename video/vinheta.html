@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Vinheta de quadro</title>
+<!--
+  Vinheta de quadro (3 s, 90 quadros a 30 fps): uma linha dourada desenha a taça, o vinho enche,
+  o título entra e tudo volta ao preto. É um template: troque os textos e as cores pela URL.
+  ?l1=Bora tomar&l2=um vinho?&destaque=vinho?&liquido=7A1424&traco=C9A96E
+  window.render(quadro) desenha um quadro; window.TOTAL é a duração em segundos.
+-->
+<style>
+  @font-face { font-family: 'Cormorant'; font-weight: 500; font-style: normal; src: url(fonts/cormorant-garamond-latin-500-normal.woff2) format('woff2') }
+  @font-face { font-family: 'Cormorant'; font-weight: 500; font-style: italic; src: url(fonts/cormorant-garamond-latin-500-italic.woff2) format('woff2') }
+  @font-face { font-family: 'Cormorant'; font-weight: 600; font-style: normal; src: url(fonts/cormorant-garamond-latin-600-normal.woff2) format('woff2') }
+  @font-face { font-family: 'Cormorant'; font-weight: 600; font-style: italic; src: url(fonts/cormorant-garamond-latin-600-italic.woff2) format('woff2') }
+  :root { --fundo: #0D0A0B; --traco: #C9A96E; --texto: #F2ECE4; --u: 1px }
+  * { margin: 0; padding: 0; box-sizing: border-box }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: var(--fundo) }
+  #stage { position: absolute; inset: 0; background: var(--fundo); overflow: hidden }
+  #glow { position: absolute; inset: 0; opacity: 0 }
+  #cam { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; transform-origin: 50% 46% }
+  #taca { display: block; overflow: visible; filter: drop-shadow(0 0 calc(6 * var(--u)) rgba(201, 169, 110, .28)) }
+  #titulo { display: flex; justify-content: center; align-items: baseline; color: var(--texto); font-family: 'Cormorant', serif; font-weight: 500; line-height: 1.05; text-align: center }
+  #titulo .linha { overflow: hidden; padding: .12em .12em .18em }
+  body.vertical #titulo .linha { padding: .1em .2em .14em }
+  #titulo .linha span { display: inline-block; white-space: pre; will-change: transform, filter }
+  #titulo em { font-style: italic; color: var(--traco); font-weight: 500 }
+  body.vertical #titulo { flex-direction: column; align-items: center }
+  #vinheta { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 75% 70% at 50% 46%, transparent 45%, rgba(0, 0, 0, .55) 100%) }
+  #grao { position: absolute; inset: -64px; pointer-events: none; opacity: 1 }
+  #preto { position: absolute; inset: 0; background: #000; opacity: 1 }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="glow"></div>
+  <div id="cam">
+    <svg id="taca" viewBox="0 0 300 460">
+      <defs>
+        <linearGradient id="gTraco" x1="0" y1="0" x2="0" y2="460" gradientUnits="userSpaceOnUse">
+          <stop offset="0" id="t0" />
+          <stop offset=".55" id="t1" />
+          <stop offset="1" id="t2" />
+        </linearGradient>
+        <linearGradient id="gVinho" x1="0" y1="100" x2="0" y2="225" gradientUnits="userSpaceOnUse">
+          <stop offset="0" id="v0" />
+          <stop offset=".6" id="v1" />
+          <stop offset="1" id="v2" />
+        </linearGradient>
+        <linearGradient id="gBrilho" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#fff" stop-opacity="0" />
+          <stop offset=".5" stop-color="#fff" stop-opacity=".55" />
+          <stop offset="1" stop-color="#fff" stop-opacity="0" />
+        </linearGradient>
+        <clipPath id="bojo"><path id="bojoPath" /></clipPath>
+        <filter id="blur6" x="-1" y="-1" width="3" height="3"><feGaussianBlur stdDeviation="6" /></filter>
+      </defs>
+      <!-- leve névoa de vidro dentro do bojo -->
+      <path id="vidro" fill="#fff" opacity="0" />
+      <!-- vinho -->
+      <g clip-path="url(#bojo)" id="vinho" opacity="0">
+        <rect id="vCorpo" x="0" width="300" height="300" fill="url(#gVinho)" />
+        <ellipse id="vTopo" cx="150" rx="120" ry="6" />
+        <ellipse id="vBorda" cx="150" rx="120" ry="6" fill="none" stroke-width="1.2" />
+      </g>
+      <!-- reflexo fixo e reflexo que atravessa -->
+      <path id="reflexo" d="M76 58 C70 92 72 128 88 162" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity="0" />
+      <g clip-path="url(#bojo)"><rect id="varredura" y="-60" width="70" height="340" fill="url(#gBrilho)" opacity="0" transform="rotate(18 150 120)" /></g>
+      <!-- contorno -->
+      <g fill="none" stroke="url(#gTraco)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path id="ladoE" />
+        <path id="ladoD" />
+        <ellipse id="borda" cx="150" cy="18" rx="78" ry="6.5" />
+      </g>
+      <!-- brilho na ponta da linha que desenha -->
+      <g id="ponta" opacity="0">
+        <circle id="pGlow" r="12" fill="#F4DDAE" opacity=".55" filter="url(#blur6)" />
+        <circle id="pDot" r="2.6" fill="#FFF6E2" />
+      </g>
+    </svg>
+    <div id="titulo">
+      <div class="linha"><span id="a"></span></div>
+      <div class="linha"><span id="b"></span></div>
+    </div>
+  </div>
+  <div id="vinheta"></div>
+  <div id="grao"></div>
+  <div id="preto"></div>
+</div>
+<script>
+const FPS = 30, FRAMES = 90
+window.TOTAL = FRAMES / FPS
+const $ = id => document.getElementById(id)
+const q = new URLSearchParams(location.search)
+const hex = (v, d) => '#' + String(q.get(v) || d).replace('#', '')
+const CFG = {
+  l1: q.get('l1') ?? 'Bora tomar',
+  l2: q.get('l2') ?? 'um vinho?',
+  destaque: q.get('destaque') ?? 'vinho?',
+  liquido: hex('liquido', '7A1424'),
+  traco: hex('traco', 'C9A96E'),
+  fundo: hex('fundo', '0D0A0B'),
+}
+
+// ---------- utilidades ----------
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v))
+const span = (t, a, d) => clamp((t - a) / d, 0, 1)
+const lerp = (a, b, p) => a + (b - a) * p
+const bezier = (x1, y1, x2, y2) => p => {           // cubic-bezier como no CSS
+  if (p <= 0) return 0; if (p >= 1) return 1
+  const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx
+  const cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by
+  let s = p
+  for (let i = 0; i < 8; i++) { const x = ((ax * s + bx) * s + cx) * s - p, dx = (3 * ax * s + 2 * bx) * s + cx; if (Math.abs(x) < 1e-6) break; s -= x / dx }
+  return ((ay * s + by) * s + cy) * s
+}
+const expoOut = bezier(.16, 1, .3, 1)
+const inOut = bezier(.65, 0, .35, 1)
+const out = bezier(.22, 1, .36, 1)
+const easeIn = bezier(.55, 0, .8, .2)
+const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16))
+const mix = (h, k, p) => { const a = rgb(h), b = rgb(k); return `rgb(${a.map((v, i) => Math.round(lerp(v, b[i], p))).join(',')})` }
+
+// ---------- taça (metade esquerda; a direita é o espelho) ----------
+const HALF = [
+  ['M', 150, 442], ['L', 92, 442],
+  ['C', 96, 432, 128, 428, 146, 424],
+  ['L', 146, 234],
+  ['C', 146, 224, 134, 215, 118, 207],
+  ['C', 74, 184, 52, 142, 56, 98],
+  ['C', 59, 64, 65, 40, 72, 18],
+]
+const toD = (mirror) => HALF.map(([c, ...n]) => c + n.map((v, i) => i % 2 === 0 && mirror ? 300 - v : v).join(' ')).join(' ')
+$('ladoE').setAttribute('d', toD(false))
+$('ladoD').setAttribute('d', toD(true))
+const BOJO = 'M118 207 C74 184 52 142 56 98 C59 64 65 40 72 18 L228 18 C235 40 241 64 244 98 C248 142 226 184 182 207 C166 215 154 224 150 230 C146 224 134 215 118 207 Z'
+$('bojoPath').setAttribute('d', BOJO)
+$('vidro').setAttribute('d', BOJO)
+const LEN = $('ladoE').getTotalLength()
+for (const id of ['ladoE', 'ladoD']) $(id).style.strokeDasharray = `${LEN} ${LEN}`
+const BLEN = $('borda').getTotalLength()
+$('borda').style.strokeDasharray = `${BLEN} ${BLEN}`
+
+// ---------- cores e textos ----------
+document.documentElement.style.setProperty('--traco', CFG.traco)
+document.documentElement.style.setProperty('--fundo', CFG.fundo)
+$('t0').setAttribute('stop-color', mix(CFG.traco, '#ffffff', .35))
+$('t1').setAttribute('stop-color', CFG.traco)
+$('t2').setAttribute('stop-color', mix(CFG.traco, '#000000', .25))
+$('v0').setAttribute('stop-color', mix(CFG.liquido, '#ffffff', .04))
+$('v1').setAttribute('stop-color', CFG.liquido)
+$('v2').setAttribute('stop-color', mix(CFG.liquido, '#000000', .55))
+$('vTopo').setAttribute('fill', mix(CFG.liquido, '#ffffff', .1))
+$('vBorda').setAttribute('stroke', mix(CFG.liquido, '#ffffff', .4))
+const fill = (el, txt) => {                           // escreve o texto com a palavra de destaque em itálico
+  el.textContent = ''
+  const i = CFG.destaque ? txt.indexOf(CFG.destaque) : -1
+  if (i < 0) { el.textContent = txt; return }
+  el.append(txt.slice(0, i)); const em = document.createElement('em'); em.textContent = CFG.destaque; el.append(em, txt.slice(i + CFG.destaque.length))
+}
+fill($('a'), CFG.l1); fill($('b'), CFG.l2)
+
+// ---------- layout (16:9 numa linha, 9:16 empilhado) ----------
+const W = innerWidth, H = innerHeight, vertical = H > W
+document.body.classList.toggle('vertical', vertical)
+const u = Math.min(W, H) / 1080                       // 1 "pixel de projeto" em 1080p
+document.documentElement.style.setProperty('--u', u + 'px')
+const glassH = vertical ? H * .33 : H * .42
+$('taca').style.height = glassH + 'px'
+$('taca').style.width = glassH * 300 / 460 + 'px'
+$('titulo').style.marginTop = (vertical ? 80 : 44) * u + 'px'
+$('titulo').style.fontSize = (vertical ? 132 : 92) * u + 'px'
+const gy = vertical ? 44 : 40
+$('glow').style.background = `radial-gradient(ellipse ${vertical ? '90% 45%' : '55% 75%'} at 50% ${gy}%, ${mix(CFG.liquido, CFG.fundo, .35)} 0%, ${mix(CFG.liquido, CFG.fundo, .8)} 38%, transparent 72%)`
+
+// ---------- granulação (4 texturas que se alternam por quadro) ----------
+let seed = 7; const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296
+const GRAIN = Array.from({ length: 4 }, () => {
+  const c = document.createElement('canvas'); c.width = c.height = 256
+  const x = c.getContext('2d'), img = x.createImageData(256, 256)
+  for (let i = 0; i < img.data.length; i += 4) { const v = rnd(); img.data[i] = img.data[i + 1] = img.data[i + 2] = v > .5 ? 255 : 0; img.data[i + 3] = Math.abs(v - .5) * 2 * 16 }
+  x.putImageData(img, 0, 0); return `url(${c.toDataURL()})`
+})
+
+// ---------- quadro a quadro ----------
+window.render = (frame) => {
+  const t = frame / FPS
+
+  // entrada do preto e saída para o preto (o último quadro é 100% preto)
+  const entrada = out(span(frame, 0, 9))
+  const saida = easeIn(span(frame, 80, 9))
+  $('preto').style.opacity = Math.max(1 - entrada, saida)
+
+  // câmera: aproximação lenta e contínua
+  $('cam').style.transform = `scale(${1 + .04 * (frame / (FRAMES - 1))})`
+
+  // brilho bordô ao fundo
+  $('glow').style.opacity = out(span(t, 0, .7)) * (1 - .15 * span(t, 1.6, 1))
+
+  // contorno desenhado da base para a borda
+  const d = inOut(span(t, .15, .9))
+  for (const id of ['ladoE', 'ladoD']) $(id).style.strokeDashoffset = LEN * (1 - d)
+  $('borda').style.strokeDashoffset = BLEN * (1 - inOut(span(t, .85, .35)))
+  $('borda').style.opacity = span(t, .85, .05)
+  // ponto de luz na ponta da linha
+  if (d > 0 && d < 1) {
+    const pt = $('ladoE').getPointAtLength(LEN * d), on = Math.sin(Math.PI * d)
+    $('ponta').setAttribute('transform', `translate(${pt.x} ${pt.y})`); $('ponta').setAttribute('opacity', on)
+  } else $('ponta').setAttribute('opacity', 0)
+  $('vidro').setAttribute('opacity', .035 * span(t, .7, .5))
+
+  // vinho subindo, a superfície balança e assenta
+  const lv = out(span(t, .9, .75))
+  const sy = lerp(232, 116, lv)
+  const balanco = Math.sin(t * 9.5) * 5 * (1 - span(t, 1.1, 1.3)) * span(t, .9, .2)
+  $('vinho').setAttribute('opacity', lv > 0 ? Math.min(1, lv * 4) : 0)
+  $('vCorpo').setAttribute('y', sy)
+  for (const id of ['vTopo', 'vBorda']) { $(id).setAttribute('cy', sy); $(id).setAttribute('transform', `rotate(${balanco} 150 ${sy})`) }
+  $('vBorda').setAttribute('opacity', .55 * span(t, 1.0, .4))
+
+  // reflexos
+  $('reflexo').setAttribute('opacity', .22 * out(span(t, 1.1, .5)))
+  const sw = span(t, 1.2, .45)
+  $('varredura').setAttribute('x', lerp(-60, 300, sw))
+  $('varredura').setAttribute('opacity', sw > 0 && sw < 1 ? Math.sin(Math.PI * sw) * .55 : 0)
+
+  // título
+  ;[['a', 1.3, .7], ['b', 1.5, .65]].forEach(([id, a, dur]) => {
+    const p = expoOut(span(t, a, dur)), el = $(id)
+    el.style.transform = `translateY(${(1 - p) * 1.15 + saida * -.08}em)`
+    el.style.filter = `blur(${(1 - p) * 8 * u}px)`
+    el.style.letterSpacing = lerp(.15, .02, p) + 'em'
+    el.style.opacity = Math.min(1, p * 1.6)
+  })
+
+  // granulação
+  $('grao').style.backgroundImage = GRAIN[frame % 4]
+  $('grao').style.backgroundPosition = `${(frame * 37) % 64}px ${(frame * 53) % 64}px`
+}
+window.render(0)
+if (!navigator.webdriver) {                           // aberto no navegador: toca em loop
+  let f = 0; setInterval(() => { window.render(f); f = (f + 1) % (FRAMES + 15) }, 1000 / FPS)
+}
+</script>
+</body>
+</html>
