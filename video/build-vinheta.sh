@@ -6,6 +6,8 @@
 #      MODELO=brinde bash video/build-vinheta.sh           (mesmo título, modelo brinde)
 #      MODELO=gota bash video/build-vinheta.sh             (mesmo título, modelo gota)
 #      NOME=cafe QUERY="l1=Bora tomar&l2=um café?&destaque=café?&liquido=4A2A1A" bash video/build-vinheta.sh
+#      SOM=animado MODELO=gota bash video/build-vinheta.sh (trilha animada em vez do som elegante; arquivos com -animado)
+#      REUSAR_VIDEO=1 ...                                     (só troca o som, sem renderizar o vídeo de novo)
 # Resultado: video/out/vinheta/<NOME>-16x9.mp4, <NOME>-9x16.mp4 e as versões -sem-som.mp4
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -19,12 +21,20 @@ esac
 export PAGE
 QUERY=${QUERY:-}
 OUT=out/vinheta; mkdir -p "$OUT"
-node som-vinheta.mjs "$OUT/som-$MODELO.wav" "$MODELO"
+if [[ "${SOM:-}" == animado ]]; then
+  WAV="$OUT/som-animado-$MODELO.wav"; SUF=-animado
+  node som-animado.mjs "$WAV" "$MODELO"
+else
+  WAV="$OUT/som-$MODELO.wav"; SUF=
+  node som-vinheta.mjs "$WAV" "$MODELO"
+fi
 for fmt in "16x9 1920 1080" "9x16 1080 1920"; do
   read -r tag w h <<<"$fmt"
-  node render-vinheta.mjs "$OUT/$NOME-$tag-sem-som.mp4" "$w" "$h" "$QUERY"
-  ffmpeg -y -loglevel error -i "$OUT/$NOME-$tag-sem-som.mp4" -i "$OUT/som-$MODELO.wav" \
-    -map 0:v -map 1:a -c:v copy -c:a aac -b:a 256k -t 3 -movflags +faststart "$OUT/$NOME-$tag.mp4"
-  ffmpeg -y -loglevel error -i "$OUT/$NOME-$tag-sem-som.mp4" -c copy -movflags +faststart "$OUT/tmp.mp4" && mv "$OUT/tmp.mp4" "$OUT/$NOME-$tag-sem-som.mp4"
+  if [[ -z "${REUSAR_VIDEO:-}" || ! -f "$OUT/$NOME-$tag-sem-som.mp4" ]]; then
+    node render-vinheta.mjs "$OUT/$NOME-$tag-sem-som.mp4" "$w" "$h" "$QUERY"
+    ffmpeg -y -loglevel error -i "$OUT/$NOME-$tag-sem-som.mp4" -c copy -movflags +faststart "$OUT/tmp.mp4" && mv "$OUT/tmp.mp4" "$OUT/$NOME-$tag-sem-som.mp4"
+  fi
+  ffmpeg -y -loglevel error -i "$OUT/$NOME-$tag-sem-som.mp4" -i "$WAV" \
+    -map 0:v -map 1:a -c:v copy -c:a aac -b:a 256k -t 3 -movflags +faststart "$OUT/$NOME$SUF-$tag.mp4"
 done
-echo "pronto: video/$OUT/$NOME-16x9.mp4 e video/$OUT/$NOME-9x16.mp4"
+echo "pronto: video/$OUT/$NOME$SUF-16x9.mp4 e video/$OUT/$NOME$SUF-9x16.mp4"

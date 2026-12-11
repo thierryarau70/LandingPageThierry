@@ -101,4 +101,12 @@ MODELO=gota bash video/build-vinheta.sh
 
 Gera `video/out/vinheta/bora-tomar-um-vinho-gota-16x9.mp4` e `-9x16.mp4` (cenas em `gota.html`). A palavra grande é o `destaque`; o resto da frase vira a linha pequena.
 
-Abrir `video/vinheta.html`, `video/brinde.html` ou `video/gota.html` no navegador mostra a vinheta em loop. Cenas em `vinheta.html`, render em `render-vinheta.mjs`, som em `som-vinheta.mjs`. A fonte fica em `video/fonts/` (licença OFL).
+**Trilha animada**: em vez do som elegante, uma trilha curta a 120 BPM (bumbo, palmas, chimbal, baixo e melodia de marimba) com um impacto final em 2,0 s, mais efeitos sincronizados com cada modelo (sininhos e bolhas na taça, ar e "TIN" forte no brinde, assobio, "ploc" e bolhas na gota). Os arquivos saem com `-animado` no nome; `REUSAR_VIDEO=1` só troca o som, sem renderizar de novo.
+
+```bash
+SOM=animado REUSAR_VIDEO=1 bash video/build-vinheta.sh
+SOM=animado REUSAR_VIDEO=1 MODELO=brinde bash video/build-vinheta.sh
+SOM=animado REUSAR_VIDEO=1 MODELO=gota bash video/build-vinheta.sh
+```
+
+Abrir `video/vinheta.html`, `video/brinde.html` ou `video/gota.html` no navegador mostra a vinheta em loop. Cenas em `vinheta.html`, render em `render-vinheta.mjs`, som em `som-vinheta.mjs` (elegante) e `som-animado.mjs` (animado). A fonte fica em `video/fonts/` (licença OFL).
