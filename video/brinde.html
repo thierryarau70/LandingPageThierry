@@ -7,6 +7,7 @@
   Segunda versão da vinheta (3 s, 90 quadros a 30 fps): duas taças entram pelas laterais e brindam no centro,
   o encontro solta um brilho dourado, o vinho balança e o título entra letra por letra. Volta ao preto no fim.
   &fonte=rotulo troca a Cormorant por Cinzel (capitulares) com o destaque em Pinyon Script (caligrafia).
+  &fonte=contemporanea usa Unbounded fina e larga nas capitulares, mantendo o destaque em Pinyon Script.
   Mesmos parâmetros de vinheta.html: ?l1=Bora tomar&l2=um vinho?&destaque=vinho?&liquido=7A1424&traco=C9A96E
   &enfeites=1 liga a versão festa: confete e gotas de vinho no brinde, faíscas, estrelinhas, luzes de fundo e câmera
   pulsando na batida (120 BPM, a mesma da trilha animada), bolhinhas nas taças, título com quique e ornamento dourado.
@@ -15,6 +16,7 @@
   @font-face { font-family: 'Cormorant'; font-weight: 500; font-style: normal; src: url(fonts/cormorant-garamond-latin-500-normal.woff2) format('woff2') }
   @font-face { font-family: 'Cormorant'; font-weight: 500; font-style: italic; src: url(fonts/cormorant-garamond-latin-500-italic.woff2) format('woff2') }
   @font-face { font-family: 'Cinzel'; font-weight: 500; src: url(fonts/cinzel-latin-500-normal.woff2) format('woff2') }
+  @font-face { font-family: 'Unbounded'; font-weight: 300; src: url(fonts/unbounded-latin-300-normal.woff2) format('woff2') }
   @font-face { font-family: 'Pinyon'; font-weight: 400; src: url(fonts/pinyon-script-latin-400-normal.woff2) format('woff2') }
   :root { --fundo: #0D0A0B; --traco: #C9A96E; --texto: #F2ECE4 }
   * { margin: 0; padding: 0; box-sizing: border-box }
@@ -39,6 +41,10 @@
   body.rotulo #titulo { font-family: 'Cinzel', serif; font-weight: 500; text-transform: uppercase; letter-spacing: .08em; align-items: center }
   body.rotulo:not(.vertical) #titulo { align-items: baseline }
   body.rotulo #titulo .dest { font-family: 'Pinyon', cursive; font-style: normal; text-transform: none; letter-spacing: 0; font-size: 1.95em; line-height: .9; padding: 0 .02em }
+  /* fonte=contemporanea: a mesma caligrafia no destaque, com Unbounded fina e larga no resto (o corpo fica 15% menor e o destaque compensa) */
+  body.contemporanea #titulo { font-family: 'Unbounded', sans-serif; font-weight: 300; letter-spacing: .12em }
+  body.contemporanea #titulo .dest { font-size: 2.3em; letter-spacing: 0 }
+  body.contemporanea.vertical #titulo .linha + .linha { margin-top: .5em }
 </style>
 </head>
 <body>
@@ -108,7 +114,9 @@ const CFG = {
   fundo: hex('fundo', '0D0A0B'),
 }
 const FESTA = q.get('enfeites') === '1'
-const ROTULO = q.get('fonte') === 'rotulo'
+const CONTEMP = q.get('fonte') === 'contemporanea'
+const ROTULO = q.get('fonte') === 'rotulo' || CONTEMP
+document.body.classList.toggle('contemporanea', CONTEMP)
 document.body.classList.toggle('rotulo', ROTULO)
 
 // ---------- utilidades ----------
@@ -173,7 +181,7 @@ const W = innerWidth, H = innerHeight, vertical = H > W
 document.body.classList.toggle('vertical', vertical)
 const u = Math.min(W, H) / 1080
 const s = (vertical ? H * .27 : H * .40) / 460       // escala da taça
-const fs = (ROTULO ? (vertical ? 84 : 64) : (vertical ? 128 : 96)) * u
+const fs = (ROTULO ? (vertical ? 84 : 64) : (vertical ? 128 : 96)) * u * (CONTEMP ? .85 : 1)
 const linhas = vertical ? 2 : 1
 const gap = (vertical ? 96 : 60) * u
 const bloco = 412 * s + gap + fs * (ROTULO ? 1.5 : 1.08) * linhas

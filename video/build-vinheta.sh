@@ -6,6 +6,7 @@
 #      MODELO=brinde bash video/build-vinheta.sh           (mesmo título, modelo brinde)
 #      MODELO=gota bash video/build-vinheta.sh             (mesmo título, modelo gota)
 #      MODELO=brinde-rotulo bash video/build-vinheta.sh    (o brinde sem enfeites, com fonte de rótulo e trilha sóbria)
+#      MODELO=brinde-contemporanea bash video/build-vinheta.sh    (o mesmo, com Unbounded nas capitulares)
 #      MODELO=brinde-festa bash video/build-vinheta.sh     (o brinde com enfeites, fonte de rótulo e trilha sóbria)
 #      NOME=cafe QUERY="l1=Bora tomar&l2=um café?&destaque=café?&liquido=4A2A1A" bash video/build-vinheta.sh
 #      SOM=animado MODELO=gota bash video/build-vinheta.sh (trilha animada em vez do som elegante; arquivos com -animado)
@@ -20,8 +21,9 @@ case "$MODELO" in
   brinde) PAGE=brinde.html; NOME=${NOME:-bora-tomar-um-vinho-brinde} ;;
   gota) PAGE=gota.html; NOME=${NOME:-bora-tomar-um-vinho-gota} ;;
   brinde-rotulo) PAGE=brinde.html; NOME=${NOME:-bora-tomar-um-vinho-brinde-rotulo}; QUERY="fonte=rotulo${QUERY:+&$QUERY}"; SOM=${SOM:-serio} ;;
+  brinde-contemporanea) PAGE=brinde.html; NOME=${NOME:-bora-tomar-um-vinho-brinde-contemporanea}; QUERY="fonte=contemporanea${QUERY:+&$QUERY}"; SOM=${SOM:-serio} ;;
   brinde-festa) PAGE=brinde.html; NOME=${NOME:-bora-tomar-um-vinho-brinde-festa}; QUERY="enfeites=1&fonte=rotulo${QUERY:+&$QUERY}"; SOM=${SOM:-serio} ;;
-  *) echo "MODELO deve ser taca, brinde, brinde-rotulo, brinde-festa ou gota" >&2; exit 2 ;;
+  *) echo "MODELO deve ser taca, brinde, brinde-rotulo, brinde-contemporanea, brinde-festa ou gota" >&2; exit 2 ;;
 esac
 export PAGE
 QUERY=${QUERY:-}

@@ -125,4 +125,12 @@ MODELO=brinde-rotulo bash video/build-vinheta.sh
 
 Gera `video/out/vinheta/bora-tomar-um-vinho-brinde-rotulo-serio-16x9.mp4` e `-9x16.mp4`.
 
+**Brinde contemporâneo** (`MODELO=brinde-contemporanea`): o mesmo brinde limpo com a trilha sóbria, mas com Unbounded fina e larga em "BORA TOMAR UM" e o "vinho?" mantido em Pinyon Script (`fonte=contemporanea`).
+
+```bash
+MODELO=brinde-contemporanea bash video/build-vinheta.sh
+```
+
+Gera `video/out/vinheta/bora-tomar-um-vinho-brinde-contemporanea-serio-16x9.mp4` e `-9x16.mp4`.
+
 Abrir `video/vinheta.html`, `video/brinde.html` ou `video/gota.html` no navegador mostra a vinheta em loop. Cenas em `vinheta.html`, render em `render-vinheta.mjs`, som em `som-vinheta.mjs` (elegante), `som-serio.mjs` (sóbrio) e `som-animado.mjs` (animado). A fonte fica em `video/fonts/` (licença OFL).
