@@ -1,0 +1,407 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>Vinheta de quadro: o brinde</title>
+<!--
+  Segunda versão da vinheta (3 s, 90 quadros a 30 fps): duas taças entram pelas laterais e brindam no centro,
+  o encontro solta um brilho dourado, o vinho balança e o título entra letra por letra. Volta ao preto no fim.
+  &fonte=rotulo troca a Cormorant por Cinzel (capitulares) com o destaque em Pinyon Script (caligrafia).
+  &fonte=contemporanea usa Unbounded fina e larga nas capitulares, mantendo o destaque em Pinyon Script.
+  Mesmos parâmetros de vinheta.html: ?l1=Bora tomar&l2=um vinho?&destaque=vinho?&liquido=7A1424&traco=C9A96E
+  &enfeites=1 liga a versão festa: confete e gotas de vinho no brinde, faíscas, estrelinhas, luzes de fundo e câmera
+  pulsando na batida (120 BPM, a mesma da trilha animada), bolhinhas nas taças, título com quique e ornamento dourado.
+-->
+<style>
+  @font-face { font-family: 'Cormorant'; font-weight: 500; font-style: normal; src: url(fonts/cormorant-garamond-latin-500-normal.woff2) format('woff2') }
+  @font-face { font-family: 'Cormorant'; font-weight: 500; font-style: italic; src: url(fonts/cormorant-garamond-latin-500-italic.woff2) format('woff2') }
+  @font-face { font-family: 'Cinzel'; font-weight: 500; src: url(fonts/cinzel-latin-500-normal.woff2) format('woff2') }
+  @font-face { font-family: 'Unbounded'; font-weight: 300; src: url(fonts/unbounded-latin-300-normal.woff2) format('woff2') }
+  @font-face { font-family: 'Pinyon'; font-weight: 400; src: url(fonts/pinyon-script-latin-400-normal.woff2) format('woff2') }
+  :root { --fundo: #0D0A0B; --traco: #C9A96E; --texto: #F2ECE4 }
+  * { margin: 0; padding: 0; box-sizing: border-box }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: var(--fundo) }
+  #stage { position: absolute; inset: 0; background: var(--fundo); overflow: hidden }
+  #glow, #flashBg { position: absolute; inset: 0; opacity: 0 }
+  #cam { position: absolute; inset: 0; transform-origin: 50% 45% }
+  #cena { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible }
+  .taca { filter: drop-shadow(0 0 5px rgba(201, 169, 110, .25)) }
+  #titulo { position: absolute; left: 0; right: 0; display: flex; flex-direction: column; align-items: center; color: var(--texto); font-family: 'Cormorant', serif; font-weight: 500; line-height: 1.08; text-align: center }
+  #titulo .linha { white-space: pre }
+  #titulo .ch { display: inline-block; white-space: pre; will-change: transform, filter, opacity }
+  #titulo .dest { font-style: italic; color: var(--traco) }
+  body:not(.vertical) #titulo { flex-direction: row; justify-content: center }
+  #vinheta { position: absolute; inset: 0; pointer-events: none; background: radial-gradient(ellipse 75% 70% at 50% 45%, transparent 45%, rgba(0, 0, 0, .6) 100%) }
+  #grao { position: absolute; inset: -64px; pointer-events: none }
+  #preto { position: absolute; inset: 0; background: #000; opacity: 1 }
+  #bokeh, #festa { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none }
+  #orn { position: absolute; left: 0; width: 100%; overflow: visible }
+  #titulo { transform-origin: 50% 50% }
+  /* fonte=rotulo: capitulares romanas (Cinzel) e caligrafia fina (Pinyon Script) no destaque, como num rótulo de vinho */
+  body.rotulo #titulo { font-family: 'Cinzel', serif; font-weight: 500; text-transform: uppercase; letter-spacing: .08em; align-items: center }
+  body.rotulo:not(.vertical) #titulo { align-items: baseline }
+  body.rotulo #titulo .dest { font-family: 'Pinyon', cursive; font-style: normal; text-transform: none; letter-spacing: 0; font-size: 1.95em; line-height: .9; padding: 0 .02em }
+  /* fonte=contemporanea: a mesma caligrafia no destaque, com Unbounded fina e larga no resto (o corpo fica 15% menor e o destaque compensa) */
+  body.contemporanea #titulo { font-family: 'Unbounded', sans-serif; font-weight: 300; letter-spacing: .12em }
+  body.contemporanea #titulo .dest { font-size: 2.3em; letter-spacing: 0 }
+  body.contemporanea.vertical #titulo .linha + .linha { margin-top: .5em }
+</style>
+</head>
+<body>
+<div id="stage">
+  <div id="glow"></div>
+  <div id="flashBg"></div>
+  <canvas id="bokeh"></canvas>
+  <div id="cam">
+    <svg id="cena">
+      <defs>
+        <linearGradient id="gTraco" x1="0" y1="0" x2="0" y2="460" gradientUnits="userSpaceOnUse">
+          <stop offset="0" id="t0" /><stop offset=".55" id="t1" /><stop offset="1" id="t2" />
+        </linearGradient>
+        <linearGradient id="gVinho" x1="0" y1="110" x2="0" y2="235" gradientUnits="userSpaceOnUse">
+          <stop offset="0" id="v0" /><stop offset=".6" id="v1" /><stop offset="1" id="v2" />
+        </linearGradient>
+        <clipPath id="bojo"><path class="bojo" /></clipPath>
+        <filter id="blur" x="-2" y="-2" width="5" height="5"><feGaussianBlur stdDeviation="8" /></filter>
+        <g id="modelo">
+          <path class="bojo" fill="#fff" opacity=".035" />
+          <g clip-path="url(#bojo)">
+            <g class="liq">
+              <rect x="-250" y="118" width="800" height="600" fill="url(#gVinho)" />
+              <ellipse class="topo" cx="150" cy="118" rx="140" ry="6" />
+              <ellipse class="sup" cx="150" cy="118" rx="140" ry="6" fill="none" stroke-width="1.2" opacity=".5" />
+            </g>
+            <g class="bolhas" fill="#fff"></g>
+          </g>
+          <path d="M76 58 C70 92 72 128 88 162" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" opacity=".22" />
+          <g fill="none" stroke="url(#gTraco)" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path class="ladoE" /><path class="ladoD" />
+            <ellipse cx="150" cy="18" rx="78" ry="6.5" />
+          </g>
+        </g>
+      </defs>
+      <g id="tE" class="taca"></g>
+      <g id="tD" class="taca"></g>
+      <!-- brilho do brinde -->
+      <g id="faisca" opacity="0">
+        <circle id="fGlow" r="30" fill="#F4DDAE" filter="url(#blur)" />
+        <circle id="fAnel" r="10" fill="none" stroke="#F4DDAE" stroke-width="1.5" />
+        <g id="fRaios" stroke="#F4DDAE" stroke-width="1.6" stroke-linecap="round"></g>
+        <path id="fEstrela" fill="#FFF6E2" />
+      </g>
+    </svg>
+    <canvas id="festa"></canvas>
+    <svg id="orn"><g id="ornG"></g></svg>
+    <div id="titulo"><div class="linha" id="a"></div><div class="linha" id="b"></div></div>
+  </div>
+  <div id="vinheta"></div>
+  <div id="grao"></div>
+  <div id="preto"></div>
+</div>
+<script>
+const FPS = 30, FRAMES = 90
+window.TOTAL = FRAMES / FPS
+const $ = id => document.getElementById(id)
+const NS = 'http://www.w3.org/2000/svg'
+const q = new URLSearchParams(location.search)
+const hex = (v, d) => '#' + String(q.get(v) || d).replace('#', '')
+const CFG = {
+  l1: q.get('l1') ?? 'Bora tomar',
+  l2: q.get('l2') ?? 'um vinho?',
+  destaque: q.get('destaque') ?? 'vinho?',
+  liquido: hex('liquido', '7A1424'),
+  traco: hex('traco', 'C9A96E'),
+  fundo: hex('fundo', '0D0A0B'),
+}
+const FESTA = q.get('enfeites') === '1'
+const CONTEMP = q.get('fonte') === 'contemporanea'
+const ROTULO = q.get('fonte') === 'rotulo' || CONTEMP
+document.body.classList.toggle('contemporanea', CONTEMP)
+document.body.classList.toggle('rotulo', ROTULO)
+
+// ---------- utilidades ----------
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v))
+const span = (t, a, d) => clamp((t - a) / d, 0, 1)
+const lerp = (a, b, p) => a + (b - a) * p
+const bezier = (x1, y1, x2, y2) => p => {
+  if (p <= 0) return 0; if (p >= 1) return 1
+  const cx = 3 * x1, bx = 3 * (x2 - x1) - cx, ax = 1 - cx - bx
+  const cy = 3 * y1, by = 3 * (y2 - y1) - cy, ay = 1 - cy - by
+  let s = p
+  for (let i = 0; i < 8; i++) { const x = ((ax * s + bx) * s + cx) * s - p, dx = (3 * ax * s + 2 * bx) * s + cx; if (Math.abs(x) < 1e-6) break; s -= x / dx }
+  return ((ay * s + by) * s + cy) * s
+}
+const expoOut = bezier(.16, 1, .3, 1)
+const inOut = bezier(.65, 0, .35, 1)
+const out = bezier(.22, 1, .36, 1)
+const easeIn = bezier(.55, 0, .8, .2)
+const chega = bezier(.3, .5, .6, .9)                  // chega ao brinde ainda com um pouco de velocidade
+const rgb = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16))
+const mix = (h, k, p) => { const a = rgb(h), b = rgb(k); return `rgb(${a.map((v, i) => Math.round(lerp(v, b[i], p))).join(',')})` }
+const rad = d => d * Math.PI / 180
+
+// ---------- taça (a mesma de vinheta.html) ----------
+const HALF = [['M', 150, 442], ['L', 92, 442], ['C', 96, 432, 128, 428, 146, 424], ['L', 146, 234], ['C', 146, 224, 134, 215, 118, 207], ['C', 74, 184, 52, 142, 56, 98], ['C', 59, 64, 65, 40, 72, 18]]
+const toD = m => HALF.map(([c, ...n]) => c + n.map((v, i) => i % 2 === 0 && m ? 300 - v : v).join(' ')).join(' ')
+const BOJO = 'M118 207 C74 184 52 142 56 98 C59 64 65 40 72 18 L228 18 C235 40 241 64 244 98 C248 142 226 184 182 207 C166 215 154 224 150 230 C146 224 134 215 118 207 Z'
+document.querySelectorAll('.bojo').forEach(e => e.setAttribute('d', BOJO))
+document.querySelector('#modelo .ladoE').setAttribute('d', toD(false))
+document.querySelector('#modelo .ladoD').setAttribute('d', toD(true))
+const PIV = [150, 330], NIVEL = 118                    // a taça gira em torno da mão (meio da haste)
+for (const id of ['tE', 'tD']) $(id).append($('modelo').cloneNode(true))
+document.querySelectorAll('#tE [id], #tD [id]').forEach(e => e.removeAttribute('id'))
+
+// ---------- cores ----------
+document.documentElement.style.setProperty('--traco', CFG.traco)
+document.documentElement.style.setProperty('--fundo', CFG.fundo)
+$('t0').setAttribute('stop-color', mix(CFG.traco, '#ffffff', .35))
+$('t1').setAttribute('stop-color', CFG.traco)
+$('t2').setAttribute('stop-color', mix(CFG.traco, '#000000', .25))
+$('v0').setAttribute('stop-color', mix(CFG.liquido, '#ffffff', .04))
+$('v1').setAttribute('stop-color', CFG.liquido)
+$('v2').setAttribute('stop-color', mix(CFG.liquido, '#000000', .55))
+document.querySelectorAll('.topo').forEach(e => e.setAttribute('fill', mix(CFG.liquido, '#ffffff', .1)))
+document.querySelectorAll('.sup').forEach(e => e.setAttribute('stroke', mix(CFG.liquido, '#ffffff', .4)))
+
+// ---------- título letra por letra ----------
+const CH = []
+const letras = (el, txt) => {
+  const i = CFG.destaque ? txt.indexOf(CFG.destaque) : -1
+  ;[...txt].forEach((c, k) => {
+    const s = document.createElement('span'); s.className = 'ch' + (i >= 0 && k >= i && k < i + CFG.destaque.length ? ' dest' : ''); s.textContent = c
+    el.append(s); CH.push(s)
+  })
+}
+letras($('a'), CFG.l1)
+if (!(innerHeight > innerWidth)) $('a').append(' ')
+letras($('b'), CFG.l2)
+
+// ---------- layout ----------
+const W = innerWidth, H = innerHeight, vertical = H > W
+document.body.classList.toggle('vertical', vertical)
+const u = Math.min(W, H) / 1080
+const s = (vertical ? H * .27 : H * .40) / 460       // escala da taça
+const fs = (ROTULO ? (vertical ? 84 : 64) : (vertical ? 128 : 96)) * u * (CONTEMP ? .85 : 1)
+const linhas = vertical ? 2 : 1
+const gap = (vertical ? 96 : 60) * u
+const bloco = 412 * s + gap + fs * (ROTULO ? 1.5 : 1.08) * linhas
+const topo = (H - bloco) / 2
+const PY = topo + 300 * s                             // altura da mão (pivô) das taças
+const CX = W / 2
+$('cena').setAttribute('viewBox', `0 0 ${W} ${H}`)
+$('titulo').style.top = PY + 112 * s + gap + 'px'
+$('titulo').style.fontSize = fs + 'px'
+$('glow').style.background = `radial-gradient(ellipse ${vertical ? '95% 40%' : '60% 70%'} at 50% ${(PY - 120 * s) / H * 100}%, ${mix(CFG.liquido, CFG.fundo, .35)} 0%, ${mix(CFG.liquido, CFG.fundo, .8)} 40%, transparent 74%)`
+// ponto do brinde: o ponto mais largo do bojo quando a taça está inclinada ROT_C graus (é ali que as taças se tocam)
+const ROT_C = 9
+const BORDA = (() => { const e = $('tE').querySelector('.ladoD'), L = e.getTotalLength(), pts = []
+  for (let k = 0; k <= 400; k++) { const pt = e.getPointAtLength(L * k / 400); if (pt.y < 240) pts.push([pt.x - PIV[0], pt.y - PIV[1]]) }
+  return pts })()
+const ponto = th => BORDA.reduce((m, [vx, vy]) => { const x = vx * Math.cos(rad(th)) - vy * Math.sin(rad(th)); return x > m[0] ? [x, vx * Math.sin(rad(th)) + vy * Math.cos(rad(th))] : m }, [-1e9, 0])
+const rimX = th => ponto(th)[0], rimY = th => ponto(th)[1]
+const CONTATO = [CX, PY + rimY(ROT_C) * s]
+$('flashBg').style.background = `radial-gradient(circle at ${CONTATO[0] / W * 100}% ${CONTATO[1] / H * 100}%, rgba(244, 221, 174, .16) 0%, transparent ${vertical ? 30 : 22}%)`
+
+// raios e estrela do brinde
+const RAIOS = Array.from({ length: 10 }, (_, k) => { const l = document.createElementNS(NS, 'line'); $('fRaios').append(l); return { l, a: rad(-90 + k * 36 + (k % 2) * 8), len: k % 2 ? .6 : 1 } })
+const estrela = (r) => { const w = r * .14; return `M0 ${-r} L${w} ${-w} L${r} 0 L${w} ${w} L0 ${r} L${-w} ${w} L${-r} 0 L${-w} ${-w} Z` }
+
+// ---------- granulação ----------
+let seed = 7; const rnd = () => (seed = (seed * 1664525 + 1013904223) >>> 0) / 4294967296
+const GRAIN = Array.from({ length: 4 }, () => {
+  const c = document.createElement('canvas'); c.width = c.height = 256
+  const x = c.getContext('2d'), img = x.createImageData(256, 256)
+  for (let i = 0; i < img.data.length; i += 4) { const v = rnd(); img.data[i] = img.data[i + 1] = img.data[i + 2] = v > .5 ? 255 : 0; img.data[i + 3] = Math.abs(v - .5) * 2 * 16 }
+  x.putImageData(img, 0, 0); return `url(${c.toDataURL()})`
+})
+
+// ---------- enfeites da versão festa (?enfeites=1) ----------
+const BATIDAS = [0, .5, 1, 1.5]                        // bumbos da trilha animada (120 BPM); impacto em 2,0 s
+const batida = t => BATIDAS.reduce((m, b) => t >= b ? Math.max(m, Math.exp(-(t - b) * 7)) : m, 0)
+const impacto = t => t >= 2 ? Math.exp(-(t - 2) * 5) : 0
+const quique = x => { if (x <= 0) return 0; if (x >= 1) return 1; const c1 = 1.9, c3 = c1 + 1; return 1 + c3 * Math.pow(x - 1, 3) + c1 * Math.pow(x - 1, 2) }
+let s2 = 31; const r2 = () => (s2 = (s2 * 1664525 + 1013904223) >>> 0) / 4294967296
+const between = (a, b) => a + (b - a) * r2()
+const CORES = ['#C9A96E', '#EBD3A0', '#F2ECE4', '#A11D33', '#D8A7A0', '#C9A96E', '#EBD3A0']
+const fx = $('festa').getContext('2d'), bk = $('bokeh').getContext('2d')
+for (const c of [$('festa'), $('bokeh')]) { c.width = W; c.height = H }
+const CONFETE = Array.from({ length: 120 }, () => {
+  const a = rad(between(-170, -10)), v = between(750, 1900) * u * (vertical ? 1.15 : 1)
+  return { vx: Math.cos(a) * v, vy: Math.sin(a) * v, k: between(2.2, 3.2), g: between(380, 560) * u, sw: between(14, 40) * u, sf: between(4, 9), sp: between(0, 6.28),
+    w: between(10, 18) * u, h: between(5, 9) * u, forma: r2() < .7 ? 0 : r2() < .5 ? 1 : 2, cor: CORES[Math.floor(r2() * CORES.length)], rot: between(0, 6.28), spin: between(-9, 9), flip: between(6, 14), fp: between(0, 6.28) }
+})
+const GOTAS = Array.from({ length: 12 }, () => { const a = rad(between(-155, -25)), v = between(420, 900) * u; return { vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: between(4, 9) * u } })
+const FAISCAS = Array.from({ length: 18 }, () => { const a = between(0, 6.28), v = between(350, 800) * u; return { vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: between(9, 18) * u, rot: between(0, 3), spin: between(-6, 6) } })
+const FAISCAS2 = Array.from({ length: 16 }, (_, k) => { const a = k / 16 * 6.28 + between(-.15, .15), v = between(500, 900) * u; return { vx: Math.cos(a) * v * (vertical ? .9 : 1.6), vy: Math.sin(a) * v * .55, r: between(8, 15) * u, rot: between(0, 3) } })
+const BRILHOS = Array.from({ length: 14 }, () => ({ x: CX + between(-1, 1) * (vertical ? W * .42 : W * .3), y: CONTATO[1] + between(-.35, .9) * 300 * s, r: between(7, 15) * u, w: between(5, 9), f: between(0, 6.28) }))
+const CHUVA = Array.from({ length: 70 }, () => ({ x: between(0, W), y0: between(-.45, -.02) * H, v: between(260, 520) * u, sw: between(14, 40) * u, sf: between(3, 7), sp: between(0, 6.28),
+  w: between(10, 18) * u, h: between(5, 9) * u, forma: r2() < .75 ? 0 : 1, cor: CORES[Math.floor(r2() * CORES.length)], rot: between(0, 6.28), spin: between(-7, 7), flip: between(6, 13), fp: between(0, 6.28) }))
+const LUZES = Array.from({ length: 18 }, () => ({ x: between(0, W), y: between(0, H), r: between(24, 80) * u, v: between(18, 60) * u, a: between(.08, .2), cor: r2() < .6 ? '244, 221, 174' : '216, 80, 100', f: between(0, 6.28) }))
+// bolhinhas dentro de cada taça (coordenadas da taça)
+const BOLHAS = []
+for (const id of ['tE', 'tD']) {
+  const g = $(id).querySelector('.bolhas')
+  for (let k = 0; k < (FESTA ? 8 : 0); k++) { const c = document.createElementNS(NS, 'circle'); g.append(c); BOLHAS.push({ c, x: between(108, 192), r: between(1.8, 3.6), v: between(55, 120), f: r2() }) }
+}
+const estrelaC = (ctx, x, y, r, rot) => { const w = r * .18; ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.beginPath(); ctx.moveTo(0, -r); ctx.lineTo(w, -w); ctx.lineTo(r, 0); ctx.lineTo(w, w); ctx.lineTo(0, r); ctx.lineTo(-w, w); ctx.lineTo(-r, 0); ctx.lineTo(-w, -w); ctx.closePath(); ctx.fill(); ctx.restore() }
+const arrasto = (v, k, g, tau) => { const e = 1 - Math.exp(-k * tau); return [v[0] * e / k, (g / k) * tau + (v[1] - g / k) * e / k] }  // movimento com resistência do ar
+// ornamento dourado sob o título
+const ornW = (vertical ? 560 : 640) * u
+$('ornG').innerHTML = `<g stroke="${CFG.traco}" fill="none" stroke-linecap="round"><line class="oL" stroke-width="${1.4 * u}"/><line class="oR" stroke-width="${1.4 * u}"/><line class="oL2" stroke-width="${.8 * u}" opacity=".6"/><line class="oR2" stroke-width="${.8 * u}" opacity=".6"/></g>
+  <circle class="dL" r="${3 * u}" fill="${CFG.traco}"/><circle class="dR" r="${3 * u}" fill="${CFG.traco}"/><path class="lz" fill="${CFG.traco}"/>`
+const orn = c => $('ornG').querySelector('.' + c)
+const enfeites = (t, tau) => {
+  // bolhas subindo no vinho
+  for (const b of BOLHAS) { const y = 214 - ((t * b.v + b.f * 100) % 92); b.c.setAttribute('cx', b.x + Math.sin(t * 6 + b.f * 9) * 2); b.c.setAttribute('cy', y); b.c.setAttribute('r', b.r); b.c.setAttribute('opacity', .32 * span(t, .1, .4)) }
+
+  // luzes desfocadas ao fundo, pulsando na batida
+  bk.clearRect(0, 0, W, H)
+  const pul = .6 + .5 * batida(t) + .8 * impacto(t)
+  for (const l of LUZES) {
+    const y = ((l.y - l.v * t) % (H + 2 * l.r) + H + 2 * l.r) % (H + 2 * l.r) - l.r, x = l.x + Math.sin(t * .8 + l.f) * 12 * u
+    const g = bk.createRadialGradient(x, y, 0, x, y, l.r); g.addColorStop(0, `rgba(${l.cor}, ${(l.a * pul * out(span(t, 0, .8))).toFixed(3)})`); g.addColorStop(1, `rgba(${l.cor}, 0)`)
+    bk.fillStyle = g; bk.beginPath(); bk.arc(x, y, l.r, 0, 6.29); bk.fill()
+  }
+
+  fx.clearRect(0, 0, W, H)
+  const [ox, oy] = CONTATO
+  if (tau >= 0) {
+    // gotas de vinho espirrando no brinde
+    if (tau < .9) for (const d of GOTAS) {
+      const x = ox + d.vx * tau, y = oy + d.vy * tau + 1700 * u * tau * tau, r = d.r * (1 - tau / .9)
+      fx.fillStyle = mix(CFG.liquido, '#ffffff', .12); fx.beginPath(); fx.arc(x, y, r, 0, 6.29); fx.fill()
+      fx.fillStyle = 'rgba(255,255,255,.45)'; fx.beginPath(); fx.arc(x - r * .3, y - r * .3, r * .3, 0, 6.29); fx.fill()
+    }
+    // faíscas douradas saindo do brinde
+    if (tau < .8) { fx.save(); fx.fillStyle = '#FFF1CF'; fx.shadowColor = 'rgba(244, 221, 174, .9)'; fx.shadowBlur = 14 * u
+      for (const f of FAISCAS) { const [dx, dy] = arrasto([f.vx, f.vy], 3.5, 0, tau); estrelaC(fx, ox + dx, oy + dy, f.r * (1 - tau / .8), f.rot + f.spin * tau) }
+      fx.restore() }
+    // confete
+    for (const c of CONFETE) {
+      const [dx, dy] = arrasto([c.vx, c.vy], c.k, c.g, tau), x = ox + dx + Math.sin(tau * c.sf + c.sp) * c.sw * Math.min(1, tau * 2), y = oy + dy
+      const flip = Math.cos(tau * c.flip + c.fp)
+      fx.save(); fx.translate(x, y); fx.rotate(c.rot + c.spin * tau); fx.scale(1, flip); fx.globalAlpha = Math.min(1, tau * 8)
+      fx.fillStyle = c.cor
+      if (c.forma === 0) fx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h)
+      else if (c.forma === 1) { fx.beginPath(); fx.arc(0, 0, c.h * .7, 0, 6.29); fx.fill() }
+      else fx.fillRect(-c.w, -c.h * .2, c.w * 2, c.h * .4)
+      fx.restore()
+    }
+  }
+  // chuva de confete caindo do alto no impacto final
+  const tc = t - 1.9
+  if (tc > 0) for (const c of CHUVA) {
+    const x = c.x + Math.sin(tc * c.sf + c.sp) * c.sw, y = c.y0 + c.v * tc + 900 * u * tc * tc * .5 * (tc < .3 ? 1 : .3)
+    fx.save(); fx.translate(x, y); fx.rotate(c.rot + c.spin * tc); fx.scale(1, Math.cos(tc * c.flip + c.fp)); fx.fillStyle = c.cor
+    if (c.forma === 0) fx.fillRect(-c.w / 2, -c.h / 2, c.w, c.h); else { fx.beginPath(); fx.arc(0, 0, c.h * .7, 0, 6.29); fx.fill() }
+    fx.restore()
+  }
+  // estrelinhas piscando em volta das taças
+  fx.save(); fx.fillStyle = '#FFF1CF'; fx.shadowColor = 'rgba(244, 221, 174, .9)'; fx.shadowBlur = 10 * u
+  for (const b of BRILHOS) { const k = Math.pow(Math.max(0, Math.sin(t * b.w + b.f)), 6) * span(t, .95, .3) * (1 + impacto(t)); if (k > .02) estrelaC(fx, b.x, b.y, b.r * k, t) }
+  fx.restore()
+  // segunda explosão de faíscas no impacto, em volta do título
+  const ti = t - 2
+  if (ti >= 0 && ti < .7) {
+    const tb = $('titulo').getBoundingClientRect(), cx = tb.left + tb.width / 2, cy = tb.top + tb.height / 2
+    fx.save(); fx.fillStyle = '#FFF1CF'; fx.shadowColor = 'rgba(244, 221, 174, .9)'; fx.shadowBlur = 12 * u
+    for (const f of FAISCAS2) { const a = Math.atan2(f.vy, f.vx), [dx, dy] = arrasto([f.vx, f.vy], 4, 0, ti); estrelaC(fx, cx + Math.cos(a) * tb.width * .52 + dx, cy + Math.sin(a) * tb.height * .62 + dy, f.r * (1 - ti / .7), f.rot + ti * 4) }
+    fx.restore()
+  }
+  // ornamento: linhas que crescem do centro, losango e pontos nas pontas
+  const po = out(span(t, 1.55, .55)), tt = $('titulo')
+  $('orn').style.top = tt.offsetTop + tt.offsetHeight + 22 * u + 'px'; $('orn').setAttribute('height', 40 * u); $('orn').setAttribute('viewBox', `0 0 ${W} ${40 * u}`); $('orn').setAttribute('width', W)
+  const oy2 = 20 * u, half = ornW / 2 * po, gap0 = 16 * u
+  const L = (c, x1, x2, y) => { const e = orn(c); e.setAttribute('x1', x1); e.setAttribute('x2', x2); e.setAttribute('y1', y); e.setAttribute('y2', y) }
+  L('oL', CX - gap0, CX - gap0 - half, oy2); L('oR', CX + gap0, CX + gap0 + half, oy2)
+  L('oL2', CX - gap0 - half * .15, CX - gap0 - half * .7, oy2 + 6 * u); L('oR2', CX + gap0 + half * .15, CX + gap0 + half * .7, oy2 + 6 * u)
+  for (const [c, x] of [['dL', CX - gap0 - half - 8 * u], ['dR', CX + gap0 + half + 8 * u]]) { orn(c).setAttribute('cx', x); orn(c).setAttribute('cy', oy2); orn(c).setAttribute('opacity', po) }
+  const lz = 9 * u * quique(span(t, 1.6, .45)) * (1 + .4 * impacto(t))
+  orn('lz').setAttribute('d', `M${CX} ${oy2 - lz} L${CX + lz * .7} ${oy2} L${CX} ${oy2 + lz} L${CX - lz * .7} ${oy2} Z`)
+  $('orn').style.opacity = po
+}
+
+// ---------- quadro a quadro ----------
+const T_BRINDE = .85
+const pose = (lado, t) => {                            // lado: -1 esquerda, +1 direita
+  const tau = t - T_BRINDE
+  let sep, rot, slosh
+  if (tau < 0) {
+    const p = span(t, .12, T_BRINDE - .12)
+    sep = (1 - chega(p)) * (W * .5 + 150 * s)
+    rot = lerp(-5, ROT_C, inOut(p))
+    slosh = 6 * Math.sin(Math.PI * p)                  // o vinho fica para trás enquanto a taça anda
+  } else {
+    const k = 1 - Math.exp(-7 * tau) * Math.cos(13 * tau)
+    sep = 12 * s * k                                    // pequeno recuo depois do toque
+    rot = lerp(ROT_C, 6, 1 - Math.exp(-5 * tau))
+    slosh = -8 * Math.exp(-3.5 * tau) * Math.sin(12 * tau)
+  }
+  const lift = 46 * s * (1 - out(span(t, .1, .8)))     // as taças sobem um pouco ao se encontrar
+  const x = CX + lado * (rimX(ROT_C) * s + sep), y = PY + lift
+  const r = -lado * rot                                // esquerda gira no sentido horário, direita no anti-horário
+  return { x, y, r, liq: -r + (-lado) * slosh }
+}
+window.render = (frame) => {
+  const t = frame / FPS, tau = t - T_BRINDE
+  const entrada = out(span(frame, 0, 8)), saida = easeIn(span(frame, 80, 9))
+  $('preto').style.opacity = Math.max(1 - entrada, saida)
+  const pulso = FESTA ? .012 * batida(t) + .03 * impacto(t) : 0
+  $('cam').style.transform = `scale(${1 + .04 * (frame / (FRAMES - 1)) + pulso})`
+  $('glow').style.opacity = out(span(t, 0, .7)) * (1 + .25 * (tau > 0 ? Math.exp(-3 * tau) : 0)) * (FESTA ? 1 + .35 * batida(t) + .5 * impacto(t) : 1)
+  $('flashBg').style.opacity = tau > 0 ? Math.exp(-4 * tau) * Math.min(1, tau / .03) : 0
+
+  for (const [id, lado] of [['tE', -1], ['tD', 1]]) {
+    const p = pose(lado, t), g = $(id)
+    g.setAttribute('transform', `translate(${p.x} ${p.y}) rotate(${p.r}) scale(${s}) translate(${-PIV[0]} ${-PIV[1]})`)
+    g.querySelector('.liq').setAttribute('transform', `rotate(${p.liq} 150 ${NIVEL})`)
+  }
+
+  // brilho do brinde
+  if (tau >= 0 && tau < .9) {
+    $('faisca').setAttribute('opacity', 1)
+    $('faisca').setAttribute('transform', `translate(${CONTATO[0]} ${CONTATO[1]})`)
+    $('fGlow').setAttribute('opacity', .85 * Math.exp(-6 * tau))
+    $('fGlow').setAttribute('r', (22 + 30 * out(span(tau, 0, .3))) * s)
+    const pa = span(tau, 0, .65)
+    $('fAnel').setAttribute('r', (8 + 120 * out(pa)) * s)
+    $('fAnel').setAttribute('opacity', .45 * (1 - pa))
+    $('fAnel').setAttribute('stroke-width', 1.6 * (1 - pa) + .3)
+    const pr = span(tau, 0, .45)
+    for (const { l, a, len } of RAIOS) {
+      const r1 = (20 + 80 * out(pr) * len) * s, r2 = r1 + 22 * s * len * (1 - pr)
+      l.setAttribute('x1', Math.cos(a) * r1); l.setAttribute('y1', Math.sin(a) * r1)
+      l.setAttribute('x2', Math.cos(a) * r2); l.setAttribute('y2', Math.sin(a) * r2)
+      l.setAttribute('opacity', 1 - pr)
+    }
+    const se = tau < .07 ? out(tau / .07) : Math.exp(-6 * (tau - .07))
+    $('fEstrela').setAttribute('d', estrela(40 * s * se))
+    $('fEstrela').setAttribute('transform', `rotate(${20 * span(tau, 0, .6)})`)
+  } else $('faisca').setAttribute('opacity', 0)
+
+  // título letra por letra
+  CH.forEach((c, i) => {
+    if (FESTA) {                                       // com quique: passa do ponto e volta
+      const k = span(t, 1.0 + i * .024, .5), p = quique(k)
+      c.style.transform = `translateY(${(1 - p) * .6 + saida * -.08}em) scale(${.5 + .5 * p})`
+      c.style.filter = `blur(${(1 - Math.min(1, k * 1.6)) * 6 * u}px)`
+      c.style.opacity = Math.min(1, k * 2.2)
+      if (c.classList.contains('dest')) { const im = impacto(t); c.style.color = mix(CFG.traco, '#FFF4D6', im * .8); c.style.textShadow = `0 0 ${24 * u}px rgba(244, 221, 174, ${(.25 + .6 * im).toFixed(2)})` }
+      return
+    }
+    const p = expoOut(span(t, 1.02 + i * .026, .62))
+    c.style.transform = `translateY(${(1 - p) * .45 + saida * -.08}em)`
+    c.style.filter = `blur(${(1 - p) * 7 * u}px)`
+    c.style.opacity = p
+  })
+  if (FESTA) { $('titulo').style.transform = `scale(${1 + .08 * impacto(t)})`; enfeites(t, tau) }
+
+  $('grao').style.backgroundImage = GRAIN[frame % 4]
+  $('grao').style.backgroundPosition = `${(frame * 37) % 64}px ${(frame * 53) % 64}px`
+}
+if (!FESTA) for (const id of ['festa', 'bokeh', 'orn']) $(id).style.display = 'none'
+window.render(0)
+if (!navigator.webdriver) { let f = 0; setInterval(() => { window.render(f); f = (f + 1) % (FRAMES + 15) }, 1000 / FPS) }
+</script>
+</body>
+</html>
