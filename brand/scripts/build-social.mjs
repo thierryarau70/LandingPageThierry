@@ -568,7 +568,9 @@ add('whatsapp/anuncio-grupo.png', POST, doc(...POST, 'carbon', `
 const CITY = `${site.location.city} — ${site.location.state}`
 const EMAIL = site.contact.email
 const TECH_SERVICES = [
+  ['Diagnóstico', 'do defeito'],
   ['Formatação', 'e instalação do sistema'],
+  ['Windows e Office', 'instalação e ativação'],
   ['Backup', 'dos seus arquivos'],
   ['Limpeza interna', 'e troca de pasta térmica'],
   ['Montagem', 'de PC sob medida'],
@@ -653,9 +655,9 @@ add('posts/assistencia-01.png', POST, doc(...POST, 'carbon', `
 add('posts/assistencia-02.png', POST, doc(...POST, 'paper', `
   ${top('Serviços', '02/05')}
   <main class="grow" style="display:flex;flex-direction:column;justify-content:space-between;padding:40px 0 34px">
-    ${title(['O que', 'fazemos.'], 150)}
+    ${title(['O que', 'fazemos.'], 136)}
     <ol style="list-style:none" class="rule-t">
-      ${TECH_SERVICES.map(([a, b], i) => `<li class="rule-b" style="display:grid;grid-template-columns:70px 1fr;align-items:baseline;padding:15px 0"><span class="label" style="color:var(--accent)">0${i + 1}</span><span class="head" style="font-size:33px">${a} <span class="mute" style="font-weight:500">${b}</span></span></li>`).join('')}
+      ${TECH_SERVICES.map(([a, b], i) => `<li class="rule-b" style="display:grid;grid-template-columns:70px 1fr;align-items:baseline;padding:11px 0"><span class="label" style="color:var(--accent)">${String(i + 1).padStart(2, '0')}</span><span class="head" style="font-size:31px">${a} <span class="mute" style="font-weight:500">${b}</span></span></li>`).join('')}
     </ol>
     <p class="label" style="display:flex;justify-content:space-between;align-items:center"><span>Computadores e notebooks</span><span style="display:flex;align-items:center;gap:14px">Arraste ${arrow('right')}</span></p>
   </main>
