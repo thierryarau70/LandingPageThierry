@@ -93,7 +93,7 @@ const frase = (tema, linhas, size, kicker, rodape, sub = '') => ({
 const lista = (tema, kicker, cab, itens, size = 46, passo = .42, t0 = .5) => ({
   tema, html: `<div class="cols"></div><div class="cam"><div class="area">${topo(kicker[0], kicker[1])}
     <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:44px">${tit(cab, 120)}
-    <ol style="list-style:none;border-top:1px solid var(--rule)">${itens.map((t, i) => `<li class="it"><span class="label" style="color:#FF6A2B">0${i + 1}</span><span class="head" style="font-size:${size}px">${t}</span></li>`).join('')}</ol></div>${pe()}</div></div>`,
+    <ol style="list-style:none;border-top:1px solid var(--rule)">${itens.map((t, i) => `<li class="it"><span class="label" style="color:#FF6A2B">${String(i + 1).padStart(2, '0')}</span><span class="head" style="font-size:${size}px">${t}</span></li>`).join('')}</ol></div>${pe()}</div></div>`,
   anima(el, lt, d) { palavras(el, lt, .05); el.querySelectorAll('.it').forEach((li, i) => entra(li, lt, t0 + i * passo, .45, 50)); el.querySelector('.cam').style.transform = `scale(${1 + .03 * lt / d})` }
 })
 const contato = tema => ({
@@ -154,13 +154,13 @@ const fanCena = tema => ({
   }
 })
 
-const SERV = ['Formatação e sistema', 'Backup de arquivos', 'Limpeza e pasta térmica', 'Montagem de PC', 'Upgrade de SSD e RAM', 'Tela e teclado de notebook', 'Remoção de vírus', 'Rede e impressora']
+const SERV = ['Diagnóstico do defeito', 'Formatação e sistema', 'Windows e Office', 'Backup de arquivos', 'Limpeza e pasta térmica', 'Montagem de PC', 'Upgrade de SSD e RAM', 'Tela e teclado de notebook', 'Remoção de vírus', 'Rede e impressora']
 const REELS = {
   1: [
     [2.6, frase('carbon', ['Seu PC', 'está', 'lento?'], 230, ['Assistência técnica', 'Nº 01'], HANDLE)],
     [4.6, lista('paper', ['Sinais de alerta', 'Computador e notebook'], ['Sinais de', 'alerta.'], ['Demora para ligar', 'Esquenta e faz barulho', 'Trava ou desliga sozinho', 'Mostra tela azul', 'Vive sem espaço'], 50, .55, .45)],
     [2.4, frase('signal', ['Deixa', 'com a gente.'], 190, ['Assistência técnica', CITY], HANDLE)],
-    [5.2, lista('carbon', ['Serviços', 'Computador e notebook'], ['O que', 'fazemos.'], SERV, 40, .4, .55)],
+    [5.8, lista('carbon', ['Serviços', 'Computador e notebook'], ['O que', 'fazemos.'], SERV, 40, .38, .5)],
     [5.0, contato('carbon')]
   ],
   2: [

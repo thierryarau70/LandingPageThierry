@@ -22,7 +22,7 @@ Duas ou três publicações por semana cobrem as primeiras duas a três semanas 
 ```
 Agora o THIERRY. Studio também cuida do seu computador e do seu notebook.
 
-Formatação e instalação do sistema, backup dos seus arquivos, limpeza interna e troca de pasta térmica, montagem de PC sob medida, upgrade de SSD e memória RAM, troca de tela e teclado de notebook, remoção de vírus e configuração de rede e impressora.
+Diagnóstico do defeito, formatação e instalação do sistema, instalação e ativação do Windows e do pacote Office, backup dos seus arquivos, limpeza interna e troca de pasta térmica, montagem de PC sob medida, upgrade de SSD e memória RAM, troca de tela e teclado de notebook, remoção de vírus e configuração de rede e impressora.
 
 Funciona assim: você chama no WhatsApp e conta o problema, recebe o orçamento grátis e o serviço só começa depois da sua aprovação.
 
@@ -39,7 +39,7 @@ Site: thierrystudio.com.br
 ```
 Demora para ligar, esquenta, trava ou vive sem espaço? Esses são sinais de que o seu computador precisa de manutenção.
 
-Formatação, limpeza, upgrade, backup e remoção de vírus, para computador e notebook.
+Diagnóstico, formatação, Windows e Office, limpeza, upgrade, backup e remoção de vírus, para computador e notebook.
 
 Orçamento grátis pelo WhatsApp: (95) 99143-2677
 thierrystudio.com.br
