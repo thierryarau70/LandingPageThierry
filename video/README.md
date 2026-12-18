@@ -80,3 +80,14 @@ bash video/studio-3d/gerar.sh
 ```
 
 Resultado: `video/out/studio-3d/thierry-studio-from-chaos-to-control-{reels,horizontal}.mp4`.
+
+## Reels da assistência técnica
+
+Três Reels verticais (1080×1920, 30 fps, sem som) na identidade THIERRY. Studio, divulgando manutenção de computadores e notebooks: "Seu PC está lento?" (~20 s), "Seu PC, do seu jeito" com a placa-mãe montada peça por peça (~21 s) e "Poeira esquenta o seu PC" com a ventoinha (~19 s). Todos fecham com orçamento grátis pelo WhatsApp, e-mail, site e Instagram.
+
+```bash
+node video/assistencia/render.cjs 1             # gera video/out/assistencia/reel-assistencia-1.mp4 (2 e 3 para os outros)
+node video/assistencia/render.cjs 1 --quadros --t=1,4,9   # folha de quadros para conferir antes
+```
+
+As cenas ficam em `video/assistencia/reels.html` (tabela `REELS`). As legendas estão em `brand/social/assistencia-legendas.md`.
