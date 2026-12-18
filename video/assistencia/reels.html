@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><title>Reels · Assistência técnica</title>
+<style>
+@font-face{font-family:Archivo;src:url(../../node_modules/@fontsource-variable/archivo/files/archivo-latin-wght-normal.woff2) format("woff2");font-weight:100 900}
+@font-face{font-family:"Space Grotesk";src:url(../../node_modules/@fontsource-variable/space-grotesk/files/space-grotesk-latin-wght-normal.woff2) format("woff2");font-weight:300 700}
+@font-face{font-family:Manrope;src:url(../../node_modules/@fontsource-variable/manrope/files/manrope-latin-wght-normal.woff2) format("woff2");font-weight:200 800}
+@font-face{font-family:"IBM Plex Mono";src:url(../../node_modules/@fontsource/ibm-plex-mono/files/ibm-plex-mono-latin-500-normal.woff2) format("woff2");font-weight:500}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{width:1080px;height:1920px;overflow:hidden;background:#0D0D0D}
+body{font-family:Manrope,sans-serif;-webkit-font-smoothing:antialiased}
+.carbon{--bg:#0D0D0D;--ink:#F3F0EA;--mute:#A1A1A1;--rule:rgba(243,240,234,.34);--hair:rgba(243,240,234,.08);--dot:#FF6A2B}
+.paper{--bg:#F3F0EA;--ink:#0D0D0D;--mute:#55524C;--rule:#0D0D0D;--hair:rgba(13,13,13,.1);--dot:#FF6A2B}
+.signal{--bg:#FF6A2B;--ink:#0D0D0D;--mute:#3B1503;--rule:#0D0D0D;--hair:rgba(13,13,13,.16);--dot:#F3F0EA}
+.cena{position:absolute;inset:0;background:var(--bg);color:var(--ink);display:none;overflow:hidden}
+.cols{position:absolute;inset:0 64px;background:repeating-linear-gradient(to right,var(--hair) 0 1px,transparent 1px calc((100% - 1px)/6))}
+/* área útil do Reels: 280 px de cima e 420 px de baixo ficam livres para a interface */
+.area{position:absolute;left:64px;right:64px;top:280px;bottom:420px;display:flex;flex-direction:column}
+.cam{position:absolute;inset:0;transform-origin:50% 45%}
+.display{font-family:Archivo,sans-serif;font-weight:900;text-transform:uppercase;letter-spacing:-.045em;line-height:.95}
+.head{font-family:"Space Grotesk",sans-serif;font-weight:700;letter-spacing:-.02em;line-height:1.12}
+.label{font-family:"IBM Plex Mono",monospace;font-weight:500;text-transform:uppercase;letter-spacing:.08em;font-size:24px;line-height:1.3}
+.mute{color:var(--mute)}
+.dot{display:inline-block;width:.2em;height:.2em;margin-left:.045em;background:var(--dot)}
+.sq{display:inline-block;width:16px;height:16px;background:var(--dot);margin-right:18px;flex:none}
+.l{display:block;white-space:nowrap}
+.w{display:inline-block;will-change:transform}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:24px}
+.top{border-bottom:1px solid var(--rule);padding-bottom:22px}
+.bot{border-top:1px solid var(--rule);padding-top:24px}
+.it{display:grid;grid-template-columns:80px 1fr;align-items:baseline;border-bottom:1px solid var(--rule);padding:22px 0}
+.logo svg{display:block;height:44px;width:auto}
+</style></head>
+<body>
+<div id="palco"></div>
+<script>
+const WHATS = '(95) 99143-2677', EMAIL = 'thierryaraujo309@gmail.com', SITE = 'thierrystudio.com.br', HANDLE = '@thierrystudio.co', CITY = 'Boa Vista — RR'
+const LOGO = window.LOGO_SVG || ''
+const cl = x => Math.min(1, Math.max(0, x)), out3 = x => 1 - Math.pow(1 - cl(x), 3), out5 = x => 1 - Math.pow(1 - cl(x), 5)
+const inout = x => { x = cl(x); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2 }
+const dot = '<span class="dot"></span>'
+// título em linhas; cada palavra vira um .w para entrar uma a uma
+const tit = (lines, size, extra = '') => `<h1 class="display" style="font-size:${size}px;${extra}">${lines.map(l => {
+  const fim = l.endsWith('.'); const t = fim ? l.slice(0, -1) : l
+  return `<span class="l">${t.split(' ').map((p, i, a) => `<span class="w">${p}${fim && i === a.length - 1 ? dot : ''}</span>`).join(' ')}</span>`
+}).join('')}</h1>`
+const topo = (a, b) => `<header class="bar top label"><span style="display:flex;align-items:center"><i class="sq"></i>${a}</span><span class="mute">${b}</span></header>`
+const pe = (b = HANDLE) => `<footer class="bar bot label"><span class="logo">${LOGO}</span><span class="mute">${b}</span></footer>`
+// entrada de palavras: cada .w sobe e aparece, uma depois da outra
+function palavras(el, lt, t0 = .1, passo = .09, dur = .5) {
+  el.querySelectorAll('.w').forEach((w, i) => { const p = out5((lt - t0 - i * passo) / dur); w.style.opacity = p; w.style.transform = `translateY(${(1 - p) * 60}%)` })
+}
+function entra(el, lt, t0, dur = .55, dy = 40) { const p = out3((lt - t0) / dur); el.style.opacity = p; el.style.transform = `translateY(${(1 - p) * dy}px)` }
+
+// ---- ilustrações ----------------------------------------------------------------------------
+const lab = (x, y, t, a = 'start', cls = '') => `<text class="${cls}" x="${x}" y="${y}" text-anchor="${a}" style="font:500 17px 'IBM Plex Mono';letter-spacing:.08em;fill:var(--mute)">${t}</text>`
+function placa() {
+  const pins = Array.from({ length: 64 }, (_, k) => `<rect x="${262 + (k % 8) * 14}" y="${122 + Math.floor(k / 8) * 14}" width="5" height="5" class="pin" style="fill:var(--ink);opacity:.45"/>`).join('')
+  return `<svg viewBox="0 0 600 720" style="width:100%;height:auto;display:block;overflow:visible">
+    <defs><pattern id="hh" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect width="2" height="12" style="fill:var(--ink)"/></pattern>
+    <clipPath id="scan"><rect id="scanr" x="-20" y="-20" width="640" height="0"/></clipPath></defs>
+    <g clip-path="url(#scan)">
+    <rect x="1" y="1" width="598" height="718" style="fill:none;stroke:var(--ink);stroke-width:2"/>
+    <rect x="24" y="44" width="70" height="250" style="fill:url(#hh);stroke:var(--ink);opacity:.6"/>${lab(24, 32, 'I/O')}
+    <rect class="c c-cpu" x="240" y="100" width="160" height="160" style="fill:none;stroke:var(--ink);stroke-width:2"/>${pins}${lab(320, 90, 'CPU', 'middle')}
+    ${[0, 1, 2, 3].map(i => `<rect class="c c-ram" x="${448 + i * 26}" y="70" width="14" height="250" style="fill:none;stroke:var(--ink);stroke-width:1.5"/>`).join('')}${lab(492, 58, 'RAM', 'middle')}
+    <rect class="c c-ssd" x="130" y="320" width="270" height="30" style="fill:none;stroke:var(--ink);stroke-width:1.5"/>${lab(130, 376, 'SSD M.2')}
+    <rect class="c c-gpu" x="60" y="420" width="400" height="26" style="fill:none;stroke:var(--ink);stroke-width:1.5"/>${lab(60, 472, 'PCIE · VÍDEO')}
+    <rect x="60" y="520" width="400" height="20" style="fill:none;stroke:var(--ink)"/>
+    <rect class="c c-fonte" x="530" y="360" width="40" height="140" style="fill:none;stroke:var(--ink);stroke-width:1.5"/>${lab(550, 526, '24P', 'middle')}
+    <rect x="360" y="580" width="100" height="100" style="fill:none;stroke:var(--ink)"/><rect x="380" y="600" width="60" height="60" style="fill:none;stroke:var(--ink);opacity:.5"/>${lab(410, 702, 'CHIPSET', 'middle')}
+    ${[0, 1, 2, 3].map(i => `<rect x="${505 + (i % 2) * 40}" y="${590 + Math.floor(i / 2) * 40}" width="28" height="24" style="fill:none;stroke:var(--ink)"/>`).join('')}
+    <path d="M94 180H240M400 180H448M320 260V320M265 350V420M460 433H530M410 446V580M94 120H170V100M170 100H240" style="fill:none;stroke:var(--ink);opacity:.35;stroke-dasharray:4 5"/>
+    <circle cx="40" cy="680" r="18" style="fill:none;stroke:var(--ink)"/>${lab(70, 687, 'BIOS')}
+    </g><rect id="scanl" x="-20" y="0" width="640" height="3" style="fill:#FF6A2B"/></svg>`
+}
+function ventoinha() {
+  const pas = Array.from({ length: 7 }, (_, i) => `<path transform="rotate(${i * 360 / 7} 200 200)" d="M200 200 C 214 160, 250 120, 300 104 C 296 150, 262 186, 200 200Z" style="fill:none;stroke:var(--ink);stroke-width:2.5"/>`).join('')
+  const po = Array.from({ length: 34 }, (_, i) => `<circle class="po" r="${3 + (i % 4)}" style="fill:var(--mute)"/>`).join('')
+  return `<svg viewBox="0 0 400 400" style="width:100%;height:auto;display:block;overflow:visible">
+    <rect x="2" y="2" width="396" height="396" style="fill:none;stroke:var(--ink);stroke-width:2"/>
+    ${[[30, 30], [370, 30], [30, 370], [370, 370]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="10" style="fill:none;stroke:var(--ink)"/>`).join('')}
+    <circle cx="200" cy="200" r="182" style="fill:none;stroke:var(--ink);opacity:.5"/>
+    <g id="pas">${pas}</g><circle cx="200" cy="200" r="44" style="fill:#FF6A2B"/>${po}</svg>`
+}
+
+// ---- cenas ----------------------------------------------------------------------------------
+// cada cena: { d: duração (s), tema, html, anima(el, lt, d) }
+const frase = (tema, linhas, size, kicker, rodape, sub = '') => ({
+  tema, html: `<div class="cols"></div><div class="cam"><div class="area">${topo(kicker[0], kicker[1])}
+    <div style="flex:1;display:flex;flex-direction:column;justify-content:center">${tit(linhas, size)}${sub ? `<p class="head sub" style="font-size:46px;margin-top:40px;max-width:900px">${sub}</p>` : ''}</div>${pe(rodape)}</div></div>`,
+  anima(el, lt, d) { palavras(el, lt); const s = el.querySelector('.sub'); if (s) entra(s, lt, .55); el.querySelector('.cam').style.transform = `scale(${1 + .035 * lt / d})` }
+})
+const lista = (tema, kicker, cab, itens, size = 46, passo = .42, t0 = .5) => ({
+  tema, html: `<div class="cols"></div><div class="cam"><div class="area">${topo(kicker[0], kicker[1])}
+    <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:44px">${tit(cab, 120)}
+    <ol style="list-style:none;border-top:1px solid var(--rule)">${itens.map((t, i) => `<li class="it"><span class="label" style="color:#FF6A2B">0${i + 1}</span><span class="head" style="font-size:${size}px">${t}</span></li>`).join('')}</ol></div>${pe()}</div></div>`,
+  anima(el, lt, d) { palavras(el, lt, .05); el.querySelectorAll('.it').forEach((li, i) => entra(li, lt, t0 + i * passo, .45, 50)); el.querySelector('.cam').style.transform = `scale(${1 + .03 * lt / d})` }
+})
+const contato = tema => ({
+  tema, html: `<div class="cols"></div><div class="area">${topo('Assistência técnica', CITY)}
+    <div style="flex:1;display:flex;flex-direction:column;justify-content:center;gap:46px">
+      <div class="e"><p class="label">Orçamento grátis</p>${tit(['Chame no', 'WhatsApp.'], 150, 'margin-top:20px')}</div>
+      <div class="e" style="background:#FF6A2B;color:#0D0D0D;padding:34px 38px"><p class="display" style="font-size:112px;white-space:nowrap;letter-spacing:-.05em">${WHATS}</p></div>
+      <div class="e label" style="font-size:30px;line-height:1.75;text-transform:none;letter-spacing:.02em">
+        <p style="display:flex;align-items:center"><i class="sq"></i>${EMAIL}</p><p style="display:flex;align-items:center"><i class="sq"></i>${SITE}</p><p style="display:flex;align-items:center"><i class="sq"></i>${HANDLE}</p></div>
+    </div>${pe('Computadores e notebooks')}</div>`,
+  anima(el, lt) { palavras(el, lt, .25); el.querySelectorAll('.e').forEach((e, i) => entra(e, lt, .1 + i * .35)); }
+})
+const placaCena = (tema, passos) => ({
+  tema, html: `<div class="cols"></div><div class="area">${topo('Montagem sob medida', 'Peça por peça')}
+    <div style="flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:54px">
+      <div class="pl" style="width:760px">${placa()}</div>
+      <div style="height:190px;width:100%;position:relative">${passos.map(([k, a, b]) => `<div class="cap" data-k="${k}" style="position:absolute;inset:0"><p class="label" style="display:flex;align-items:center;color:#FF6A2B"><i class="sq"></i>${a}</p><p class="head" style="font-size:54px;margin-top:16px">${b}</p></div>`).join('')}</div>
+    </div>${pe()}</div>`,
+  anima(el, lt, d) {
+    const sp = inout(lt / 1.4); el.querySelector('#scanr').setAttribute('height', sp * 760); const sl = el.querySelector('#scanl'); sl.setAttribute('y', sp * 740 - 20); sl.style.opacity = sp < 1 ? 1 : 0
+    const ini = 1.5, cada = (d - ini) / passos.length
+    passos.forEach(([k], i) => {
+      const a = lt - ini - i * cada, on = out3(a / .3)
+      el.querySelectorAll('.c-' + k).forEach(r => { r.style.fill = `rgba(255,106,43,${on})`; r.style.stroke = on > .5 ? '#FF6A2B' : 'var(--ink)' })
+      if (k === 'cpu') el.querySelectorAll('.pin').forEach(p => { p.style.fill = on > .5 ? '#0D0D0D' : 'var(--ink)' })
+      const c = el.querySelector(`.cap[data-k="${k}"]`); const vis = a >= 0 && a < cada
+      const pin = out3(a / .35), pout = i === passos.length - 1 ? 0 : out3((a - cada + .2) / .2)
+      c.style.opacity = vis ? pin * (1 - pout) : 0; c.style.transform = `translateY(${(1 - pin) * 30 - pout * 30}px)`
+    })
+    el.querySelector('.pl').style.transform = `scale(${1 + .05 * lt / d})`
+  }
+})
+const fanCena = tema => ({
+  tema, html: `<div class="cols"></div><div class="area">${topo('Limpeza e pasta térmica', 'Computador e notebook')}
+    <div style="flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:60px">
+      <div class="fan" style="width:640px">${ventoinha()}</div>
+      <div style="width:100%"><div class="bar label"><span>Temperatura</span><span class="st mute">Antes</span></div>
+        <div style="height:28px;border:1px solid var(--rule);margin-top:18px;position:relative"><div class="temp" style="position:absolute;left:0;top:0;bottom:0;background:#FF6A2B"></div></div>
+        <p class="head nota" style="font-size:40px;margin-top:30px">Ventoinha cheia de poeira trabalha no limite.</p></div>
+    </div>${pe()}</div>`,
+  anima(el, lt, d) {
+    // velocidade: rápida e "sofrida" no começo; depois da limpeza, mais calma
+    const virada = d * .5, v1 = 1100, v2 = 380
+    const ang = lt < virada ? v1 * lt : v1 * virada + v2 * (lt - virada) - (v1 - v2) * Math.min(lt - virada, .6) / 2
+    el.querySelector('#pas').setAttribute('transform', `rotate(${ang % 360} 200 200)`)
+    const ok = out3((lt - virada) / .8)
+    el.querySelector('.temp').style.width = (92 - 46 * ok) + '%'
+    el.querySelector('.st').textContent = lt < virada ? 'Antes' : 'Depois da limpeza'
+    el.querySelector('.nota').textContent = lt < virada ? 'Ventoinha cheia de poeira trabalha no limite.' : 'Limpa, ela trabalha mais folgada.'
+    // poeira: presa na ventoinha antes; sopra para fora na virada
+    el.querySelectorAll('.po').forEach((p, i) => {
+      const a0 = i * 2.39, r0 = 60 + (i * 37) % 120
+      const sai = out3((lt - virada + .1 - (i % 6) * .04) / .9)
+      const r = r0 + sai * 320, a = a0 + sai * 1.2
+      p.setAttribute('cx', 200 + Math.cos(a) * r); p.setAttribute('cy', 200 + Math.sin(a) * r); p.style.opacity = (1 - sai) * .9
+    })
+    el.querySelector('.fan').style.transform = `scale(${1 + .03 * lt / d})`
+  }
+})
+
+const SERV = ['Formatação e sistema', 'Backup de arquivos', 'Limpeza e pasta térmica', 'Montagem de PC', 'Upgrade de SSD e RAM', 'Tela e teclado de notebook', 'Remoção de vírus', 'Rede e impressora']
+const REELS = {
+  1: [
+    [2.6, frase('carbon', ['Seu PC', 'está', 'lento?'], 230, ['Assistência técnica', 'Nº 01'], HANDLE)],
+    [4.6, lista('paper', ['Sinais de alerta', 'Computador e notebook'], ['Sinais de', 'alerta.'], ['Demora para ligar', 'Esquenta e faz barulho', 'Trava ou desliga sozinho', 'Mostra tela azul', 'Vive sem espaço'], 50, .55, .45)],
+    [2.4, frase('signal', ['Deixa', 'com a gente.'], 190, ['Assistência técnica', CITY], HANDLE)],
+    [5.2, lista('carbon', ['Serviços', 'Computador e notebook'], ['O que', 'fazemos.'], SERV, 40, .4, .55)],
+    [5.0, contato('carbon')]
+  ],
+  2: [
+    [2.6, frase('carbon', ['Seu PC,', 'do seu', 'jeito.'], 220, ['Montagem sob medida', 'Nº 02'], HANDLE)],
+    [8.0, placaCena('carbon', [['cpu', 'Processador', 'O coração do PC.'], ['ram', 'Memória RAM', 'Para abrir tudo junto.'], ['ssd', 'SSD', 'Liga e abre rápido.'], ['gpu', 'Placa de vídeo', 'Para jogos e edição.'], ['fonte', 'Fonte', 'Energia estável.']])],
+    [2.8, frase('paper', ['Trabalho,', 'estudo', 'ou jogos.'], 200, ['Montagem sob medida', 'Para o seu uso'], HANDLE)],
+    [2.8, frase('signal', ['Peças certas', 'para o seu', 'orçamento.'], 150, ['Montagem sob medida', CITY], HANDLE)],
+    [5.0, contato('carbon')]
+  ],
+  3: [
+    [2.6, frase('carbon', ['Poeira', 'esquenta', 'o seu PC.'], 200, ['Limpeza e pasta térmica', 'Nº 03'], HANDLE)],
+    [6.0, fanCena('carbon')],
+    [2.8, frase('paper', ['Limpeza', 'interna +', 'pasta', 'térmica.'], 190, ['O serviço', 'Computador e notebook'], HANDLE)],
+    [2.8, frase('signal', ['Menos calor.', 'Menos', 'barulho.'], 170, ['Limpeza e pasta térmica', CITY], HANDLE)],
+    [5.0, contato('carbon')]
+  ]
+}
+
+// ---- montagem do palco -----------------------------------------------------------------------
+const r = Number(new URLSearchParams(location.search).get('r') || 1)
+const palco = document.getElementById('palco')
+const cenas = REELS[r].map(([d, c], i) => { const el = document.createElement('section'); el.className = 'cena ' + c.tema; el.innerHTML = c.html; palco.appendChild(el); return { d, c, el } })
+let acc = 0; cenas.forEach(s => { s.t0 = acc; acc += s.d })
+// ajusta os títulos: reduz a fonte até a linha mais larga caber
+window.ajusta = () => { for (const s of cenas) { s.el.style.display = 'block'
+  s.el.querySelectorAll('h1.display').forEach(h => { let f = parseFloat(h.style.fontSize); while (h.scrollWidth > h.clientWidth + 1 && f > 40) { f -= 2; h.style.fontSize = f + 'px' } })
+  s.el.style.display = 'none' } }
+window.DURACAO = acc
+window.setTime = t => {
+  let ativa = cenas[cenas.length - 1]
+  for (const s of cenas) if (t >= s.t0 && t < s.t0 + s.d) { ativa = s; break }
+  for (const s of cenas) s.el.style.display = s === ativa ? 'block' : 'none'
+  ativa.c.anima(ativa.el, t - ativa.t0, ativa.d)
+}
+window.setTime(0)
+</script>
+</body></html>

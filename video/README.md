@@ -133,3 +133,14 @@ Resultado: `video/out/studio-3d/thierry-studio-from-chaos-to-control-{reels,hori
 ## Site na tela, com câmera virtual
 
 Gravação HD de um site de verdade num monitor 3D filmado por uma câmera de celular virtual (1080×1920). Detalhes em `tela-hd/README.md`.
+
+## Reels da assistência técnica
+
+Três Reels verticais (1080×1920, 30 fps, sem som) na identidade THIERRY. Studio, divulgando manutenção de computadores e notebooks: "Seu PC está lento?" (~20 s), "Seu PC, do seu jeito" com a placa-mãe montada peça por peça (~21 s) e "Poeira esquenta o seu PC" com a ventoinha (~19 s). Todos fecham com orçamento grátis pelo WhatsApp, e-mail, site e Instagram.
+
+```bash
+node video/assistencia/render.cjs 1             # gera video/out/assistencia/reel-assistencia-1.mp4 (2 e 3 para os outros)
+node video/assistencia/render.cjs 1 --quadros --t=1,4,9   # folha de quadros para conferir antes
+```
+
+As cenas ficam em `video/assistencia/reels.html` (tabela `REELS`). As legendas estão em `brand/social/assistencia-legendas.md`.

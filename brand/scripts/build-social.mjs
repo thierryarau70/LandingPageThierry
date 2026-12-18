@@ -562,6 +562,184 @@ add('whatsapp/anuncio-grupo.png', POST, doc(...POST, 'carbon', `
   </main>
   <footer class="bar bottom label" style="font-size:17px;white-space:nowrap">${logo(30)}<span class="mute">${SITE} · ${HANDLE}</span></footer>`))
 
+// ---- Assistência técnica: manutenção de computadores e notebooks ------------------------------
+// Sem fotos: as ilustrações são diagramas técnicos em linha (placa-mãe, notebook, ventoinha), com o
+// laranja só no componente em destaque. Preço só como "orçamento grátis pelo WhatsApp".
+const CITY = `${site.location.city} — ${site.location.state}`
+const EMAIL = site.contact.email
+const TECH_SERVICES = [
+  ['Formatação', 'e instalação do sistema'],
+  ['Backup', 'dos seus arquivos'],
+  ['Limpeza interna', 'e troca de pasta térmica'],
+  ['Montagem', 'de PC sob medida'],
+  ['Upgrade', 'de SSD e memória RAM'],
+  ['Notebook', 'troca de tela e teclado'],
+  ['Remoção de vírus', 'e programas indesejados'],
+  ['Rede e impressora', 'instalação e configuração']
+]
+const pcLabel = (x, y, t, anchor = 'start') => `<text x="${x}" y="${y}" text-anchor="${anchor}" style="font:500 15px 'IBM Plex Mono';letter-spacing:.08em;fill:var(--mute)">${t}</text>`
+// Placa-mãe em diagrama. `hi` = componentes em laranja: cpu, ram, ssd, gpu, fonte
+function placa(width = 520, hi = []) {
+  const on = k => hi.includes(k)
+  const st = k => on(k) ? 'fill:#FF6A2B;stroke:#FF6A2B' : 'fill:none;stroke:var(--ink)'
+  const pins = Array.from({ length: 8 }, (_, i) => Array.from({ length: 8 }, (_, j) => `<rect x="${262 + i * 14}" y="${122 + j * 14}" width="5" height="5" style="fill:${on('cpu') ? '#0D0D0D' : 'var(--ink)'};opacity:${on('cpu') ? .55 : .45}"/>`).join('')).join('')
+  const body = `
+    <rect x="1" y="1" width="598" height="718" style="fill:none;stroke:var(--ink);stroke-width:2"/>
+    <rect x="24" y="44" width="70" height="250" style="fill:none;stroke:var(--ink)"/>
+    <rect x="25" y="45" width="68" height="248" class="hatchsvg" style="fill:url(#h);opacity:.5"/>
+    ${pcLabel(24, 32, 'I/O')}
+    <rect x="240" y="100" width="160" height="160" style="${st('cpu')};stroke-width:2"/>${pins}
+    ${pcLabel(320, 90, 'CPU', 'middle')}
+    ${[0, 1, 2, 3].map(i => `<rect x="${448 + i * 26}" y="70" width="14" height="250" style="${st('ram')};stroke-width:1.5"/>`).join('')}
+    ${pcLabel(492, 58, 'RAM', 'middle')}
+    <rect x="130" y="320" width="270" height="30" style="${st('ssd')};stroke-width:1.5"/><circle cx="388" cy="335" r="5" style="fill:none;stroke:${on('ssd') ? '#0D0D0D' : 'var(--ink)'}"/>
+    ${pcLabel(130, 374, 'SSD M.2')}
+    <rect x="60" y="420" width="400" height="26" style="${st('gpu')};stroke-width:1.5"/>
+    ${pcLabel(60, 470, 'PCIE · PLACA DE VÍDEO')}
+    <rect x="60" y="520" width="400" height="20" style="fill:none;stroke:var(--ink)"/>
+    <rect x="530" y="360" width="40" height="140" style="${st('fonte')};stroke-width:1.5"/>
+    ${pcLabel(550, 525, '24P', 'middle')}
+    <rect x="360" y="580" width="100" height="100" style="fill:none;stroke:var(--ink)"/><rect x="380" y="600" width="60" height="60" style="fill:none;stroke:var(--ink);opacity:.5"/>
+    ${pcLabel(410, 700, 'CHIPSET', 'middle')}
+    ${[0, 1, 2, 3].map(i => `<rect x="${505 + (i % 2) * 40}" y="${590 + Math.floor(i / 2) * 40}" width="28" height="24" style="fill:none;stroke:var(--ink)"/>`).join('')}
+    <path d="M94 180H240M400 180H448M320 260V320M265 350V420M460 433H530M410 446V580M94 120H170V100M170 100H240" style="fill:none;stroke:var(--ink);opacity:.35;stroke-dasharray:4 5"/>
+    <circle cx="40" cy="680" r="18" style="fill:none;stroke:var(--ink)"/>${pcLabel(70, 686, 'BIOS')}`
+  return svg(600, 720, `<defs><pattern id="h" width="12" height="12" patternUnits="userSpaceOnUse" patternTransform="rotate(-45)"><rect width="2" height="12" style="fill:var(--ink)"/></pattern></defs>${body}`, `width:${width}px;height:auto`)
+}
+// Notebook aberto em linha, com o SSD aparecendo por uma janela de manutenção
+function notebook(width = 560) {
+  return svg(600, 420, `
+    <rect x="80" y="10" width="440" height="290" style="fill:none;stroke:var(--ink);stroke-width:2"/>
+    <rect x="100" y="30" width="400" height="250" style="fill:none;stroke:var(--ink);opacity:.5"/>
+    <rect x="140" y="180" width="320" height="14" style="fill:none;stroke:var(--ink)"/><rect x="141" y="181" width="300" height="12" style="fill:#FF6A2B"/>
+    ${pcLabel(140, 160, 'INICIANDO')}${pcLabel(460, 160, '94%', 'end')}
+    <path d="M40 300H560L590 360H10Z" style="fill:none;stroke:var(--ink);stroke-width:2"/>
+    ${Array.from({ length: 3 }, (_, r) => Array.from({ length: 12 }, (_, c) => `<rect x="${70 + c * 38 + r * 6}" y="${310 + r * 14}" width="30" height="9" style="fill:none;stroke:var(--ink);opacity:.45"/>`).join('')).join('')}
+    <path d="M10 360V376H590V360" style="fill:none;stroke:var(--ink);stroke-width:2"/>
+    <rect x="250" y="388" width="100" height="22" style="fill:#FF6A2B"/>${pcLabel(360, 405, 'SSD')}`, `width:${width}px;height:auto`)
+}
+// Ventoinha (cooler) vista de frente
+function ventoinha(size = 420) {
+  const pas = Array.from({ length: 7 }, (_, i) => `<path transform="rotate(${i * 360 / 7} 200 200)" d="M200 200 C 214 160, 250 120, 300 104 C 296 150, 262 186, 200 200Z" style="fill:none;stroke:var(--ink);stroke-width:2"/>`).join('')
+  return svg(400, 400, `
+    <rect x="2" y="2" width="396" height="396" style="fill:none;stroke:var(--ink);stroke-width:2"/>
+    ${[[30, 30], [370, 30], [30, 370], [370, 370]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="10" style="fill:none;stroke:var(--ink)"/>`).join('')}
+    <circle cx="200" cy="200" r="182" style="fill:none;stroke:var(--ink);opacity:.5"/>
+    ${pas}<circle cx="200" cy="200" r="44" style="fill:#FF6A2B"/>`, `width:${size}px;height:${size}px`)
+}
+const contactBlock = (big = 64) => `<div style="background:#FF6A2B;color:#0D0D0D;padding:26px 30px">
+    <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:24px">
+      <div style="white-space:nowrap"><p class="label" style="font-size:19px">Orçamento grátis</p><p class="head" style="font-size:34px;margin-top:8px">Chame no WhatsApp</p></div>
+      <p class="display" style="font-size:${big}px;white-space:nowrap">${WHATSAPP}</p>
+    </div></div>`
+const techBottom = `<footer class="bar bottom label" style="font-size:17px;white-space:nowrap">${logo(30)}<span class="mute">${SITE} · ${HANDLE}</span></footer>`
+
+// Carrossel de lançamento (5 slides)
+add('posts/assistencia-01.png', POST, doc(...POST, 'carbon', `
+  ${top('Assistência técnica', '01/05')}
+  <main class="grow" style="display:flex;flex-direction:column;justify-content:space-between;padding:44px 0 40px">
+    ${title(['Computador', 'e notebook', 'em dia.'], 150)}
+    <div style="display:grid;grid-template-columns:1fr 400px;gap:40px;align-items:end">
+      <div>
+        <p class="head" style="font-size:40px">Manutenção, montagem, limpeza e upgrade.</p>
+        <p class="label mute" style="margin-top:24px;display:flex;align-items:center"><i class="sq"></i>${CITY}</p>
+      </div>
+      ${placa(400, ['cpu'])}
+    </div>
+    ${swipe}
+  </main>
+  ${bottom(HANDLE)}`))
+
+add('posts/assistencia-02.png', POST, doc(...POST, 'paper', `
+  ${top('Serviços', '02/05')}
+  <main class="grow" style="display:flex;flex-direction:column;justify-content:space-between;padding:40px 0 34px">
+    ${title(['O que', 'fazemos.'], 150)}
+    <ol style="list-style:none" class="rule-t">
+      ${TECH_SERVICES.map(([a, b], i) => `<li class="rule-b" style="display:grid;grid-template-columns:70px 1fr;align-items:baseline;padding:15px 0"><span class="label" style="color:var(--accent)">0${i + 1}</span><span class="head" style="font-size:33px">${a} <span class="mute" style="font-weight:500">${b}</span></span></li>`).join('')}
+    </ol>
+    <p class="label" style="display:flex;justify-content:space-between;align-items:center"><span>Computadores e notebooks</span><span style="display:flex;align-items:center;gap:14px">Arraste ${arrow('right')}</span></p>
+  </main>
+  ${bottom(HANDLE)}`))
+
+const SINAIS = ['Demora para ligar ou abrir programas', 'Esquenta ou faz barulho de ventoinha', 'Trava, reinicia ou desliga sozinho', 'Mostra tela azul ou janelas estranhas', 'Vive sem espaço no disco']
+add('posts/assistencia-03.png', POST, doc(...POST, 'carbon', `
+  ${top('Sinais de alerta', '03/05')}
+  <main class="grow" style="display:flex;flex-direction:column;justify-content:space-between;padding:44px 0 38px">
+    ${title(['Seu PC', 'está pedindo', 'ajuda.'], 150)}
+    <ol style="list-style:none" class="rule-t">
+      ${SINAIS.map(t => `<li class="rule-b" style="display:grid;grid-template-columns:54px 1fr;align-items:center;padding:22px 0"><i class="sq" style="margin:0"></i><span class="head" style="font-size:36px">${t}</span></li>`).join('')}
+    </ol>
+    <p class="label" style="display:flex;justify-content:space-between;align-items:center"><span class="mute">Quanto antes olhar, melhor</span><span style="display:flex;align-items:center;gap:14px">Arraste ${arrow('right')}</span></p>
+  </main>
+  ${bottom(HANDLE)}`))
+
+const TECH_STEPS = [
+  ['Chame no WhatsApp', 'Conte o problema ou o que você quer montar.'],
+  ['Orçamento grátis', 'Você sabe o valor antes de qualquer serviço.'],
+  ['Serviço feito', 'Só começa depois da sua aprovação.'],
+  ['Entrega', 'Você recebe o equipamento e tira as dúvidas.']
+]
+add('posts/assistencia-04.png', POST, doc(...POST, 'paper', `
+  ${top('Como funciona', '04/05')}
+  <main class="grow" style="display:flex;flex-direction:column;justify-content:space-between;padding:44px 0 38px">
+    ${title(['Simples', 'assim.'], 170)}
+    <ol style="list-style:none" class="rule-t">
+      ${TECH_STEPS.map(([a, b], i) => `<li class="rule-b" style="display:grid;grid-template-columns:200px 1fr;align-items:center;padding:30px 0">
+        <span class="display" style="font-size:120px;line-height:.8">0${i + 1}</span>
+        <span><span class="head" style="font-size:44px;display:block">${a}</span><span style="font-size:28px;line-height:1.35;display:block;margin-top:8px" class="mute">${b}</span></span></li>`).join('')}
+    </ol>
+    ${swipe}
+  </main>
+  ${bottom(HANDLE)}`))
+
+add('posts/assistencia-05.png', POST, doc(...POST, 'carbon', `
+  ${top('Contato', '05/05')}
+  <main class="grow" style="display:flex;flex-direction:column;justify-content:space-between;padding:50px 0 40px">
+    ${title(['Orçamento', 'grátis.'], 190)}
+    ${tb([['WhatsApp', WHATSAPP], ['E-mail', EMAIL], ['Site', SITE], ['Instagram', HANDLE], ['Atendimento', CITY]], 'font-size:30px;--tbw:34%')}
+    ${contactBlock(62)}
+  </main>
+  ${techBottom}`))
+
+// Posts avulsos
+add('posts/assistencia-montagem.png', POST, doc(...POST, 'carbon', `
+  ${top('Montagem sob medida', 'Assistência técnica')}
+  <main class="grow" style="display:flex;flex-direction:column;justify-content:space-between;padding:40px 0 34px">
+    <div style="display:grid;grid-template-columns:1fr 380px;gap:36px;align-items:start">
+      <div>
+        ${title(['Seu PC,', 'do seu', 'jeito.'], 140)}
+        <p style="font-size:28px;line-height:1.42;margin-top:26px" class="mute">Para trabalho, estudo ou jogos. As peças são escolhidas de acordo com o uso e o seu orçamento.</p>
+      </div>
+      ${placa(380, ['cpu', 'ram', 'ssd', 'gpu'])}
+    </div>
+    ${contactBlock(62)}
+  </main>
+  ${techBottom}`))
+
+add('posts/assistencia-notebook.png', POST, doc(...POST, 'paper', `
+  ${top('Notebook', 'Assistência técnica')}
+  <main class="grow" style="display:flex;flex-direction:column;justify-content:space-between;padding:40px 0 34px">
+    ${title(['Notebook', 'lento?'], 190)}
+    <div style="display:grid;grid-template-columns:1fr 470px;gap:36px;align-items:center">
+      <p style="font-size:30px;line-height:1.42">Formatação, limpeza e troca por <b>SSD</b> ou mais <b>memória</b> podem devolver a velocidade que ele tinha.</p>
+      ${notebook(470)}
+    </div>
+    ${contactBlock(62)}
+  </main>
+  ${techBottom}`))
+
+add('posts/assistencia-limpeza.png', POST, doc(...POST, 'carbon', `
+  ${top('Limpeza e pasta térmica', 'Assistência técnica')}
+  <main class="grow" style="display:flex;flex-direction:column;justify-content:space-between;padding:40px 0 34px">
+    <div style="display:grid;grid-template-columns:1fr 360px;gap:36px;align-items:start">
+      <div style="min-width:0">${title(['Poeira', 'esquenta', 'o seu PC.'], 150)}</div>
+      ${ventoinha(360)}
+    </div>
+    <p style="font-size:30px;line-height:1.42;max-width:900px">A limpeza interna e a troca da pasta térmica ajudam a baixar a temperatura e o barulho das ventoinhas, no computador e no notebook.</p>
+    ${contactBlock(62)}
+  </main>
+  ${techBottom}`))
+
 // ---- Stories (1080 × 1920; conteúdo entre 250 px do topo e 340 px da base) -------------------
 add('stories/story-institucional.png', STORY, doc(...STORY, 'carbon', `
   <div class="abs hatch" style="left:0;right:0;top:0;height:190px;opacity:.14"></div>
