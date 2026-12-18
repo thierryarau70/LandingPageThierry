@@ -742,6 +742,59 @@ add('posts/assistencia-limpeza.png', POST, doc(...POST, 'carbon', `
   </main>
   ${techBottom}`))
 
+// WhatsApp: status (1080 × 1920, mesma área segura dos stories) e uma arte única para grupos
+// (1080 × 1350, tudo numa imagem só, com letra grande porque o WhatsApp comprime a foto).
+const statusTop = '<div style="height:190px"></div>'
+const statusBottom = '<div style="height:270px"></div>'
+add('whatsapp/status-assistencia-01.png', STORY, doc(...STORY, 'carbon', `
+  ${statusTop}
+  ${top('Assistência técnica', CITY)}
+  <main class="grow" style="display:flex;flex-direction:column;justify-content:space-between;padding:60px 0 50px">
+    ${title(['Computador', 'e notebook', 'em dia.'], 190)}
+    <div style="display:flex;justify-content:center">${placa(480, ['cpu'])}</div>
+    <p class="head" style="font-size:46px">Manutenção, montagem, limpeza e upgrade. <span style="color:#FF6A2B">Orçamento grátis.</span></p>
+  </main>
+  ${bottom(HANDLE, 34)}
+  ${statusBottom}`))
+
+add('whatsapp/status-assistencia-02.png', STORY, doc(...STORY, 'paper', `
+  ${statusTop}
+  ${top('Serviços', 'Computador e notebook')}
+  <main class="grow" style="display:flex;flex-direction:column;justify-content:space-between;padding:50px 0 44px">
+    ${title(['O que', 'fazemos.'], 170)}
+    <ol style="list-style:none" class="rule-t">
+      ${TECH_SERVICES.map(([a, b], i) => `<li class="rule-b" style="display:grid;grid-template-columns:76px 1fr;align-items:baseline;padding:17px 0"><span class="label" style="color:var(--accent)">${String(i + 1).padStart(2, '0')}</span><span class="head" style="font-size:36px">${a} <span class="mute" style="font-weight:500">${b}</span></span></li>`).join('')}
+    </ol>
+  </main>
+  ${bottom(HANDLE, 34)}
+  ${statusBottom}`))
+
+add('whatsapp/status-assistencia-03.png', STORY, doc(...STORY, 'carbon', `
+  ${statusTop}
+  ${top('Orçamento grátis', CITY)}
+  <main class="grow" style="display:flex;flex-direction:column;justify-content:space-between;padding:60px 0 50px">
+    ${title(['Chame no', 'WhatsApp.'], 200)}
+    <div style="background:#FF6A2B;color:#0D0D0D;padding:40px 44px">
+      <p class="label" style="font-size:22px">Orçamento grátis</p>
+      <p class="display" style="font-size:100px;white-space:nowrap;margin-top:18px;letter-spacing:-.04em">${WHATSAPP}</p>
+    </div>
+    ${tb([['E-mail', EMAIL], ['Site', SITE], ['Instagram', HANDLE]], 'font-size:34px;--tbw:32%')}
+  </main>
+  ${bottom('Computadores e notebooks', 34)}
+  ${statusBottom}`))
+
+const TECH_SHORT = ['Diagnóstico do defeito', 'Formatação', 'Windows e Office', 'Backup de arquivos', 'Limpeza e pasta térmica', 'Montagem de PC', 'Upgrade de SSD e RAM', 'Tela e teclado de notebook', 'Remoção de vírus', 'Rede e impressora']
+add('whatsapp/grupo-assistencia.png', POST, doc(...POST, 'carbon', `
+  ${top('Assistência técnica', CITY)}
+  <main class="grow" style="display:flex;flex-direction:column;justify-content:space-between;padding:36px 0 30px">
+    ${title(['Computador', 'e notebook', 'em dia.'], 118)}
+    <ul style="list-style:none;display:grid;grid-template-columns:1fr 1fr;column-gap:36px" class="rule-t">
+      ${TECH_SHORT.map(a => `<li class="rule-b" style="display:flex;align-items:center;padding:17px 0"><i class="sq" style="flex:none"></i><span class="head" style="font-size:29px;white-space:nowrap">${a}</span></li>`).join('')}
+    </ul>
+    ${contactBlock(62)}
+  </main>
+  ${techBottom}`))
+
 // ---- Stories (1080 × 1920; conteúdo entre 250 px do topo e 340 px da base) -------------------
 add('stories/story-institucional.png', STORY, doc(...STORY, 'carbon', `
   <div class="abs hatch" style="left:0;right:0;top:0;height:190px;opacity:.14"></div>

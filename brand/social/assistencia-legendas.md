@@ -110,3 +110,34 @@ Orçamento grátis pelo WhatsApp: (95) 99143-2677
 
 #boavista #roraima #limpezadepc #pastatermica #manutencaodecomputadores #assistenciatecnica
 ```
+
+## WhatsApp
+
+Artes em `brand/social/whatsapp/`:
+
+- `status-assistencia-01`, `-02` e `-03`: postar em sequência no status (capa, serviços, contato). Os três reels também podem ir no status, porque têm menos de 30 segundos.
+- `grupo-assistencia`: uma arte só, com tudo, para mandar em grupos junto com o texto abaixo.
+
+### Texto para grupos
+
+```
+*Assistência técnica para computador e notebook*
+Atendimento em Boa Vista (RR)
+
+- Diagnóstico do defeito
+- Formatação e instalação do sistema
+- Windows e Office: instalação e ativação
+- Backup dos seus arquivos
+- Limpeza interna e troca de pasta térmica
+- Montagem de PC sob medida
+- Upgrade de SSD e memória RAM
+- Troca de tela e teclado de notebook
+- Remoção de vírus
+- Rede e impressora
+
+*Orçamento grátis pelo WhatsApp.* O serviço só começa depois da sua aprovação.
+
+Chame aqui: https://wa.me/5595991432677
+(95) 99143-2677
+thierrystudio.com.br
+```
