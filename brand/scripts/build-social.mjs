@@ -742,6 +742,157 @@ add('posts/assistencia-limpeza.png', POST, doc(...POST, 'carbon', `
   </main>
   ${techBottom}`))
 
+// WhatsApp: status (1080 × 1920, mesma área segura dos stories) e uma arte única para grupos
+// (1080 × 1350, tudo numa imagem só, com letra grande porque o WhatsApp comprime a foto).
+const statusTop = '<div style="height:190px"></div>'
+const statusBottom = '<div style="height:270px"></div>'
+add('whatsapp/status-assistencia-01.png', STORY, doc(...STORY, 'carbon', `
+  ${statusTop}
+  ${top('Assistência técnica', CITY)}
+  <main class="grow" style="display:flex;flex-direction:column;justify-content:space-between;padding:60px 0 50px">
+    ${title(['Computador', 'e notebook', 'em dia.'], 190)}
+    <div style="display:flex;justify-content:center">${placa(480, ['cpu'])}</div>
+    <p class="head" style="font-size:46px">Manutenção, montagem, limpeza e upgrade. <span style="color:#FF6A2B">Orçamento grátis.</span></p>
+  </main>
+  ${bottom(HANDLE, 34)}
+  ${statusBottom}`))
+
+add('whatsapp/status-assistencia-02.png', STORY, doc(...STORY, 'paper', `
+  ${statusTop}
+  ${top('Serviços', 'Computador e notebook')}
+  <main class="grow" style="display:flex;flex-direction:column;justify-content:space-between;padding:50px 0 44px">
+    ${title(['O que', 'fazemos.'], 170)}
+    <ol style="list-style:none" class="rule-t">
+      ${TECH_SERVICES.map(([a, b], i) => `<li class="rule-b" style="display:grid;grid-template-columns:76px 1fr;align-items:baseline;padding:17px 0"><span class="label" style="color:var(--accent)">${String(i + 1).padStart(2, '0')}</span><span class="head" style="font-size:36px">${a} <span class="mute" style="font-weight:500">${b}</span></span></li>`).join('')}
+    </ol>
+  </main>
+  ${bottom(HANDLE, 34)}
+  ${statusBottom}`))
+
+add('whatsapp/status-assistencia-03.png', STORY, doc(...STORY, 'carbon', `
+  ${statusTop}
+  ${top('Orçamento grátis', CITY)}
+  <main class="grow" style="display:flex;flex-direction:column;justify-content:space-between;padding:60px 0 50px">
+    ${title(['Chame no', 'WhatsApp.'], 200)}
+    <div style="background:#FF6A2B;color:#0D0D0D;padding:40px 44px">
+      <p class="label" style="font-size:22px">Orçamento grátis</p>
+      <p class="display" style="font-size:100px;white-space:nowrap;margin-top:18px;letter-spacing:-.04em">${WHATSAPP}</p>
+    </div>
+    ${tb([['E-mail', EMAIL], ['Site', SITE], ['Instagram', HANDLE]], 'font-size:34px;--tbw:32%')}
+  </main>
+  ${bottom('Computadores e notebooks', 34)}
+  ${statusBottom}`))
+
+const TECH_SHORT = ['Diagnóstico do defeito', 'Formatação', 'Windows e Office', 'Backup de arquivos', 'Limpeza e pasta térmica', 'Montagem de PC', 'Upgrade de SSD e RAM', 'Tela e teclado de notebook', 'Remoção de vírus', 'Rede e impressora']
+add('whatsapp/grupo-assistencia.png', POST, doc(...POST, 'carbon', `
+  ${top('Assistência técnica', CITY)}
+  <main class="grow" style="display:flex;flex-direction:column;justify-content:space-between;padding:36px 0 30px">
+    ${title(['Computador', 'e notebook', 'em dia.'], 118)}
+    <ul style="list-style:none;display:grid;grid-template-columns:1fr 1fr;column-gap:36px" class="rule-t">
+      ${TECH_SHORT.map(a => `<li class="rule-b" style="display:flex;align-items:center;padding:17px 0"><i class="sq" style="flex:none"></i><span class="head" style="font-size:29px;white-space:nowrap">${a}</span></li>`).join('')}
+    </ul>
+    ${contactBlock(62)}
+  </main>
+  ${techBottom}`))
+
+// ---- Case de identidade visual: Pedro Manno Reprodução Bovina (6 slides) ------------------------
+// Vetores entregues ao cliente, copiados de brand/clientes/pedro-manno/
+const pmSvg = (n, style) => fs.readFileSync(path.join(root, `brand/clientes/pedro-manno/pedro-manno-helice-${n}.svg`), 'utf8')
+  .replace(/width="\d+" height="\d+"/, `style="display:block;${style}"`)
+const PM = { navy: '#0B2A5B', blue: '#1E6FD9', light: '#7FB3FF' }
+const pmCard = (bg, inner, style = '') => `<div style="background:${bg};display:grid;place-items:center;${style}">${inner}</div>`
+const pmTag = t => `<p class="label mute" style="font-size:17px;margin-top:12px">${t}</p>`
+
+add('posts/case-pedro-manno-01.png', POST, doc(...POST, 'carbon', `
+  ${top('Projeto · Identidade visual', '01/06')}
+  <main class="grow" style="display:flex;flex-direction:column;justify-content:space-between;padding:40px 0 36px">
+    ${pmCard('#FFFFFF', pmSvg('vertical-positivo', 'width:720px;height:auto'), 'height:640px')}
+    <div>
+      ${title(['Logo para', 'reprodução bovina.'], 104)}
+      <p class="label mute" style="margin-top:22px;display:flex;align-items:center"><i class="sq"></i>Inseminação artificial · Genética · Veterinária</p>
+    </div>
+    ${swipe}
+  </main>
+  ${bottom(HANDLE)}`))
+
+const pmMarks = [[50, 60, '01'], [131, 120, '02'], [100, 150, '03']]
+const pmIdeas = [['01', 'Chifres', 'O bovino, desenhado no alto do símbolo.'], ['02', 'Dupla hélice', 'O DNA: genética e melhoramento do rebanho.'], ['03', 'Pares de base', 'As faixas em azul completam a fita e trazem a segunda cor da marca.']]
+add('posts/case-pedro-manno-02.png', POST, doc(...POST, 'paper', `
+  ${top('A ideia', '02/06')}
+  <main class="grow" style="display:flex;flex-direction:column;justify-content:space-between;padding:40px 0 36px">
+    ${title(['DNA com', 'chifres.'], 170)}
+    <div style="display:grid;grid-template-columns:480px 1fr;gap:40px;align-items:center">
+      <div style="position:relative;background:#FFFFFF;border:1px solid var(--rule);width:480px;height:480px;padding:36px">
+        ${pmSvg('simbolo-positivo', 'width:408px;height:408px')}
+        ${svg(200, 200, pmMarks.map(([x, y, n]) => `<rect x="${x - 9}" y="${y - 9}" width="18" height="18" fill="#FF6A2B"/><text x="${x}" y="${y + 3.6}" text-anchor="middle" font-family="IBM Plex Mono" font-weight="500" font-size="10" fill="#0D0D0D">${n.slice(1)}</text>`).join(''), 'position:absolute;left:36px;top:36px;width:408px;height:408px')}
+      </div>
+      <ol style="list-style:none" class="rule-t">
+        ${pmIdeas.map(([n, a, b]) => `<li class="rule-b" style="padding:20px 0"><p class="label" style="color:var(--accent)">${n} / ${a}</p><p class="head" style="font-size:29px;font-weight:600;margin-top:10px">${b}</p></li>`).join('')}
+      </ol>
+    </div>
+    <p class="head" style="font-size:36px">Genética e gado no mesmo símbolo, sem precisar explicar.</p>
+  </main>
+  ${bottom(HANDLE)}`))
+
+const pmColors = [['Azul-marinho', PM.navy, '#F3F0EA', 'Nome e chifres'], ['Azul', PM.blue, '#F3F0EA', 'Pares de base e subtítulo'], ['Branco', '#FFFFFF', '#0D0D0D', 'Fundo e versão negativa'], ['Azul claro', PM.light, '#0D0D0D', 'Detalhe na versão negativa']]
+add('posts/case-pedro-manno-03.png', POST, doc(...POST, 'carbon', `
+  ${top('Cores e tipografia', '03/06')}
+  <main class="grow" style="display:flex;flex-direction:column;justify-content:space-between;padding:40px 0 36px">
+    ${title(['Azul e', 'branco.'], 190)}
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:12px">
+      ${pmColors.map(([n, c, ink, use]) => `<div style="background:${c};color:${ink};height:420px;padding:22px 20px;display:flex;flex-direction:column;justify-content:space-between"><p class="label" style="font-size:17px">${use}</p><div><p class="head" style="font-size:29px">${n}</p><p class="label" style="font-size:19px;margin-top:8px">${c.toUpperCase()}</p></div></div>`).join('')}
+    </div>
+    ${tb([['Nome', 'Outfit Bold, caixa alta'], ['Subtítulo', 'Outfit Regular, espaçado na largura do nome']], 'font-size:28px;--tbw:26%')}
+  </main>
+  ${bottom(HANDLE)}`))
+
+add('posts/case-pedro-manno-04.png', POST, doc(...POST, 'paper', `
+  ${top('Versões', '04/06')}
+  <main class="grow" style="display:flex;flex-direction:column;justify-content:space-between;padding:40px 0 36px">
+    ${title(['Uma marca,', 'várias versões.'], 120)}
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px 16px">
+      <div style="grid-column:1/3">${pmCard('#FFFFFF', pmSvg('horizontal-positivo', 'width:640px;height:auto'), 'height:230px;border:1px solid var(--rule)')}${pmTag('Horizontal · positiva')}</div>
+      <div style="grid-column:1/3">${pmCard(PM.navy, pmSvg('horizontal-negativo', 'width:640px;height:auto'), 'height:230px')}${pmTag('Horizontal · negativa')}</div>
+      <div>${pmCard('#FFFFFF', pmSvg('simbolo-positivo', 'width:200px;height:200px'), 'height:220px;border:1px solid var(--rule)')}${pmTag('Símbolo · positivo')}</div>
+      <div>${pmCard(PM.navy, pmSvg('simbolo-negativo', 'width:200px;height:200px'), 'height:220px')}${pmTag('Símbolo · negativo')}</div>
+    </div>
+  </main>
+  ${bottom(HANDLE)}`))
+
+const pmBizCard = (bg, inner, rot) => `<div style="width:420px;height:240px;background:${bg};display:grid;place-items:center;box-shadow:0 30px 60px rgba(0,0,0,.45);transform:rotate(${rot}deg)">${inner}</div>`
+add('posts/case-pedro-manno-05.png', POST, doc(...POST, 'carbon', `
+  ${top('Aplicações', '05/06')}
+  <main class="grow" style="display:flex;flex-direction:column;justify-content:space-between;padding:40px 0 36px">
+    ${title(['Na prática.'], 170)}
+    <div style="display:grid;grid-template-columns:340px 1fr;gap:36px;align-items:center">
+      <div>
+        <div style="width:340px;height:340px;border-radius:50%;background:${PM.navy};display:grid;place-items:center">${pmSvg('simbolo-negativo', 'width:250px;height:250px')}</div>
+        ${pmTag('Foto de perfil')}
+      </div>
+      <div>
+        <div style="position:relative;height:500px">
+          <div class="abs" style="left:0;top:0">${pmBizCard(PM.navy, pmSvg('horizontal-negativo', 'width:360px;height:auto'), -4)}</div>
+          <div class="abs" style="right:0;bottom:0">${pmBizCard('#FFFFFF', pmSvg('simbolo-positivo', 'width:170px;height:170px'), 3)}</div>
+        </div>
+        ${pmTag('Cartão de visita · frente e verso')}
+      </div>
+    </div>
+    <p class="label mute" style="display:flex;align-items:center"><i class="sq"></i>Simulações de uso da marca</p>
+  </main>
+  ${bottom(HANDLE)}`))
+
+add('posts/case-pedro-manno-06.png', POST, doc(...POST, 'carbon', `
+  ${top('THIERRY. Studio', '06/06')}
+  <main class="grow" style="display:flex;flex-direction:column;justify-content:space-between;padding:44px 0 40px">
+    ${title(['Sua marca', 'começa', 'aqui.'], 200)}
+    <div>
+      <p class="head" style="font-size:40px">Logo, identidade visual, sites e sistemas para o seu negócio.</p>
+      <p class="label mute" style="margin-top:22px;display:flex;align-items:center"><i class="sq"></i>${CITY}</p>
+    </div>
+    ${contactBlock(62)}
+  </main>
+  <footer class="bar bottom label" style="font-size:17px;white-space:nowrap">${logo(30)}<span class="mute">${SITE} · ${HANDLE}</span></footer>`))
+
 // ---- Stories (1080 × 1920; conteúdo entre 250 px do topo e 340 px da base) -------------------
 add('stories/story-institucional.png', STORY, doc(...STORY, 'carbon', `
   <div class="abs hatch" style="left:0;right:0;top:0;height:190px;opacity:.14"></div>
