@@ -16,7 +16,7 @@
   .c { position: absolute; left: 0; right: 0; text-align: center; }
   .logo img { display: block; margin: 0 auto; }
   .feliz { font-weight: 400; letter-spacing: -.01em; color: var(--ink); }
-  .natal { font-family: 'Great Vibes', cursive; line-height: .8; color: var(--accent);
+  .natal { font-family: 'Great Vibes', cursive; line-height: 1.3; padding: 0 .3em; color: var(--accent);
     background: linear-gradient(180deg, #FFB07A 0%, #FF6A2B 45%, #D9501A 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
     filter: drop-shadow(0 6px 18px rgba(255,106,43,.28)); }
   .txt { font-weight: 500; line-height: 1.36; color: var(--ink); }
@@ -223,8 +223,8 @@ const ui = document.getElementById('ui')
 if (f === 'story') ui.innerHTML = `
   <div class="c logo" style="top:205px"><img src="../../../logos/horizontal-on-dark.svg" style="height:58px" alt="THIERRY. Studio"></div>
   <div class="c" style="top:330px">${icone(118)}</div>
-  <div class="c feliz" style="top:488px;font-size:108px">Feliz</div>
-  <div class="c natal" style="top:640px;font-size:300px">Natal</div>
+  <div class="c feliz" style="top:478px;font-size:108px">Feliz</div>
+  <div class="c natal" style="top:592px;font-size:300px">Natal</div>
   <div class="c txt" style="top:960px;font-size:40px">${msg1}</div>
   <div class="c div" style="top:1210px"><i style="width:250px"></i><svg width="22" height="22"><rect width="22" height="22" fill="#FF6A2B"/></svg><i style="width:250px"></i></div>
   <div class="c txt" style="top:1268px;font-size:38px">${msg2}</div>
@@ -233,8 +233,8 @@ if (f === 'story') ui.innerHTML = `
 else ui.innerHTML = `
   <div class="c logo" style="top:70px"><img src="../../../logos/horizontal-on-dark.svg" style="height:46px" alt="THIERRY. Studio"></div>
   <div class="c" style="top:150px">${icone(84)}</div>
-  <div class="c feliz" style="top:262px;font-size:80px">Feliz</div>
-  <div class="c natal" style="top:372px;font-size:220px">Natal</div>
+  <div class="c feliz" style="top:255px;font-size:80px">Feliz</div>
+  <div class="c natal" style="top:337px;font-size:220px">Natal</div>
   <div class="c txt" style="top:612px;font-size:33px">${msg1}</div>
   <div class="c div" style="top:820px"><i style="width:210px"></i><svg width="18" height="18"><rect width="18" height="18" fill="#FF6A2B"/></svg><i style="width:210px"></i></div>
   <div class="c txt" style="top:866px;font-size:32px">${msg2}</div>
