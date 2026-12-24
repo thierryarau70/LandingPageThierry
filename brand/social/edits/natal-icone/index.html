@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="UTF-8"><title>Ícone de Natal · THIERRY. Studio</title>
+<style>
+  /* Símbolo T.S com gorro de Natal e brilhos, no sistema de brand/social: Carbon, Paper e um único acento em Signal Orange.
+     ?f=post → 1080×1350   ?f=story → 1080×1920   ?f=avatar → 1080×1080 (foto de perfil, sem frase) */
+  @font-face { font-family: 'Archivo'; src: url('../../../../video/studio-3d/assets/fonts/archivo-latin-wght-normal.woff2') format('woff2'); font-weight: 100 900; }
+  @font-face { font-family: 'Plex Mono'; src: url('../../../../video/studio-3d/assets/fonts/ibm-plex-mono-latin-500-normal.woff2') format('woff2'); font-weight: 500; }
+  @font-face { font-family: 'Manrope'; src: url('../../../../video/studio-3d/assets/fonts/manrope-latin-wght-normal.woff2') format('woff2'); font-weight: 200 800; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root { --bg: #0D0D0D; --ink: #F3F0EA; --mute: #A1A1A1; --rule: rgba(243,240,234,.34); --hair: rgba(243,240,234,.07); --accent: #FF6A2B; }
+  html, body { background: var(--bg); color: var(--ink); -webkit-font-smoothing: antialiased; font-family: Manrope, sans-serif; }
+  body { position: relative; overflow: hidden; }
+  .cols { position: absolute; inset: 0 64px; background: repeating-linear-gradient(to right, var(--hair) 0 1px, transparent 1px calc((100% - 1px)/6)); }
+  .display { font-family: Archivo, sans-serif; font-weight: 900; text-transform: uppercase; letter-spacing: -.045em; word-spacing: .07em; line-height: .95; }
+  .display span { display: block; white-space: nowrap; }
+  .dot { display: inline-block; width: .2em; height: .2em; margin-left: .045em; background: var(--accent); }
+  .label { font-family: 'Plex Mono', monospace; font-weight: 500; text-transform: uppercase; letter-spacing: .08em; font-size: 21px; line-height: 1.3; }
+  .mute { color: var(--mute); }
+  .sq { display: inline-block; width: 14px; height: 14px; background: var(--accent); margin-right: 16px; }
+  .bar { display: flex; align-items: center; justify-content: space-between; }
+  .bar span { display: flex; align-items: center; }
+  .bar.top { border-bottom: 1px solid var(--rule); padding-bottom: 20px; }
+  .bar.bottom { border-top: 1px solid var(--rule); padding-top: 22px; }
+  .bar img { height: 30px; display: block; }
+  .abs { position: absolute; }
+  svg.icone { position: absolute; overflow: visible; }
+  .sub { font-size: 36px; line-height: 1.28; font-weight: 600; }
+</style></head>
+<body>
+<script>
+  const f = new URLSearchParams(location.search).get('f') || 'post'
+  const logo = '<img src="../../../logos/horizontal-on-dark.svg" alt="THIERRY. Studio">'
+  // Brilho de 4 pontas centrado em (x,y) com raio r
+  const brilho = (x, y, r, cor, k = .18) => `<path fill="${cor}" d="M${x} ${y - r}Q${x + r * k} ${y - r * k} ${x + r} ${y}Q${x + r * k} ${y + r * k} ${x} ${y + r}Q${x - r * k} ${y + r * k} ${x - r} ${y}Q${x - r * k} ${y - r * k} ${x} ${y - r}Z"/>`
+  // Símbolo oficial (viewBox 0 0 200 200) + gorro geométrico encaixado na barra do T
+  const gorro = `<g transform="rotate(-8 39 0)">
+      <path fill="#FF6A2B" d="M4 -12C10 -50 34 -78 64 -77C86 -76 102 -62 110 -40L98 -35C92 -48 84 -54 75 -52C77 -38 78 -26 78 -12Z"/>
+      <rect x="-6" y="-17" width="92" height="23" rx="4" fill="#F3F0EA"/>
+      <circle cx="106" cy="-34" r="12" fill="#F3F0EA"/>
+    </g>`
+  const simbolo = `<path fill="#F3F0EA" fill-rule="evenodd" d="M0 0L78 0L78 22L52 22L52 100L26 100L26 22L0 22ZM136 100L200 100L200 122L148 122L148 139L186 139L200 153L200 186L186 200L122 200L122 178L174 178L174 161L136 161L122 147L122 114Z"/><rect x="87" y="87" width="26" height="26" fill="#FF6A2B"/>`
+  const brilhos = brilho(170, 18, 16, '#F3F0EA') + brilho(196, 58, 7, '#FF6A2B') + brilho(-24, 150, 11, '#F3F0EA') + brilho(60, 178, 6, '#A1A1A1') + brilho(232, 128, 5, '#F3F0EA') + brilho(-40, 64, 5, '#A1A1A1')
+  const icone = (x, y, s) => `<svg class="icone" style="left:${x}px;top:${y}px;width:${s}px;height:${s}px" viewBox="0 0 200 200">${brilhos}${simbolo}${gorro}</svg>`
+  document.body.className = f
+  if (f === 'avatar') {
+    document.body.style.cssText = 'width:1080px;height:1080px'
+    document.body.innerHTML = icone(300, 390, 480)
+  } else if (f === 'post') {
+    document.body.style.cssText = 'width:1080px;height:1350px'
+    document.body.innerHTML = `<div class="cols"></div>
+      <header class="bar top label abs" style="left:64px;right:64px;top:64px"><span><i class="sq"></i>Boas festas</span><span class="mute">25.12.2026</span></header>
+      ${icone(330, 300, 420)}
+      <h1 class="display abs" style="left:64px;top:860px;font-size:150px">${['Feliz', 'Natal'].map((l, i) => `<span>${l}${i ? '<i class="dot"></i>' : ''}</span>`).join('')}</h1>
+      <footer class="bar bottom label abs" style="left:64px;right:64px;bottom:64px">${logo}<span class="mute">@thierrystudio.co</span></footer>`
+  } else {
+    document.body.style.cssText = 'width:1080px;height:1920px'
+    document.body.innerHTML = `<div class="cols"></div>
+      <header class="bar top label abs" style="left:64px;right:64px;top:250px"><span><i class="sq"></i>Boas festas</span><span class="mute">25.12.2026</span></header>
+      ${icone(300, 520, 480)}
+      <h1 class="display abs" style="left:64px;top:1160px;font-size:170px">${['Feliz', 'Natal'].map((l, i) => `<span>${l}${i ? '<i class="dot"></i>' : ''}</span>`).join('')}</h1>
+      <footer class="bar bottom label abs" style="left:64px;right:64px;bottom:340px">${logo}<span class="mute">@thierrystudio.co</span></footer>`
+  }
+</script>
+</body></html>
