@@ -25,6 +25,11 @@
   .div i { display: block; height: 2px; background: linear-gradient(90deg, transparent, rgba(255,106,43,.85)); }
   .div i + svg + i { background: linear-gradient(90deg, rgba(255,106,43,.85), transparent); }
   .pill { display: inline-block; background: linear-gradient(180deg, #FF8A55, #FF6A2B); color: #0D0D0D; font-weight: 800; border-radius: 14px; letter-spacing: -.01em; }
+  .impacto { font-family: Archivo, sans-serif; font-weight: 900; text-transform: uppercase; letter-spacing: -.04em; line-height: .95; }
+  .impacto .l1 { display: block; color: var(--ink); white-space: nowrap; }
+  .impacto .l2 { display: inline-block; position: relative; background: var(--accent); color: #0D0D0D; white-space: nowrap;
+    padding: .1em .26em .02em; box-shadow: .09em .09em 0 var(--ink); margin-top: .14em; }
+  .impacto .l2 i { display: inline-block; width: .19em; height: .19em; margin-left: .05em; background: #0D0D0D; }
   .handle { font-family: 'Plex Mono', monospace; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: var(--mute); }
 </style></head>
 <body>
@@ -204,7 +209,7 @@ galho(-40, H - 40, 360, H - 210 * S, .10, 44)
 galho(120, H + 20, 430, H - 90 * S, -.08, 40)
 // canto inferior direito: presente e galhos
 galho(W + 40, H - 380 * S, W - 230, H - 300 * S, .06, 42)
-presente(W - (f === 'post' ? 400 : 430), H - (f === 'post' ? 140 : 230), f === 'post' ? 340 : 380, f === 'post' ? 220 : 320)
+presente(W - (f === 'post' ? 400 : 430), H - (f === 'post' ? 110 : 170), f === 'post' ? 340 : 380, f === 'post' ? 220 : 320)
 galho(W + 40, H - 60, W - 330, H - 30, -.06, 42)
 luzes([[W - 60, H - 330 * S], [W - 170, H - 300 * S], [260, H - 120 * S], [80, H - 70 * S], [W - 380, H - 60], [W - 40, H - 140]])
 // brilhos soltos
@@ -225,19 +230,19 @@ if (f === 'story') ui.innerHTML = `
   <div class="c" style="top:330px">${icone(118)}</div>
   <div class="c feliz" style="top:478px;font-size:108px">Feliz</div>
   <div class="c natal" style="top:592px;font-size:300px">Natal</div>
-  <div class="c txt" style="top:960px;font-size:40px">${msg1}</div>
-  <div class="c div" style="top:1210px"><i style="width:250px"></i><svg width="22" height="22"><rect width="22" height="22" fill="#FF6A2B"/></svg><i style="width:250px"></i></div>
-  <div class="c txt" style="top:1268px;font-size:38px">${msg2}</div>
-  <div class="c" style="top:1392px"><span class="pill" style="font-size:44px;padding:14px 34px">a sua presença digital.</span></div>
-  <div class="c handle" style="top:1508px;font-size:21px">@thierrystudio.co · thierrystudio.com.br</div>`
+  <div class="c txt" style="top:945px;font-size:40px">${msg1}</div>
+  <div class="c div" style="top:1190px"><i style="width:250px"></i><svg width="22" height="22"><rect width="22" height="22" fill="#FF6A2B"/></svg><i style="width:250px"></i></div>
+  <div class="c txt" style="top:1236px;font-size:38px">${msg2}</div>
+  <div class="c" style="top:1368px"><div class="impacto"><span class="l1" style="font-size:64px">A sua presença</span><span class="l2" style="font-size:112px">Digital<i></i></span></div></div>
+  <div class="c handle" style="top:1592px;font-size:21px">@thierrystudio.co · thierrystudio.com.br</div>`
 else ui.innerHTML = `
   <div class="c logo" style="top:70px"><img src="../../../logos/horizontal-on-dark.svg" style="height:46px" alt="THIERRY. Studio"></div>
   <div class="c" style="top:150px">${icone(84)}</div>
   <div class="c feliz" style="top:255px;font-size:80px">Feliz</div>
   <div class="c natal" style="top:337px;font-size:220px">Natal</div>
-  <div class="c txt" style="top:612px;font-size:33px">${msg1}</div>
-  <div class="c div" style="top:820px"><i style="width:210px"></i><svg width="18" height="18"><rect width="18" height="18" fill="#FF6A2B"/></svg><i style="width:210px"></i></div>
-  <div class="c txt" style="top:866px;font-size:32px">${msg2}</div>
-  <div class="c" style="top:972px"><span class="pill" style="font-size:38px;padding:12px 30px">a sua presença digital.</span></div>`
+  <div class="c txt" style="top:598px;font-size:33px">${msg1}</div>
+  <div class="c div" style="top:800px"><i style="width:210px"></i><svg width="18" height="18"><rect width="18" height="18" fill="#FF6A2B"/></svg><i style="width:210px"></i></div>
+  <div class="c txt" style="top:840px;font-size:32px">${msg2}</div>
+  <div class="c" style="top:944px"><div class="impacto"><span class="l1" style="font-size:50px">A sua presença</span><span class="l2" style="font-size:86px">Digital<i></i></span></div></div>`
 </script>
 </body></html>
