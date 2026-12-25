@@ -59,6 +59,8 @@ button,input,textarea{font:inherit;color:inherit}
 .hcard:nth-child(2) .hf{animation-delay:-1.5s}.hcard:nth-child(3) .hf{animation-delay:-3s}.hcard:nth-child(4) .hf{animation-delay:-4.2s}.hcard:nth-child(5) .hf{animation-delay:-2.2s}
 @keyframes float{50%{translate:0 -12px}}
 .hcard img{width:100%;aspect-ratio:1200/616;object-fit:cover}
+.hcard.far{z-index:-1}
+.hcard.far .hf{filter:brightness(.92) saturate(.9);box-shadow:0 16px 34px #0d0d0d30}
 .hero-text{position:absolute;left:var(--pad);top:0;bottom:0;z-index:4;max-width:44vw;display:flex;flex-direction:column;justify-content:center;align-items:flex-start}
 .hero-title{position:relative;margin:0;font:900 clamp(52px,7.6vw,132px)/.86 Archivo,sans-serif;letter-spacing:-.035em}
 .ln{display:block;overflow:hidden;padding:.14em 0 .04em;margin-top:-.14em}.ln>span{display:block}
@@ -249,7 +251,9 @@ legend{font:600 13px 'Space Grotesk',sans-serif;color:#cfcac2;margin-bottom:10px
   .hero-meta{display:none}
   .hero-cards{top:auto;height:64svh}
   .hcard{width:calc(var(--w)*2.3)}
-  .hcard:nth-child(1),.hcard:nth-child(3){display:none}
+  .hcard:nth-child(1),.hcard:nth-child(3),.hcard:nth-child(n+8){display:none}
+  .hcard:nth-child(6){--x:-30vw!important;--y:-14vh!important}
+  .hcard:nth-child(7){--x:-28vw!important;--y:12vh!important}
   .hero-pillars{display:none}
   .mf-stage{height:auto;min-height:100svh;padding:110px 0 60px;display:flex;flex-direction:column;gap:28px}
   .mf-words{position:relative;padding:0 var(--pad)}
