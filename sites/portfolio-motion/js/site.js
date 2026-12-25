@@ -168,6 +168,21 @@ if (!hasGsap || reduce) {
     }
   })
 
+  // telas sobrevoando: deriva contínua e aleatória em cada cartão
+  document.documentElement.classList.add('motion')
+  $$('.hcard').forEach(cd => {
+    const d = +cd.dataset.d, R = gsap.utils.random
+    gsap.set(cd, { '--fx': '0px', '--fy': '0px', '--fr': '0deg', '--fs': 1 })
+    const drift = () => gsap.to(cd, {
+      '--fx': `${R(-1, 1) * (28 + 34 * d)}px`,
+      '--fy': `${R(-1, 1) * (22 + 30 * d)}px`,
+      '--fr': `${R(-6, 6)}deg`,
+      '--fs': R(0.93, 1.07),
+      duration: R(2.4, 4.2), ease: 'sine.inOut', onComplete: drift
+    })
+    gsap.delayedCall(R(0, 0.8), drift)
+  })
+
   // rodapé e nomes: letras
   const fw = $$('.fw').map(el => split(el, el.textContent))
 
@@ -179,7 +194,7 @@ if (!hasGsap || reduce) {
       const nx = e.clientX / innerWidth - 0.5, ny = e.clientY / innerHeight - 0.5
       cards.forEach(cd => {
         const d = +cd.dataset.d
-        gsap.to(cd, { '--px': `${nx * 46 * d}px`, '--py': `${ny * 32 * d}px`, duration: 1.2, ease: 'power3.out' })
+        gsap.to(cd, { '--px': `${nx * 80 * d}px`, '--py': `${ny * 56 * d}px`, duration: 1.1, ease: 'power3.out' })
       })
       gsap.to('.hero-photo', { x: nx * -14, duration: 1.4, ease: 'power3.out' })
     }
@@ -188,7 +203,7 @@ if (!hasGsap || reduce) {
     ht.to('.hero-photo', { yPercent: 12, scale: 1.06, ease: 'none' }, 0)
       .to('.hero-text', { y: -120, opacity: 0.2, ease: 'none' }, 0)
       .to('.hero-meta', { y: -60, opacity: 0, ease: 'none' }, 0)
-    cards.forEach(cd => ht.to(cd, { '--sy': `${-260 * +cd.dataset.d}px`, ease: 'none' }, 0))
+    cards.forEach((cd, k) => ht.to(cd, { '--sy': `${-340 * +cd.dataset.d}px`, '--x': `${parseFloat(cd.style.getPropertyValue('--x')) * 1.35}vw`, ease: 'none' }, 0))
 
     // manifesto: palavras saem do desfoque, foto abre e vira o fundo do "Sobre"
     const ws = $$('.mf .w'), photo = $('.mf-photo'), l1 = $('.mf-l1')
