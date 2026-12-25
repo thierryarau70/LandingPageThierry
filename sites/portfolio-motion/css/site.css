@@ -54,7 +54,8 @@ button,input,textarea{font:inherit;color:inherit}
 .hero-pw{position:absolute;left:50%;bottom:0;transform:translateX(-46%);z-index:3}
 .hero-photo{height:min(92svh,1100px);width:auto;max-width:none;filter:drop-shadow(0 30px 40px #0003);transform-origin:50% 100%}
 .hero-cards{position:absolute;inset:0;z-index:2;perspective:1200px}
-.hcard{position:absolute;left:50%;top:50%;width:var(--w);margin:0;transform:translate(-50%,-50%) translate(var(--x),var(--y)) translate3d(var(--px,0px),calc(var(--py,0px) + var(--sy,0px)),0) rotate(var(--r))}
+.hcard{position:absolute;left:50%;top:50%;width:var(--w);margin:0;transform:translate(-50%,-50%) translate(var(--x),var(--y)) translate3d(calc(var(--px,0px) + var(--fx,0px)),calc(var(--py,0px) + var(--sy,0px) + var(--fy,0px)),0) rotate(calc(var(--r) + var(--fr,0deg))) scale(var(--fs,1));will-change:transform}
+.motion .hf{animation:none}
 .hf{border-radius:12px;overflow:hidden;box-shadow:0 24px 50px #0d0d0d38;background:#ddd;animation:float 6s ease-in-out infinite}
 .hcard:nth-child(2) .hf{animation-delay:-1.5s}.hcard:nth-child(3) .hf{animation-delay:-3s}.hcard:nth-child(4) .hf{animation-delay:-4.2s}.hcard:nth-child(5) .hf{animation-delay:-2.2s}
 @keyframes float{50%{translate:0 -12px}}
