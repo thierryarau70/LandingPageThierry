@@ -2,7 +2,8 @@
 // O relógio do navegador é controlado (page.clock), então GSAP, Lenis, rolagem, CSS e vídeos
 // avançam exatamente 1/30 s por quadro: as animações são as mesmas do site, sem gravação de tela.
 //
-// Uso: NODE_PATH=$(npm root -g) node render.cjs --url http://localhost:8765/ --saida pasta-dos-quadros [--de 0 --ate 9999]
+// Uso: NODE_PATH=$(npm root -g) node render.cjs --url http://localhost:8765/ --saida pasta-dos-quadros [--formato vertical] [--de 0 --ate 9999]
+// --formato vertical: 1080×1920 para Reels, com o enquadramento de reels.css injetado só na gravação.
 const { chromium } = require('playwright')
 const fs = require('fs')
 const path = require('path')
@@ -13,7 +14,9 @@ const OUT = arg('saida', path.join(__dirname, 'quadros'))
 const FROM = +arg('de', 0), TO = +arg('ate', 1e9)
 const FPS = 30
 const BEAT = 60 / 125.02 // Kerala, mesma trilha dos vídeos anteriores
-const W = 1440, H = 810, DSF = 4 / 3 // layout de computador, saída 1920×1080
+const VERT = arg('formato', 'horizontal') === 'vertical'
+// layout de computador nos dois casos (acima de 820 px), saída 1920×1080 ou 1080×1920
+const [W, H, DSF] = VERT ? [900, 1600, 1.2] : [1440, 810, 4 / 3]
 
 const ease = {
   io3: t => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2),
@@ -27,6 +30,13 @@ const ease = {
   const b = await chromium.launch()
   const page = await b.newPage({ viewport: { width: W, height: H }, deviceScaleFactor: DSF })
   page.on('pageerror', e => console.error('erro na página:', e.message))
+  if (VERT) {
+    const extra = fs.readFileSync(path.join(__dirname, 'reels.css'), 'utf8')
+    await page.route('**/css/site.css', async r => {
+      const res = await r.fetch()
+      await r.fulfill({ response: res, body: (await res.text()) + '\n' + extra, headers: { ...res.headers(), 'content-type': 'text/css' } })
+    })
+  }
   await page.clock.install({ time: new Date('2026-12-25T12:00:00Z') })
   await page.clock.pauseAt(new Date('2026-12-25T12:00:01Z')) // relógio parado: só anda quando o script manda
   await page.goto(URL, { waitUntil: 'networkidle' })
@@ -41,7 +51,7 @@ const ease = {
     document.querySelectorAll('video').forEach(v => { v.preload = 'auto'; v.load() })
     return {
       mf: [st('mf').start, st('mf').end], works: [st('works').start, st('works').end],
-      proc: [st('process').start, st('process').end], serv: top('.services'),
+      proc: [st('process').start, st('process').end], serv: top('.services'), servH: document.querySelector('.services').offsetHeight,
       contact: top('.contact'), end: document.documentElement.scrollHeight - innerHeight
     }
   })
@@ -55,9 +65,9 @@ const ease = {
     { t0: B(12), t1: B(20), y0: 0, y1: mfMid, e: 'io3', pre: 0 }, // saída da abertura, manifesto sai do desfoque
     { t0: B(20), t1: B(28), y0: mfMid, y1: m.mf[1] - 40, e: 'io3', pre: 0 }, // foto abre e vira o "Sobre mim"
     { t0: B(28), t1: B(52), y0: m.works[0], y1: m.works[1], e: 'ioS', pre: 1.2 }, // galeria 3D
-    { t0: B(52), t1: B(60), y0: m.serv - H * 0.55, y1: m.serv + H * 1.05, e: 'out3', pre: 0.9 }, // o que faço
+    { t0: B(52), t1: B(60), y0: m.serv - H * (VERT ? 0.3 : 0.55), y1: VERT ? m.serv + m.servH - H * 1.1 : m.serv + H * 1.05, e: VERT ? 'io3' : 'out3', pre: 0.9 }, // o que faço
     { t0: B(60), t1: B(68), y0: m.proc[0], y1: m.proc[1], e: 'io3', pre: 0.9 }, // processo
-    { t0: B(68), t1: B(76), y0: m.contact - H * 0.2, y1: m.end, e: 'io3', pre: 0.9 }, // contato → rodapé
+    { t0: B(68), t1: B(76), y0: m.contact - H * (VERT ? 0.05 : 0.2), y1: m.end, e: 'io3', pre: 0.9 }, // contato → rodapé
     { t0: B(76), t1: B(80), y0: m.end, y1: m.end, e: 'lin', pre: 0 } // assinatura parada
   ]
   const TOTAL = scenes.at(-1).t1
