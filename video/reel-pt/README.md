@@ -38,11 +38,11 @@ O que é da marca da referência foi trocado pelo THIERRY. Studio: cores Carbon,
 ```bash
 cd video/reel-pt
 NODE_PATH=$(npm root -g) node render.cjs --quadros f:0,57,120,250 --dir /tmp/reel   # conferir quadros (folha.jpg)
-./trilha.sh "caminho/Zak Azoury - That's You.mp3" /tmp/trilha.wav
+./trilha.sh "caminho/Zak Azoury - Circe.mp3" /tmp/trilha.wav
 NODE_PATH=$(npm root -g) node render.cjs --trilha /tmp/trilha.wav --af "anull" --saida ../out/reel-pt/thierry-studio-reel-pt-identico.mp4
 ```
 
-A trilha ("That's You", Zak Azoury) foi enviada pelo Thierry e não está no repositório. A referência usa a música acelerada √2 vezes e cortada em três trechos; o `trilha.sh` monta exatamente esses cortes (os tempos estão comentados no arquivo).
+A trilha ("Circe", Zak Azoury) foi enviada pelo Thierry e não está no repositório. A referência usa a música desde o início, na velocidade normal, entrando 0,07 s depois do primeiro quadro e com um fade de 25,8 s a 30 s; o `trilha.sh` monta exatamente isso. Conferido contra o áudio da referência: mesmo tempo (atraso zero) e 98% de correlação.
 
 Versão 1: `node render.cjs --pagina versao-1.html --trilha caminho/kerala.mp3 --inicio 14.978 --saida ...` (Bonobo, "Kerala", também enviada pelo Thierry).
 
