@@ -5,6 +5,7 @@
 //   NODE_PATH=$(npm root -g) node render.cjs --quadros f:12,40,88       -> quadros específicos (número do quadro)
 //   NODE_PATH=$(npm root -g) node render.cjs --trilha musica.mp3 --inicio 14.978 --saida reel.mp4
 //   --pagina versao-1.html  -> usa outra página (padrão: index.html)
+//   --vertical              -> versão vertical 1080×1920 (index.html?v=1)
 //   --af '...'              -> cadeia de filtros de áudio do ffmpeg no lugar do fade padrão
 const { chromium } = require('playwright')
 const { execFileSync } = require('child_process')
@@ -17,9 +18,10 @@ fs.mkdirSync(OUT, { recursive: true })
 
 ;(async () => {
   const browser = await chromium.launch()
-  const page = await browser.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 })
+  const VERT = process.argv.includes('--vertical'), VW = VERT ? 1080 : 1920, VH = VERT ? 1920 : 1080
+  const page = await browser.newPage({ viewport: { width: VW, height: VH }, deviceScaleFactor: 1 })
   page.on('pageerror', e => console.error('erro na página:', e.message))
-  await page.goto('file://' + path.join(__dirname, arg('pagina', 'index.html')))
+  await page.goto('file://' + path.join(__dirname, arg('pagina', 'index.html')) + (VERT ? '?v=1' : ''))
   await page.evaluate(async () => {
     await Promise.all(['900 100px Archivo', '500 30px "Space Grotesk"', '300 30px "Space Grotesk"', '600 30px "Space Grotesk"', '700 30px "Space Grotesk"',
       '500 20px "Plex Mono"', '400 100px "Great Vibes"', '600 60px Caveat', '700 60px Caveat'].map(f => document.fonts.load(f)))
@@ -37,10 +39,10 @@ fs.mkdirSync(OUT, { recursive: true })
       await page.evaluate(t => window.setTime(t), t)
       const f = path.join(OUT, `q_${t.toFixed(2)}.jpg`); await page.screenshot({ path: f, type: 'jpeg', quality: 85 }); files.push(f)
     }
-    const cols = 4, rows = Math.ceil(files.length / cols)
+    const cols = VERT ? 6 : 4, rows = Math.ceil(files.length / cols), tw = VERT ? 270 : 480, th = VERT ? 480 : 270
     execFileSync('ffmpeg', ['-v', 'error', '-y', ...files.flatMap(f => ['-i', f]), '-filter_complex',
-      files.map((_, i) => `[${i}]scale=480:270[v${i}]`).join(';') + ';' + files.map((_, i) => `[v${i}]`).join('') +
-      `xstack=inputs=${files.length}:layout=${files.map((_, i) => `${(i % cols) * 480}_${Math.floor(i / cols) * 270}`).join('|')}:fill=white`, '-frames:v', '1', path.join(OUT, 'folha.jpg')])
+      files.map((_, i) => `[${i}]scale=${tw}:${th}[v${i}]`).join(';') + ';' + files.map((_, i) => `[v${i}]`).join('') +
+      `xstack=inputs=${files.length}:layout=${files.map((_, i) => `${(i % cols) * tw}_${Math.floor(i / cols) * th}`).join('|')}:fill=white`, '-frames:v', '1', path.join(OUT, 'folha.jpg')])
     console.log('folha', path.join(OUT, 'folha.jpg'), rows, 'linhas')
     await browser.close(); return
   }

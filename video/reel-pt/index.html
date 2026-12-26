@@ -77,9 +77,9 @@ body { font-family: Manrope, sans-serif; -webkit-font-smoothing: antialiased; }
 <!-- C · 19–40 campo com janelas -->
 <section class="sc" id="C">
   <img class="pic" id="C_bg" src="assets/arte/trigal.jpg">
-  <div class="full" style="background: radial-gradient(60% 50% at 30% 10%, #fff8 0, #0000 60%)"></div>
-  <div class="abs" id="C_l" style="left: 150px; top: 520px; color: #fff; font: italic 400 40px Manrope; text-shadow: 0 2px 20px #0006">Port</div>
-  <div class="abs" id="C_r" style="right: 150px; top: 520px; color: #fff; font: italic 400 40px Manrope; text-shadow: 0 2px 20px #0006">fólio</div>
+  <div class="full" id="C_ov" style="background: radial-gradient(60% 50% at 30% 10%, #fff8 0, #0000 60%)"></div>
+  <div class="abs edge" id="C_l" style="left: 150px; top: 520px; color: #fff; font: italic 400 40px Manrope; text-shadow: 0 2px 20px #0006">Port</div>
+  <div class="abs edge" id="C_r" style="right: 150px; top: 520px; color: #fff; font: italic 400 40px Manrope; text-shadow: 0 2px 20px #0006">fólio</div>
   <div class="full" id="C_st" style="perspective: 1400px"></div>
 </section>
 
@@ -110,12 +110,12 @@ body { font-family: Manrope, sans-serif; -webkit-font-smoothing: antialiased; }
 <!-- G · 92–109 pergunta -->
 <section class="sc" id="G" style="background: #141414">
   <div class="hud" style="left: 40px; top: 34px">Desenvolvedor</div>
-  <div class="abs" style="left: 956px; top: 38px; width: 8px; height: 8px; background: var(--s)"></div>
+  <div class="abs edge" style="left: 956px; top: 38px; width: 8px; height: 8px; background: var(--s)"></div>
   <div class="hud" style="right: 40px; top: 34px">THIERRY. Studio</div>
   <div class="hud" style="left: 40px; bottom: 30px">THIERRY.</div>
   <div class="hud" style="right: 40px; bottom: 30px">Portfólio 2026</div>
-  <div class="abs" style="left: 890px; bottom: 37px; width: 140px; height: 2px; background: #2d2d2d"></div>
-  <div class="abs" id="G_pd" style="bottom: 34px; width: 8px; height: 8px; background: var(--s)"></div>
+  <div class="abs edge" style="left: 890px; bottom: 37px; width: 140px; height: 2px; background: #2d2d2d"></div>
+  <div class="abs edge" id="G_pd" style="bottom: 34px; width: 8px; height: 8px; background: var(--s)"></div>
   <div class="full" id="G_z" style="transform: scale(1.5)">
   <div class="pill" style="top: 365px">Sites <span>+</span><small>01</small></div>
   <div class="pill" style="top: 418px">Sistemas <span>+</span><small>02</small></div>
@@ -137,7 +137,7 @@ body { font-family: Manrope, sans-serif; -webkit-font-smoothing: antialiased; }
   <div class="abs" id="H_sq" style="left: 960px; top: 540px; width: 76px; height: 76px; margin: -38px 0 0 -38px; background: var(--s)"></div>
   <div class="paren" id="H_p1" style="font-size: 110px">(</div><div class="paren" id="H_p2" style="font-size: 110px">)</div>
   </div>
-  <div class="abs" id="H_sm" style="left: -40px; top: 860px; width: 300px; height: 90px; border-radius: 40% 60% 50% 50%; background: var(--s); filter: blur(1px)"></div>
+  <div class="abs edge" id="H_sm" style="left: -40px; top: 860px; width: 300px; height: 90px; border-radius: 40% 60% 50% 50%; background: var(--s); filter: blur(1px)"></div>
 </section>
 
 <!-- I · 115–126 túnel -->
@@ -198,8 +198,8 @@ body { font-family: Manrope, sans-serif; -webkit-font-smoothing: antialiased; }
   <div class="av" id="N_av"><img src="../../sites/portfolio-motion/assets/fotos/thierry-recorte.webp"></div>
   <div class="abs" id="N_n" style="width: 50px; height: 50px; border-radius: 50%; background: #151515; color: #fff; display: grid; place-items: center; font: 700 24px Manrope; border: 4px solid #fff">1</div>
   <div class="abs" id="N_ty" style="left: 0; right: 0; text-align: center; font: 500 18px 'Plex Mono'; color: #6b3417; letter-spacing: .06em; white-space: pre"></div>
-  <div class="badge" id="N_b1" style="left: 60px; top: 40px; background: #151515; color: var(--s)">&lt;/&gt;</div>
-  <div class="badge" id="N_b2" style="right: 80px; bottom: 110px; background: var(--s); color: #151515">IA</div>
+  <div class="badge edge" id="N_b1" style="left: 60px; top: 40px; background: #151515; color: var(--s)">&lt;/&gt;</div>
+  <div class="badge edge" id="N_b2" style="right: 80px; bottom: 110px; background: var(--s); color: #151515">IA</div>
   <canvas class="full" id="N_px" width="1920" height="1080"></canvas>
 </section>
 
@@ -278,8 +278,9 @@ body { font-family: Manrope, sans-serif; -webkit-font-smoothing: antialiased; }
         <div class="abs" id="W_cover" style="inset: 0; border-radius: 6px 14px 14px 6px; background: var(--p); box-shadow: 0 14px 30px #0004; transform-origin: 0 50%; overflow: hidden; backface-visibility: hidden">
           <div class="abs" style="left: 40px; top: 36px; font: 900 76px/1 Archivo; letter-spacing: -.04em; color: #111">THIERRY<span class="dot"></span></div>
           <div class="abs" style="left: 44px; top: 120px; font: 500 16px 'Plex Mono'; color: #555; letter-spacing: .06em; text-transform: uppercase">Ideias, rascunhos e código</div>
-          <div class="abs" style="left: 90px; top: 200px; width: 360px; height: 360px; border-radius: 50%; background: var(--s)"></div>
-          <img class="abs" src="../../sites/portfolio-motion/assets/fotos/thierry-recorte.webp" style="left: 140px; top: 170px; width: 270px">
+          <div class="abs" id="W_ccirc" style="left: 90px; top: 200px; width: 360px; height: 360px; border-radius: 50%; background: var(--s)"></div>
+          <img class="abs" id="W_cimg" src="../../sites/portfolio-motion/assets/fotos/thierry-recorte.webp" style="left: 140px; top: 170px; width: 270px">
+          <div class="abs" id="W_cph" style="display: none; left: 56px; top: 176px; width: 400px; height: 420px; background: #fff; padding: 12px 12px 40px; box-shadow: 0 6px 16px #0003; transform: rotate(-2deg)"><img src="assets/fotos/thierry-mesa.jpg" style="width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; display: block"></div>
           <div class="abs" style="left: 0; top: 0; bottom: 0; width: 26px; background: repeating-linear-gradient(#0000 0 18px, #333 18px 30px)"></div>
         </div>
       </div>
@@ -291,7 +292,7 @@ body { font-family: Manrope, sans-serif; -webkit-font-smoothing: antialiased; }
         <div class="hand" style="left: 60px; top: 60px; font: 600 66px/1.02 Caveat"><span id="Y_q1">Não tenha medo de</span><br><span id="Y_q2">descobrir o que</span><br><span id="Y_q3">funciona pra você.</span></div>
         <div class="hand" style="left: 330px; top: 290px; font: 700 60px Caveat; color: var(--s)">— Thierry</div>
         <svg class="abs" style="left: 320px; top: 352px" width="240" height="30"><path id="Y_sigu" d="M5 18 C 80 8, 160 6, 230 14" fill="none" stroke="#ff6a2b" stroke-width="5" stroke-linecap="round"/></svg>
-        <img class="abs" src="../../sites/portfolio-motion/assets/fotos/thierry-recorte.webp" style="left: 250px; top: 400px; height: 600px; filter: grayscale(1) contrast(1.5) brightness(1.1); mix-blend-mode: multiply">
+        <img class="abs" id="Y_img" src="../../sites/portfolio-motion/assets/fotos/thierry-recorte.webp" style="left: 250px; top: 400px; height: 600px; filter: grayscale(1) contrast(1.5) brightness(1.1); mix-blend-mode: multiply">
         <div class="abs" id="Y_chk" style="left: 0; top: 0; width: 800px; height: 1000px; background: #fbfaf7; padding: 60px">
           <div class="hand" style="position: static; font: 700 56px Caveat">Checklist</div>
           <div class="hand" style="position: static; font: 600 46px/1.6 Caveat; margin-top: 20px">☑ briefing<br>☑ wireframe<br>☑ design<br>☑ código<br>☐ testes<br>☐ no ar</div>
@@ -325,7 +326,11 @@ body { font-family: Manrope, sans-serif; -webkit-font-smoothing: antialiased; }
 <div id="grain"></div>
 
 <script>
-const FPS = 12, W = 1920, H = 1080, TOTAL = 366
+const FPS = 12, TOTAL = 366
+// ?v -> versão vertical (1080×1920). Cada cena tem um palco de 1920×1080 centralizado numa área VW×VH,
+// reduzida por SS para caber na tela. Fundos e transições (classe fb) ocupam a área inteira.
+const VERT = new URLSearchParams(location.search).has('v')
+const SS = VERT ? 0.8 : 1, W = VERT ? 1350 : 1920, H = VERT ? 2400 : 1080, OX = (W - 1920) / 2, OY = (H - 1080) / 2
 const $ = s => document.querySelector(s)
 const cl = x => Math.max(0, Math.min(1, x))
 const lerp = (a, b, t) => a + (b - a) * t
@@ -341,6 +346,53 @@ const IM = Object.fromEntries(PROJ.map(n => [n, img(PJ(n))]))
 const BRONZ = img('assets/arte/bronzino.jpg')
 const set = (el, o) => Object.assign(el.style, o)
 const show = (el, on) => { el.style.display = on ? 'block' : 'none' }
+{
+  const FB = ['#A_ped', '#A_soc', '#A_fire', '#A_circ', '#C_bg', '#C_ov', '#F_ven', '#F_tie', '#F_ari', '#F_eye', '#H_b', '#L_lime', '#L_px', '#M_bg', '#M_px', '#N_bg', '#N_sw', '#N_lv', '#U_w', '#W_sw']
+  FB.forEach(q => document.querySelector(q).classList.add('fb'))
+  // camadas que cobrem o palco continuam por cima dele
+  for (const [q, z] of [['#A_circ', 3], ['#L_lime', 3], ['#M_px', 20], ['#W_sw', 20]]) document.querySelector(q).style.zIndex = z
+  if (VERT) { set(document.documentElement, { width: '1080px', height: '1920px' }); set(document.body, { width: '1080px', height: '1920px' }) }
+  document.querySelectorAll('.sc').forEach(sc => {
+    set(sc, { width: W + 'px', height: H + 'px', transform: `scale(${SS})`, transformOrigin: '0 0' })
+    const st = document.createElement('div'); set(st, { position: 'absolute', left: OX + 'px', top: OY + 'px', width: '1920px', height: '1080px' })
+    ;[...sc.children].forEach(el => { if (!el.classList.contains('fb')) st.appendChild(el) }); sc.appendChild(st)
+    // rótulos e peças presas às bordas continuam nas bordas da tela
+    st.querySelectorAll(':scope > .hud, :scope > .edge').forEach(el => {
+      for (const [k, o] of [['left', OX], ['right', OX], ['top', OY], ['bottom', OY]]) { const v = parseFloat(el.style[k]); if (!isNaN(v) && v <= (k === 'top' || k === 'bottom' ? 120 : 160)) el.style[k] = v - o + 'px' }
+    })
+  })
+  document.querySelectorAll('canvas.fb').forEach(c => { c.width = W; c.height = H })
+  if (VERT) {
+    $('#A_circ').style.webkitMaskImage = 'radial-gradient(circle 560px at 50% 50%, #0000 99%, #000 100%)'
+    $('#A_fire').setAttribute('viewBox', `0 0 ${W} ${H}`); $('#A_fire').querySelectorAll('rect').forEach(r => { r.setAttribute('width', W); r.setAttribute('height', H) })
+    // textos pequenos ficam maiores no celular
+    $('#A_lbl').style.fontSize = '34px'; $('#B_t').style.fontSize = '46px'; $('#B_t').style.top = '510px'
+    for (const q of ['#C_l', '#C_r']) set($(q), { fontSize: '64px', top: '500px' })
+    set($('#D_r'), { transform: 'scale(1.7)', transformOrigin: '960px 540px' })
+    $('#G_z').style.transform = 'scale(2)'
+    set($('#Q_phw'), { transform: 'scale(1.45)', transformOrigin: '960px 560px' })
+    // caderno final: páginas uma embaixo da outra
+    { const [pl, pr, sp] = $('#W_spread').children; set($('#W_spread'), { left: '560px', top: '40px', width: '800px', height: '2000px' })
+      set(pr, { left: 0, top: '1000px' }); set(sp, { left: '20px', top: '984px', width: '760px', height: '32px', background: 'radial-gradient(circle at 50% 50%, #3b3b3b 0 7px, #0000 8px) 0 0/40px 32px' })
+      $('#W_foot').style.top = '2080px' }
+    $('#N_av').firstChild.src = 'assets/fotos/thierry-avatar.jpg'
+    show($('#W_ccirc'), false); show($('#W_cimg'), false); show($('#W_cph'), true)
+    set($('#Y_img'), { left: '40px', top: '560px', height: 'auto', width: '720px', webkitMaskImage: 'linear-gradient(#000 80%, #0000)' }); $('#Y_img').src = 'assets/fotos/thierry-mesa-recorte.webp'
+    $('#W').style.background = 'linear-gradient(120deg, #f4f4f2, #e6e6e3)'
+    // mais papéis na mesa, acima e abaixo do que aparece no horizontal
+    const ex = document.createElement('div'); ex.className = 'abs'; ex.id = 'W_ex'; ex.innerHTML = `
+      <div class="abs" style="left:-120px;top:-820px;width:640px;height:440px;background:#fff;transform:rotate(5deg);box-shadow:0 6px 18px #0002;padding:30px"><div class="hand" style="position:relative;font:700 46px Caveat">Briefing</div><div class="hand" style="position:relative;font:600 34px/1.5 Caveat;margin-top:16px">— o que o cliente quer?<br>— quem vai usar?<br>— prazo</div></div>
+      <div class="abs" style="left:760px;top:-700px;width:560px;height:400px;background:#fff;transform:rotate(-4deg);box-shadow:0 6px 18px #0002;padding:30px"><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px"><i style="height:120px;border:2px solid #aaa"></i><i style="height:120px;border:2px solid #aaa"></i><i style="height:120px;border:2px solid #ff6a2b"></i><i style="height:120px;border:2px solid #aaa"></i><i style="height:120px;border:2px solid #aaa"></i><i style="height:120px;border:2px solid #aaa"></i></div></div>
+      <div class="abs" style="left:1380px;top:-760px;width:180px;height:180px;background:#f3e98a;transform:rotate(-6deg);box-shadow:0 6px 12px #0002;display:grid;place-items:center;text-align:center"><span class="hand" style="position:static;font:700 40px/1 Caveat">deploy<br>sexta?</span></div>
+      <div class="abs" style="left:0px;top:2060px;width:700px;height:420px;background:#fff;transform:rotate(-3deg);box-shadow:0 6px 18px #0002;padding:30px"><div class="hand" style="position:relative;font:700 44px Caveat">Paleta</div><div style="display:flex;gap:18px;margin-top:30px"><i style="width:110px;height:110px;background:#0d0d0d"></i><i style="width:110px;height:110px;background:#f3f0ea;border:2px solid #ccc"></i><i style="width:110px;height:110px;background:#ff6a2b"></i><i style="width:110px;height:110px;background:#a1a1a1"></i></div></div>
+      <div class="abs" style="left:900px;top:2120px;width:600px;height:400px;background:#fff;transform:rotate(4deg);box-shadow:0 6px 18px #0002;padding:30px"><svg viewBox="0 0 540 320" style="width:100%"><path d="M10 300 C 200 300, 300 40, 530 30" fill="none" stroke="#ff6a2b" stroke-width="4"/><path d="M10 300 L530 30" fill="none" stroke="#bbb" stroke-width="2" stroke-dasharray="6 8"/></svg></div>
+      <div class="abs" style="left:1560px;top:2000px;width:420px;height:22px;border-radius:4px;background:linear-gradient(90deg,#4a5aa8 0 88%,#e8b48a 88% 96%,#333 96%);transform:rotate(-30deg);box-shadow:0 6px 10px #0002"></div>`
+    $('#W_cam').insertBefore(ex, $('#W_cam').firstChild)
+    // faixas extras de projetos na cena do nome
+    for (const [id, top, list] of [['L_r0', -180, [...PROJ].reverse()], ['L_r3', 1100, PROJ]]) { const d = document.createElement('div'); d.id = id; d.className = 'abs'; set(d, { left: 0, top: top + 'px', height: '160px', display: 'flex', gap: '10px' })
+      for (let k = 0; k < 3; k++) list.forEach(n => { const i = document.createElement('img'); i.src = PJ(n); set(i, { height: '160px', width: '300px', objectFit: 'cover', borderRadius: '4px' }); d.appendChild(i) }); $('#L_r1').parentNode.insertBefore(d, $('#L_r1')) }
+  }
+}
 
 function focus(im, fx, fy, z, ox = 0, oy = 0) {
   const w0 = im.naturalWidth, h0 = im.naturalHeight, s = Math.max(W / w0, H / h0) * z, w = w0 * s, h = h0 * s
@@ -350,7 +402,7 @@ function focus(im, fx, fy, z, ox = 0, oy = 0) {
   return [x, y]
 }
 const cur = $('#cur')
-const cursor = (x, y, down = 0) => { cur.style.display = 'block'; cur.style.transform = `translate(${x}px,${y}px) scale(${1 - down * .2})` }
+const cursor = (x, y, down = 0) => { cur.style.display = 'block'; cur.style.transform = `translate(${(x + OX) * SS}px,${(y + OY) * SS}px) scale(${SS * (1 - down * .2)})` }
 function mosaic(cv, im, b, sx = 0, sy = 0, sw = im.naturalWidth, sh = im.naturalHeight) {
   const g = cv.getContext('2d'), w = cv.width, h = cv.height
   if (b <= 1) { g.imageSmoothingEnabled = true; g.drawImage(im, sx, sy, sw, sh, 0, 0, w, h); return }
@@ -364,18 +416,18 @@ function eyeMosaic(cv, p, k) {
   mosaic(cv, BRONZ, 1, sx, sy, sw, sh)
   const t = eyeMosaic.t || (eyeMosaic.t = document.createElement('canvas')); t.width = W; t.height = H; mosaic(t, BRONZ, 24, sx, sy, sw, sh)
   const g = cv.getContext('2d'), b = 24
-  for (let y = 0; y < H / b; y++) for (let x = 0; x < W / b; x++) { const d = Math.hypot((x * b - 960) / 960, (y * b - 470) / 540)
+  for (let y = 0; y < H / b; y++) for (let x = 0; x < W / b; x++) { const d = Math.hypot((x * b - W / 2) / 960, (y * b - H * .435) / 540)
     if (rnd(x * 97 + y * 13 + k) * 1.3 < p * d * 1.6) g.drawImage(t, x * b, y * b, b, b, x * b, y * b, b, b) }
 }
 function pix(cv, p, cols, size = 60, seed = 0, inv = false) {
-  const g = cv.getContext('2d'); g.clearRect(0, 0, W, H)
+  const g = cv.getContext('2d'); g.clearRect(0, 0, 1e4, 1e4)
   for (let y = 0; y < H / size; y++) for (let x = 0; x < W / size; x++) {
     const i = y * 64 + x + seed, th0 = rnd(i) * .35 + (x / (W / size)) * .65, th = inv ? 1 - th0 : th0
     if (th < p) { g.fillStyle = cols[Math.floor(rnd(i + 17) * cols.length)]; g.fillRect(x * size, y * size, size, size) }
   }
 }
 function ribbon(cv, cx, cy, rx, ry, turns, prog, phase, w, col1, col2, clear = true) {
-  const g = cv.getContext('2d'); if (clear) g.clearRect(0, 0, W, H)
+  const g = cv.getContext('2d'); if (clear) g.clearRect(0, 0, 1e4, 1e4)
   const N = 260, pts = []
   for (let i = 0; i <= N; i++) { const u = i / N; if (u > prog) break
     const a = phase + u * turns * Math.PI * 2
@@ -431,21 +483,21 @@ const SC = [
     const lb = $('#A_lbl'); show(lb, f >= 3 && f <= 11); lb.textContent = f < 5 ? 'Portfólio' : 'Portfólio THIERRY.'
     for (const [id, x, y, a] of [['#A_c1', 330, 300, 3], ['#A_c2', 1440, 760, 9]]) { show($(id), f >= 5 && f <= 11); set($(id), { left: x + f * 4 + 'px', top: y + 'px' }); $(id).textContent = `x: ${Math.round(700 + rnd(f + a) * 900)}  y: ${Math.round(200 + rnd(f * 3 + a) * 600)}` }
     const el = $('#A_ell'); show(el, f >= 5 && f <= 11); set(el, { width: '1100px', height: '520px', marginLeft: '-550px', marginTop: '-260px', transform: `rotate(${-8 + f}deg)` })
-    if (f === 12) $('#A_circ').style.webkitMaskImage = 'radial-gradient(circle 560px at 960px 540px, #0000 99%, #000 100%)'
+    if (f === 12) $('#A_circ').style.webkitMaskImage = 'radial-gradient(circle 560px at 50% 50%, #0000 99%, #000 100%)'
   }],
   ['B', 13, 19, (f, l) => {
-    const sq = l === 0 ? 34 : 13
+    const sq = (l === 0 ? 34 : 13) * (VERT ? 1.9 : 1)
     $('#B_t').innerHTML = `${l === 0 ? 'Port' : 'Portfólio'}<span style="display:inline-block;width:${sq}px;height:${sq}px;background:var(--s);margin:0 ${l === 0 ? 22 : 14}px;vertical-align:${l === 0 ? -8 : 1}px"></span>` +
       (l === 1 ? '<span style="font-size:11px;vertical-align:super">2</span>' : l >= 2 ? '2026' : '')
   }],
   ['C', 19, 41, (f, l) => {
-    focus($('#C_bg'), .5, .42, lerp(1.12, 1.2, l / 22))
+    focus($('#C_bg'), .5, VERT ? .56 : .42, lerp(1.12, 1.2, l / 22) * (VERT ? 1.08 : 1))
     show($('#C_l'), l >= 2); show($('#C_r'), l >= 2)
     ;[...$('#C_st').children].forEach((el, i) => {
       const [n, x, y, z, , ry] = WINS[i], k = l - i * .6
       if (k < 0) { el.style.display = 'none'; return } el.style.display = 'block'
       const p = E.o5(cl(k / 5)), swap = i >= 7 ? 0 : P(l, 13 + i * .6, 6) * (i % 2 ? 1 : -1)
-      el.style.transform = `translate3d(${x + swap * 520}px,${y - l * 4 + (1 - p) * 120}px,${lerp(-1800, z + l * 14, p)}px) rotateY(${ry + Math.sin(l * .35 + i) * 6}deg) rotateX(${Math.cos(l * .3 + i) * 5}deg)`
+      el.style.transform = `translate3d(${x * (VERT ? .8 : 1) + swap * 520}px,${y * (VERT ? 2.1 : 1) - l * 4 + (1 - p) * 120}px,${lerp(-1800, z + l * 14, p)}px) rotateY(${ry + Math.sin(l * .35 + i) * 6}deg) rotateX(${Math.cos(l * .3 + i) * 5}deg)`
       mosaic(el.firstChild, IM[n], k < 3 ? [24, 12, 6][Math.floor(k)] : 1)
     })
   }],
@@ -471,7 +523,7 @@ const SC = [
     const ven = $('#F_ven'), tie = $('#F_tie'), ari = $('#F_ari'), eye = $('#F_eye')
     show(ven, f <= 74); show(tie, f >= 75 && f <= 82); show(ari, f >= 83 && f <= 87); show(eye, f >= 88)
     if (f <= 71) focus(ven, .2, .27, lerp(4.2, 4.0, (f - 68) / 3))
-    if (f === 72) focus(ven, .45, .3, 1.8)
+    if (f === 72) VERT ? focus(ven, .36, .22, 2.3) : focus(ven, .45, .3, 1.8)
     if (f === 73 || f === 74) focus(ven, .55, .24, lerp(5.4, 5.2, f - 73))
     tie.className = 'pic' + (f === 75 ? ' glitch-blue' : f === 78 ? ' glitch-pink' : f >= 81 ? ' tint-blue' : '')
     if (f === 75) { const [x, y] = focus(tie, .5, .45, 2.4); tie.style.transform = `translate(${x + parseFloat(tie.style.width)}px,${y}px) scaleX(-1)` }
@@ -499,7 +551,7 @@ const SC = [
   ['H', 110, 115, (f, l) => {
     set($('#H_sq'), { transform: `rotate(${[0, 0, 45, 0, 0][l]}deg) scale(${[1, .9, .8, .8, .75][l]})`, background: l === 3 ? 'transparent' : '#ff6a2b', border: l >= 3 ? '5px solid #ff6a2b' : 'none' })
     set($('#H_p1'), { transform: `translate(${[870, 862, 855, 857, 862][l]}px, 474px)` }); set($('#H_p2'), { transform: `translate(${[1015, 1022, 1030, 1028, 1022][l]}px, 474px)` })
-    ;[...$('#H_b').children].forEach((b, i) => { const r = 40 + rnd(i) * 130; set(b, { width: r + 'px', height: r + 'px', left: 100 + rnd(i + 3) * 1700 + 'px', top: 80 + rnd(i + 7) * 900 - l * (6 + rnd(i) * 10) + 'px' }) })
+    ;[...$('#H_b').children].forEach((b, i) => { const r = 40 + rnd(i) * 130; set(b, { width: r + 'px', height: r + 'px', left: 100 + rnd(i + 3) * (W - 220) + 'px', top: 80 + rnd(i + 7) * (H - 180) - l * (6 + rnd(i) * 10) + 'px' }) })
     show($('#H_sm'), l >= 3); $('#H_sm').style.transform = `scaleX(${l === 3 ? .6 : 1})`
   }],
   ['I', 115, 127, (f, l) => {
@@ -520,7 +572,7 @@ const SC = [
     $('#J_t').textContent = l < 3 ? '' : typed('Você encontrou um.', (l - 2) / 2)
     if (l <= 12) cursor([1000, 990, 960, 900, 860, 820, 800, 790, 780, 760, 740, 900, 1000][l], [330, 480, 480, 520, 540, 560, 580, 600, 620, 640, 660, 900, 1000][l], l === 3 ? 1 : 0)
     const px = $('#J_px'); show(px, l >= 6 && l <= 11)
-    if (l >= 6 && l <= 11) { const g = px.getContext('2d'); g.clearRect(0, 0, W, H); for (let i = 0; i < 90; i++) { const a = rnd(i + l * 7) * Math.PI * 2, r = 220 + rnd(i * 3) * 160, s = 6 + rnd(i + 9) * 18
+    if (l >= 6 && l <= 11) { const g = px.getContext('2d'); g.clearRect(0, 0, 1e4, 1e4); for (let i = 0; i < 90; i++) { const a = rnd(i + l * 7) * Math.PI * 2, r = 220 + rnd(i * 3) * 160, s = 6 + rnd(i + 9) * 18
       g.fillStyle = rnd(i + 2) < .5 ? '#ff6a2b' : '#ffb48a'; g.fillRect(760 + Math.cos(a) * r * .6 - (l - 6) * 30, 500 + Math.sin(a) * r, s, s) } }
     show($('#J_wipe'), false)
   }],
@@ -529,6 +581,7 @@ const SC = [
     const r1 = $('#L_r1'), r2 = $('#L_r2'); r1.style.zIndex = r2.style.zIndex = 5
     r1.style.transform = `translate(${-300 - l * 34}px,${l <= 5 ? (l < 3 ? -170 : -170 + (l - 2) * 57) : 0}px)`
     r2.style.transform = `translate(${-2400 + l * 34}px,${l <= 5 ? (l < 3 ? 170 : 170 - (l - 2) * 57) : 0}px)`
+    if (VERT) { $('#L_r0').style.transform = `translate(${-900 + l * 30}px,${l <= 5 ? (l < 3 ? -400 : -400 + (l - 2) * 134) : 0}px)`; $('#L_r3').style.transform = `translate(${-1500 - l * 30}px,${l <= 5 ? (l < 3 ? 400 : 400 - (l - 2) * 134) : 0}px)`; $('#L_r0').style.zIndex = $('#L_r3').style.zIndex = 5 }
     const n = l <= 5 ? Math.max(0, l - 2) : Math.min(7, 3 + (l - 6) * 2), nm = $('#L_n')
     nm.innerHTML = 'THIERRY'.slice(0, n) + (n >= 7 ? '<span class="dot"></span>' : ''); nm.style.zIndex = 6; nm.style.textShadow = l <= 5 ? '0 6px 0 #c94511' : 'none'
     const px = $('#L_px'); show(px, l >= 15); px.style.zIndex = 7; if (l >= 15) pix(px, [.2, .45, .7, .9, 1.01][l - 15], ['#ff6a2b', '#f3f0ea', '#0d0d0d', '#ff6a2b'], 54, 3)
@@ -536,12 +589,12 @@ const SC = [
   ['M', 162, 189, (f, l) => {
     focus($('#M_bg'), .5, .55, lerp(1.25, 1.42, l / 26))
     const px = $('#M_px'); show(px, l <= 5); if (l <= 5) pix(px, [.8, .55, .36, .2, .08, 0][l], ['#ff6a2b', '#f3f0ea', '#0d0d0d', '#ff6a2b'], 54, 3, true)
-    const rb = $('#M_rib'); show(rb, l >= 14); if (l >= 14) ribbon(rb, 960, 560, 600, 330, 2.2, cl((l - 13) / 6), l * .45, 78, '#ff6a2b', '#ffb48a')
+    const rb = $('#M_rib'); show(rb, l >= 14); if (l >= 14) ribbon(rb, 960, 560, 600, VERT ? 640 : 330, 2.2, cl((l - 13) / 6), l * .45, 78, '#ff6a2b', '#ffb48a')
     ;[...$('#M_ui').children].forEach((d, i) => { show(d, l === 26); set(d, { left: 200 + rnd(i) * 1300 + 'px', top: 100 + rnd(i + 4) * 700 + 'px', width: 120 + rnd(i + 8) * 300 + 'px', height: 60 + rnd(i + 2) * 200 + 'px' }) })
   }],
   ['N', 189, 220, (f, l) => {
     const av = $('#N_av'), bar = $('#N_bar'), lv = $('#N_lv'), n = $('#N_n'), typ = $('#N_ty'), avImg = av.firstChild, B1 = $('#N_b1'), B2 = $('#N_b2'), bt = $('#N_bt')
-    const face = (D) => { const s = D / 380; set(avImg, { width: 532 * s + 'px', left: D / 2 - 210 * s - 8 + 'px', top: D / 2 - 190 * s - 8 + 'px' }) }
+    const face = (D) => { if (VERT) { set(avImg, { width: '100%', height: '100%', left: 0, top: 0, objectFit: 'cover' }); return } const s = D / 380; set(avImg, { width: 532 * s + 'px', left: D / 2 - 210 * s - 8 + 'px', top: D / 2 - 190 * s - 8 + 'px' }) }
     lv.style.zIndex = 0; $('#N_bg').style.zIndex = 1; $('#N_sw').style.zIndex = 1; for (const el of [bar, av, n, typ, $('#N_px')]) el.style.zIndex = 3
     if (f <= 199) {
       $('#N_bg').style.clipPath = $('#N_sw').style.clipPath = 'none'
@@ -562,11 +615,11 @@ const SC = [
       show(typ, true); typ.style.top = cy + bh / 2 + 34 + 'px'; typ.textContent = `${'•••'.slice(0, 1 + k % 3).padEnd(3)}  Thierry está digitando`
       show(lv, f >= 205)
       if (f >= 205) focus(lv, .55, .4, lerp(2.2, 1.6, zo))
-      for (const id of ['#N_bg', '#N_sw']) $(id).style.clipPath = `inset(${zo * 150}px ${zo * 190}px round ${zo * 46}px)`
+      for (const id of ['#N_bg', '#N_sw']) $(id).style.clipPath = VERT ? `inset(${zo * 560}px ${zo * 90}px round ${zo * 46}px)` : `inset(${zo * 150}px ${zo * 190}px round ${zo * 46}px)`
       B1.style.transform = `rotate(-12deg) scale(${lerp(1, .75, zo)}) translate(${zo * 140}px,${zo * 120}px)`; B2.style.transform = `rotate(10deg) scale(${lerp(1, .75, zo)}) translate(${-zo * 160}px,${-zo * 120}px)`
       const px = $('#N_px'); show(px, f >= 216); const q = f >= 216 ? (f - 215) / 4 : 0
       for (const el of [bar, av, typ]) el.style.opacity = 1 - q
-      if (f >= 216) { const g = px.getContext('2d'); g.clearRect(0, 0, W, H)
+      if (f >= 216) { const g = px.getContext('2d'); g.clearRect(0, 0, 1e4, 1e4)
         for (let i = 0; i < 1400; i++) { const x0 = 960 - bw / 2 + rnd(i) * bw, y0 = cy - bh / 2 + rnd(i + 5) * bh, d = q * (200 + rnd(i + 9) * 900)
           g.fillStyle = rnd(i + 3) < .6 ? '#fff' : '#ffb48a'; g.fillRect(x0 + d, y0 - d * .5 * rnd(i + 11), 6, 6) } }
     }
@@ -577,7 +630,7 @@ const SC = [
     $('#Q_pl').style.transform = `rotate(${l * .4}deg)`
     if (f <= 228) { ph.style.transform = `translate(${lerp(-80, 0, E.o3(l / 8))}px,${lerp(380, 80, E.o3(l / 8))}px) rotateX(${lerp(40, 22, l / 8)}deg) rotateZ(${lerp(-18, -8, l / 8)}deg)`
       ;[...$('#Q_msgs').children].forEach((m, i) => { m.style.opacity = l >= 2 + i * 1.6 ? 1 : 0 }) }
-    const g = $('#Q_pt').getContext('2d'); g.clearRect(0, 0, W, H); g.fillStyle = '#fff'; g.globalAlpha = .7
+    const g = $('#Q_pt').getContext('2d'); g.clearRect(0, 0, 1e4, 1e4); g.fillStyle = '#fff'; g.globalAlpha = .7
     if (f <= 224) for (let i = 0; i < 500; i++) { const q = cl((l + rnd(i) * 3) / 6); g.fillRect(lerp(400 + rnd(i + 1) * 500, 960, q), lerp(120 + rnd(i + 2) * 300, 520, q), 4, 4) }
     g.globalAlpha = 1
     if (f >= 229) { const k = f - 229; card.style.transform = `translateY(${[60, 10, 0, 0, 0, 0, 0, 60][k]}px) rotateX(${[18, 8, 4, 2, 0, 0, 0, -10][k]}deg) rotateZ(${[-4, -2, 0, 0, 0, 0, 0, 6][k]}deg) scale(${[.92, .98, 1, 1, 1, 1, 1, 1.25][k] * 1.2})`
@@ -587,50 +640,50 @@ const SC = [
   ['S', 237, 250, (f, l) => {
     const shrink = l >= 10 ? (l - 9) / 3 : 0, w = lerp(1100, 560, shrink), h = lerp(620, 140, shrink)
     set($('#S_card'), { width: w + 'px', height: h + 'px', marginLeft: -w / 2 + 'px', marginTop: -h / 2 + 'px', transform: `rotate(${l < 1 ? -8 : 0}deg) scale(${l < 1 ? 1.2 : 1})`, borderRadius: lerp(24, 70, shrink) + 'px' })
-    const R = 470, d = [0, 640, 620, 600, 590, 580, 560, 540, 500, 420, 320, 200, 110][l], gap = 2 * (d + R)
-    for (const [id, s] of [['#S_c1', -1], ['#S_c2', 1]]) { show($(id), l >= 1); set($(id), { width: R * 2 + 'px', height: R * 2 + 'px', left: 960 + s * gap / 2 - R + 'px', top: 540 - R + 'px' }) }
+    const R = VERT ? 640 : 470, d = [0, 640, 620, 600, 590, 580, 560, 540, 500, 420, 320, 200, 110][l] * (VERT ? .62 : 1), gap = 2 * (d + R)
+    for (const [id, s] of [['#S_c1', -1], ['#S_c2', 1]]) { show($(id), l >= 1); set($(id), { width: R * 2 + 'px', height: R * 2 + 'px', left: (VERT ? 960 : 960 + s * gap / 2) - R + 'px', top: (VERT ? 540 + s * gap / 2 : 540) - R + 'px' }) }
   }],
   ['U', 250, 276, (f, l) => {
     const box = $('#U_img'), hair = $('#U_hair'), card = $('#U_card')
     show(box, f <= 255); show($('#U_circ'), f <= 253); show($('#U_cor'), f >= 251 && f <= 255); show($('#U_dot'), f >= 254 && f <= 255)
-    const bx = f <= 254 ? 0 : f === 255 ? 425 : 520, by = f <= 254 ? 0 : f === 255 ? 190 : 445
-    set(box, { left: bx + 'px', top: by + 'px', width: (f <= 254 ? W : f === 255 ? 1070 : 300) + 'px', height: (f <= 254 ? H : f === 255 ? 700 : 190) + 'px', zIndex: 3 })
-    hair.style.width = '9000px'; hair.style.transform = `translate(${-6000 - bx + (f - 250) * 8}px,${-3300 - by}px)`
+    const bx = f <= 254 ? -OX : f === 255 ? 425 : 520, by = f <= 254 ? -OY : f === 255 ? (VERT ? -110 : 190) : 445
+    set(box, { left: bx + 'px', top: by + 'px', width: (f <= 254 ? W : f === 255 ? 1070 : 300) + 'px', height: (f <= 254 ? H : f === 255 ? (VERT ? 1300 : 700) : 190) + 'px', zIndex: 3 })
+    if (VERT) { hair.style.width = '12000px'; hair.style.transform = `translate(${-8280 - bx + (f - 250) * 8}px,${-5100 - by}px)` } else { hair.style.width = '9000px'; hair.style.transform = `translate(${-6000 - bx + (f - 250) * 8}px,${-3300 - by}px)` }
     const R = [460, 120, 40, 8, 0, 0][Math.min(5, f - 250)]; set($('#U_circ'), { width: R * 2 + 'px', height: R * 2 + 'px', marginLeft: -R + 'px', marginTop: -R + 'px', zIndex: 4 })
     const cs = [0, 150, 110, 90, 80, 80][Math.min(5, f - 250)]; set($('#U_cor'), { width: cs + 'px', height: cs + 'px', marginLeft: -cs / 2 + 'px', marginTop: -cs / 2 + 'px', zIndex: 4 }); $('#U_dot').style.zIndex = 4
-    const pp = f <= 255 ? [560, 300, 240, 210, 200, 190][f - 250] : f === 256 ? 330 : f === 257 ? 420 : 680
+    const pp = f <= 255 ? [560, 300, 240, 210, 200, 190][f - 250] : f === 256 ? 330 : f === 257 ? 420 : (VERT ? 615 : 680)
     for (const [id, s] of [['#U_p1', -1], ['#U_p2', 1]]) { show($(id), f <= 271); set($(id), { transform: `translate(${960 + s * pp - 22}px,485px)`, zIndex: 4 }) }
     show(card, f >= 256 && f <= 272)
     if (f >= 256) { const k = f - 256, w = [120, 380, 760, 760][Math.min(3, k)]; set(card, { width: w + 'px', marginLeft: -w / 2 + 'px', marginTop: '-95px', left: (k < 1 ? 1060 : 960) + 'px', zIndex: 2, transform: 'scale(1.5)' })
       $('#U_tx').innerHTML = typed('Bora tirar\ndo papel.', [0, 0, .15, .35, .5, .62, .8, 1][Math.min(7, k)]).replace('\n', '<br>') + car(k % 2 === 0 || k < 7)
       $('#U_ul').style.width = (k >= 8 ? 220 * cl((k - 7) / 2) : 0) + 'px' }
     const k = f - 270, shapes = k < 0 ? [] : k === 0 ? [[1180, 500, 140, 50]] : k === 1 ? [[700, 0, 60, 1080], [1550, 500, 370, 60], [870, 420, 160, 240]] : k === 2 ? [[0, 0, 1920, 520], [0, 520, 1200, 330], [1320, 520, 600, 560]] : [[0, 0, 1920, 1080]]
-    $('#U_w').innerHTML = shapes.map(([x, y, w, h]) => `<div style="position:absolute;left:${x}px;top:${y}px;width:${w}px;height:${h}px;background:#ff6a2b"></div>`).join('')
+    const sx = W / 1920, sy = H / 1080; $('#U_w').innerHTML = shapes.map(([x, y, w, h]) => `<div style="position:absolute;left:${x * sx}px;top:${y * sy}px;width:${w * sx}px;height:${h * sy}px;background:#ff6a2b"></div>`).join('')
     $('#U_w').style.zIndex = 10
   }],
   ['W', 276, 366, (f, l) => {
-    const cam = $('#W_cam'), spread = $('#W_spread'), desk = $('#W_desk'), foot = $('#W_foot'), g = $('#W_sw').getContext('2d'); g.clearRect(0, 0, W, H)
+    const cam = $('#W_cam'), spread = $('#W_spread'), desk = $('#W_desk'), foot = $('#W_foot'), g = $('#W_sw').getContext('2d'); g.clearRect(0, 0, 1e4, 1e4)
     if (f <= 311) {
-      show(desk, true); show(spread, false); show(foot, false)
+      show(desk, true); show(spread, false); show(foot, false); if (VERT) show($('#W_ex'), true)
       const z = f <= 303 ? lerp(.78, 1.0, E.io((f - 276) / 27)) : lerp(1.0, 1.55, E.io((f - 303) / 8)), fx = 1000, fy = 640
       cam.style.transform = `translate(${960 - fx * z}px,${540 - fy * z}px) scale(${z})`
       const cover = $('#W_cover'), op = f >= 303 ? E.io(cl((f - 303) / 3)) : 0
       cover.style.transform = `perspective(2000px) rotateY(${-op * 175}deg)`; show(cover, op < .99)
       ;[...$('#W_flip').children].forEach((pg, i) => { const q = cl((f - 306 - i * 1.6) / 1.6); show(pg, f >= 305 && q < .99); pg.style.zIndex = 10 - i; pg.style.transform = `perspective(2000px) rotateY(${-q * 175}deg)`; pg.firstChild.style.visibility = q > .5 ? 'hidden' : 'visible' })
-      if (f <= 278) { const k = (f - 276) / 2.2, edge = lerp(1500, -300, k); g.fillStyle = '#ff6a2b'; g.beginPath(); g.moveTo(0, 0); g.lineTo(edge, 0); g.bezierCurveTo(edge - 400, 500, edge, 700, edge - 300, 1080); g.lineTo(0, 1080); g.fill()
+      if (f <= 278) { const k = (f - 276) / 2.2, edge = lerp(1500, -300, k) * W / 1920; g.fillStyle = '#ff6a2b'; g.beginPath(); g.moveTo(0, 0); g.lineTo(edge, 0); g.bezierCurveTo(edge - 400, H * .46, edge, H * .65, edge - 300, H); g.lineTo(0, H); g.fill()
         for (let y = 0; y < H; y += 18) for (let x = 0; x < W; x += 18) { const d = x - (edge - 200 + Math.sin(y / 300) * 120); if (d > 0 && d < 200) { g.beginPath(); g.arc(x, y, 7 * (1 - d / 200), 0, 7); g.fill() } } }
-      if (f >= 305) ribbon($('#W_sw'), 960, 560, 860, 420, 1.3, cl((f - 304) / 4), f * .4, 60, '#ff6a2b', '#c94511')
+      if (f >= 305) ribbon($('#W_sw'), W / 2, H / 2 + 20, 860 * W / 1920, 420 * (VERT ? 2 : 1), 1.3, cl((f - 304) / 4), f * .4, 60, '#ff6a2b', '#c94511')
     } else {
-      show(desk, false); show(spread, true); show(foot, true)
-      const pan = f >= 327 ? E.io(cl((f - 327) / 17)) : 0, z = lerp(1.02, .78, pan)
-      cam.style.transform = `translate(${960 - 960 * z}px,${lerp(540 - 540 * z, -60, pan)}px) scale(${z})`
+      show(desk, false); show(spread, true); show(foot, true); if (VERT) show($('#W_ex'), false)
+      const pan = f >= 327 ? E.io(cl((f - 327) / 17)) : 0, z = VERT ? lerp(1.08, 1.15, pan) : lerp(1.02, .78, pan)
+      cam.style.transform = VERT ? `translate(${960 - 960 * z}px,${540 - lerp(1040, 1780, pan) * z}px) scale(${z})` : `translate(${960 - 960 * z}px,${lerp(540 - 540 * z, -60, pan)}px) scale(${z})`
       show($('#Y_chk'), f <= 313); $('#Y_chk').style.transformOrigin = '100% 50%'; $('#Y_chk').style.transform = f === 313 ? 'perspective(2000px) rotateY(-70deg)' : 'none'
       const ln = (id, a, d) => { const el = $(id); el.style.display = 'inline-block'; el.style.clipPath = `inset(-30% ${(1 - cl((f - a) / d)) * 100}% -30% 0)` }
       ln('#Y_q1', 312, 1); ln('#Y_q2', 312, 1); ln('#Y_q3', 312, 1); ln('#Y_l1', 312, 1.5); ln('#Y_l1b', 313, 2); ln('#Y_l2', 315, 3)
       const dash = (id, L, a, d) => { const el = $(id); el.style.strokeDasharray = L; el.style.strokeDashoffset = L * (1 - cl((f - a) / d)) }
       dash('#Y_sigu', 240, 313, 2); dash('#Y_ul', 1300, 318, 2); dash('#Y_arr', 300, 320, 3); dash('#Z_circ', 1100, 349, 4)
-      if (f <= 316) ribbon($('#W_sw'), 960, 600, 1000, 380, .9, 1, f * .5 + 2, 60, '#ff6a2b', '#c94511')
-      if (f >= 348 && f <= 358) { const k = (f - 348) / 10, a0 = lerp(Math.PI * .9, Math.PI * 2.1, k); g.strokeStyle = '#ff6a2b'; g.lineWidth = 34; g.lineCap = 'round'; g.beginPath(); g.arc(960, 1100, 1250, a0, a0 + .7); g.stroke() }
+      if (f <= 316) ribbon($('#W_sw'), W / 2, H / 2 + 60, 1000 * W / 1920, 380 * (VERT ? 2 : 1), .9, 1, f * .5 + 2, 60, '#ff6a2b', '#c94511')
+      if (f >= 348 && f <= 358) { const k = (f - 348) / 10, a0 = lerp(Math.PI * .9, Math.PI * 2.1, k); g.strokeStyle = '#ff6a2b'; g.lineWidth = 34; g.lineCap = 'round'; g.beginPath(); g.arc(W / 2, H + 20, 1250 * W / 1920, a0, a0 + .7); g.stroke() }
     }
   }],
 ]
