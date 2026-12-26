@@ -4,6 +4,7 @@ Duas versões, as duas horizontais (1920×1080), desenhadas quadro a quadro em H
 
 - `index.html` (versão 2, a atual): 30,5 s, 366 quadros a 12 qps (exportado a 24 qps), com os mesmos cortes, composições e movimentos do reel de motion design usado como referência, quadro por quadro, e a mesma música.
 - Vertical para Reels (1080×1920): a mesma página com `?v=1` (`render.cjs --vertical`). Cada cena tem um palco de 1920×1080 centralizado e reduzido; fundos e transições ocupam a tela toda, e algumas cenas mudam de arranjo (círculos que vêm de cima e de baixo, faixas extras de projetos, caderno final com as páginas uma embaixo da outra). Usa a foto do Thierry no escritório (`assets/fotos/`): no avatar, na capa do caderno e na página final.
+- Horizontal com a foto nova: `?foto=1` (`render.cjs --foto-nova`) troca só as três fotos; sem o parâmetro, sai a versão com o recorte antigo.
 - `versao-1.html`: 35,5 s a 30 qps, só inspirada na referência, no ritmo de "Kerala" (125 BPM).
 
 O que é da marca da referência foi trocado pelo THIERRY. Studio: cores Carbon, Paper e Signal (o laranja entra onde a referência usa verde-limão e rosa), símbolo T.S, telas reais dos projetos publicados, foto do Thierry (no avatar, na capa do caderno e na página final) e textos em português. O mascote, o logo, os ícones de programas e as cenas 3D da referência não aparecem; no lugar entram pinturas e esculturas de domínio público.
@@ -42,6 +43,7 @@ NODE_PATH=$(npm root -g) node render.cjs --quadros f:0,57,120,250 --dir /tmp/ree
 ./trilha.sh "caminho/Zak Azoury - Circe.mp3" /tmp/trilha.wav
 NODE_PATH=$(npm root -g) node render.cjs --trilha /tmp/trilha.wav --af "anull" --saida ../out/reel-pt/thierry-studio-reel-pt-identico.mp4
 NODE_PATH=$(npm root -g) node render.cjs --vertical --trilha /tmp/trilha.wav --af "anull" --saida ../out/reel-pt/thierry-studio-reel-pt-vertical.mp4
+NODE_PATH=$(npm root -g) node render.cjs --foto-nova --trilha /tmp/trilha.wav --af "anull" --saida ../out/reel-pt/thierry-studio-reel-pt-horizontal-foto-nova.mp4
 ```
 
 A trilha ("Circe", Zak Azoury) foi enviada pelo Thierry e não está no repositório. A referência usa a música desde o início, na velocidade normal, entrando 0,07 s depois do primeiro quadro e com um fade de 25,8 s a 30 s; o `trilha.sh` monta exatamente isso. Conferido contra o áudio da referência: mesmo tempo (atraso zero) e 98% de correlação.

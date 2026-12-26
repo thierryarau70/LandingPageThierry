@@ -330,6 +330,8 @@ const FPS = 12, TOTAL = 366
 // ?v -> versão vertical (1080×1920). Cada cena tem um palco de 1920×1080 centralizado numa área VW×VH,
 // reduzida por SS para caber na tela. Fundos e transições (classe fb) ocupam a área inteira.
 const VERT = new URLSearchParams(location.search).has('v')
+// ?foto -> usa a foto do Thierry no escritório também no horizontal (a vertical já usa)
+const FOTO = VERT || new URLSearchParams(location.search).has('foto')
 const SS = VERT ? 0.8 : 1, W = VERT ? 1350 : 1920, H = VERT ? 2400 : 1080, OX = (W - 1920) / 2, OY = (H - 1080) / 2
 const $ = s => document.querySelector(s)
 const cl = x => Math.max(0, Math.min(1, x))
@@ -362,6 +364,11 @@ const show = (el, on) => { el.style.display = on ? 'block' : 'none' }
     })
   })
   document.querySelectorAll('canvas.fb').forEach(c => { c.width = W; c.height = H })
+  if (FOTO) {
+    $('#N_av').firstChild.src = 'assets/fotos/thierry-avatar.jpg'
+    show($('#W_ccirc'), false); show($('#W_cimg'), false); show($('#W_cph'), true)
+    set($('#Y_img'), { left: '40px', top: '560px', height: 'auto', width: '720px', webkitMaskImage: 'linear-gradient(#000 80%, #0000)' }); $('#Y_img').src = 'assets/fotos/thierry-mesa-recorte.webp'
+  }
   if (VERT) {
     $('#A_circ').style.webkitMaskImage = 'radial-gradient(circle 560px at 50% 50%, #0000 99%, #000 100%)'
     $('#A_fire').setAttribute('viewBox', `0 0 ${W} ${H}`); $('#A_fire').querySelectorAll('rect').forEach(r => { r.setAttribute('width', W); r.setAttribute('height', H) })
@@ -375,9 +382,6 @@ const show = (el, on) => { el.style.display = on ? 'block' : 'none' }
     { const [pl, pr, sp] = $('#W_spread').children; set($('#W_spread'), { left: '560px', top: '40px', width: '800px', height: '2000px' })
       set(pr, { left: 0, top: '1000px' }); set(sp, { left: '20px', top: '984px', width: '760px', height: '32px', background: 'radial-gradient(circle at 50% 50%, #3b3b3b 0 7px, #0000 8px) 0 0/40px 32px' })
       $('#W_foot').style.top = '2080px' }
-    $('#N_av').firstChild.src = 'assets/fotos/thierry-avatar.jpg'
-    show($('#W_ccirc'), false); show($('#W_cimg'), false); show($('#W_cph'), true)
-    set($('#Y_img'), { left: '40px', top: '560px', height: 'auto', width: '720px', webkitMaskImage: 'linear-gradient(#000 80%, #0000)' }); $('#Y_img').src = 'assets/fotos/thierry-mesa-recorte.webp'
     $('#W').style.background = 'linear-gradient(120deg, #f4f4f2, #e6e6e3)'
     // mais papéis na mesa, acima e abaixo do que aparece no horizontal
     const ex = document.createElement('div'); ex.className = 'abs'; ex.id = 'W_ex'; ex.innerHTML = `
@@ -594,7 +598,7 @@ const SC = [
   }],
   ['N', 189, 220, (f, l) => {
     const av = $('#N_av'), bar = $('#N_bar'), lv = $('#N_lv'), n = $('#N_n'), typ = $('#N_ty'), avImg = av.firstChild, B1 = $('#N_b1'), B2 = $('#N_b2'), bt = $('#N_bt')
-    const face = (D) => { if (VERT) { set(avImg, { width: '100%', height: '100%', left: 0, top: 0, objectFit: 'cover' }); return } const s = D / 380; set(avImg, { width: 532 * s + 'px', left: D / 2 - 210 * s - 8 + 'px', top: D / 2 - 190 * s - 8 + 'px' }) }
+    const face = (D) => { if (FOTO) { set(avImg, { width: '100%', height: '100%', left: 0, top: 0, objectFit: 'cover' }); return } const s = D / 380; set(avImg, { width: 532 * s + 'px', left: D / 2 - 210 * s - 8 + 'px', top: D / 2 - 190 * s - 8 + 'px' }) }
     lv.style.zIndex = 0; $('#N_bg').style.zIndex = 1; $('#N_sw').style.zIndex = 1; for (const el of [bar, av, n, typ, $('#N_px')]) el.style.zIndex = 3
     if (f <= 199) {
       $('#N_bg').style.clipPath = $('#N_sw').style.clipPath = 'none'

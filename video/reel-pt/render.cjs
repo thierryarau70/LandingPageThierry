@@ -6,6 +6,7 @@
 //   NODE_PATH=$(npm root -g) node render.cjs --trilha musica.mp3 --inicio 14.978 --saida reel.mp4
 //   --pagina versao-1.html  -> usa outra página (padrão: index.html)
 //   --vertical              -> versão vertical 1080×1920 (index.html?v=1)
+//   --foto-nova             -> horizontal com a foto do escritório (index.html?foto=1)
 //   --af '...'              -> cadeia de filtros de áudio do ffmpeg no lugar do fade padrão
 const { chromium } = require('playwright')
 const { execFileSync } = require('child_process')
@@ -21,7 +22,7 @@ fs.mkdirSync(OUT, { recursive: true })
   const VERT = process.argv.includes('--vertical'), VW = VERT ? 1080 : 1920, VH = VERT ? 1920 : 1080
   const page = await browser.newPage({ viewport: { width: VW, height: VH }, deviceScaleFactor: 1 })
   page.on('pageerror', e => console.error('erro na página:', e.message))
-  await page.goto('file://' + path.join(__dirname, arg('pagina', 'index.html')) + (VERT ? '?v=1' : ''))
+  await page.goto('file://' + path.join(__dirname, arg('pagina', 'index.html')) + (VERT ? '?v=1' : process.argv.includes('--foto-nova') ? '?foto=1' : ''))
   await page.evaluate(async () => {
     await Promise.all(['900 100px Archivo', '500 30px "Space Grotesk"', '300 30px "Space Grotesk"', '600 30px "Space Grotesk"', '700 30px "Space Grotesk"',
       '500 20px "Plex Mono"', '400 100px "Great Vibes"', '600 60px Caveat', '700 60px Caveat'].map(f => document.fonts.load(f)))
