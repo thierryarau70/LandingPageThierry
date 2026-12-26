@@ -2,13 +2,16 @@
 // Uso:
 //   NODE_PATH=$(npm root -g) node render.cjs --quadros cenas            -> meio e fim de cada cena + folha.jpg
 //   NODE_PATH=$(npm root -g) node render.cjs --quadros 3.2,5.6          -> instantes específicos (segundos)
+//   NODE_PATH=$(npm root -g) node render.cjs --quadros f:12,40,88       -> quadros específicos (número do quadro)
 //   NODE_PATH=$(npm root -g) node render.cjs --trilha musica.mp3 --inicio 14.978 --saida reel.mp4
+//   --pagina versao-1.html  -> usa outra página (padrão: index.html)
+//   --af '...'              -> cadeia de filtros de áudio do ffmpeg no lugar do fade padrão
 const { chromium } = require('playwright')
 const { execFileSync } = require('child_process')
 const fs = require('fs'), path = require('path')
 
 const arg = (k, d) => { const i = process.argv.indexOf('--' + k); return i > 0 ? process.argv[i + 1] : d }
-const FPS = 30
+let FPS = 30
 const OUT = path.resolve(arg('dir', path.join(__dirname, 'out')))
 fs.mkdirSync(OUT, { recursive: true })
 
@@ -16,18 +19,19 @@ fs.mkdirSync(OUT, { recursive: true })
   const browser = await chromium.launch()
   const page = await browser.newPage({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: 1 })
   page.on('pageerror', e => console.error('erro na página:', e.message))
-  await page.goto('file://' + path.join(__dirname, 'index.html'))
+  await page.goto('file://' + path.join(__dirname, arg('pagina', 'index.html')))
   await page.evaluate(async () => {
     await Promise.all(['900 100px Archivo', '500 30px "Space Grotesk"', '300 30px "Space Grotesk"', '600 30px "Space Grotesk"', '700 30px "Space Grotesk"',
       '500 20px "Plex Mono"', '400 100px "Great Vibes"', '600 60px Caveat', '700 60px Caveat'].map(f => document.fonts.load(f)))
     await window.ready
   })
-  const { DURATION, SCENE_TIMES } = await page.evaluate(() => ({ DURATION: window.DURATION, SCENE_TIMES: window.SCENE_TIMES }))
+  const { DURATION, SCENE_TIMES, PFPS } = await page.evaluate(() => ({ DURATION: window.DURATION, SCENE_TIMES: window.SCENE_TIMES, PFPS: window.FPS }))
+  if (PFPS) FPS = PFPS
   console.log('duração', DURATION.toFixed(2), 's')
 
   const q = arg('quadros')
   if (q) {
-    const times = q === 'cenas' ? SCENE_TIMES.flatMap(([, a, b]) => [a + (b - a) * .5, b - 1 / FPS]) : q.split(',').map(Number)
+    const times = q.startsWith('f:') ? q.slice(2).split(',').map(n => Number(n) / FPS) : q === 'cenas' ? SCENE_TIMES.flatMap(([, a, b]) => [a + (b - a) * .5, b - 1 / FPS]) : q.split(',').map(Number)
     const files = []
     for (const t of times) {
       await page.evaluate(t => window.setTime(t), t)
@@ -50,9 +54,10 @@ fs.mkdirSync(OUT, { recursive: true })
   }
   await browser.close()
   const saida = path.resolve(arg('saida', path.join(OUT, 'reel.mp4')))
-  const trilha = arg('trilha'), ini = arg('inicio', '0')
-  const a = trilha ? ['-ss', ini, '-t', String(DURATION), '-i', trilha, '-af', `afade=t=in:d=0.3,afade=t=out:st=${(DURATION - 1.6).toFixed(2)}:d=1.6`, '-c:a', 'aac', '-b:a', '192k', '-shortest'] : []
-  execFileSync('ffmpeg', ['-v', 'error', '-y', '-framerate', String(FPS), '-i', path.join(frames, '%05d.jpg'), ...a,
+  const trilha = arg('trilha'), ini = arg('inicio', '0'), af = arg('af')
+  const a = trilha ? ['-ss', ini, '-i', trilha, '-af', af || `afade=t=in:d=0.3,afade=t=out:st=${(DURATION - 1.6).toFixed(2)}:d=1.6`, '-t', String(DURATION), '-c:a', 'aac', '-b:a', '192k'] : []
+  // --af: cadeia de filtros de áudio do ffmpeg (ex.: acelerar a trilha e automatizar o volume)
+  execFileSync('ffmpeg', ['-v', 'error', '-y', '-framerate', String(FPS), '-i', path.join(frames, '%05d.jpg'), ...a, ...(FPS < 24 ? ['-r', '24'] : []),
     '-c:v', 'libx264', '-crf', '18', '-preset', 'slow', '-pix_fmt', 'yuv420p', '-movflags', '+faststart', saida], { stdio: 'inherit' })
   console.log('vídeo', saida)
 })()

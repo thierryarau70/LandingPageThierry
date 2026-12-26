@@ -1,38 +1,50 @@
 # Reel de portfólio em português (THIERRY. Studio)
 
-Vídeo de 35,5 s, horizontal (1920×1080, 30 qps). O ritmo e o tipo de animação seguem um reel de motion design usado como referência, mas tudo foi refeito na identidade do estúdio: as cores Carbon, Paper e Signal, o símbolo T.S, as telas reais dos projetos publicados e a foto do Thierry. Os textos são em português.
+Duas versões, as duas horizontais (1920×1080), desenhadas quadro a quadro em HTML:
 
-O `index.html` desenha cada instante com `window.setTime(segundos)` e o `render.cjs` fotografa os quadros com o Playwright e monta o mp4 com o ffmpeg. As cenas duram um número inteiro de batidas (125 BPM).
+- `index.html` (versão 2, a atual): 30,5 s, 366 quadros a 12 qps (exportado a 24 qps), com os mesmos cortes, composições e movimentos do reel de motion design usado como referência, quadro por quadro, e a mesma música.
+- `versao-1.html`: 35,5 s a 30 qps, só inspirada na referência, no ritmo de "Kerala" (125 BPM).
 
-## Cenas (em batidas)
+O que é da marca da referência foi trocado pelo THIERRY. Studio: cores Carbon, Paper e Signal (o laranja entra onde a referência usa verde-limão e rosa), símbolo T.S, telas reais dos projetos publicados, foto do Thierry (no avatar, na capa do caderno e na página final) e textos em português. O mascote, o logo, os ícones de programas e as cenas 3D da referência não aparecem; no lugar entram pinturas e esculturas de domínio público.
 
-| # | Batidas | Cena |
-|---|---|---|
-| 1 | 4 | Pinturas bem de perto (Sócrates, busto de mármore), "Portfólio" e "THIERRY. Studio" digitados |
-| 2 | 2 | Fundo Paper: "Portfólio ■ 2026" |
-| 3 | 8 | Trigal de Van Gogh com as telas dos projetos chegando em 3D |
-| 4 | 4 | Órbita de círculos que se enchem com os projetos |
-| 5 | 4 | Leque de telas com brilho laranja e "Projetos" desenhado à mão |
-| 6 | 4 | Querubins (Cabanel) e olho do retrato de Bronzino com caixa de seleção |
-| 7 | 6 | Interface escura: "Precisa de um dev?" digitado |
-| 8 | 2 | Quadrado laranja vira losango entre parênteses |
-| 9 | 4 | Túnel de quadrados com o símbolo T.S e clique do cursor |
-| 10 | 6 | Foto do Thierry com projetos em volta: "Você encontrou um." |
-| 11 | 6 | "THIERRY." gigante entre faixas de projetos, transição em pixels |
-| 12 | 6 | Chat: "construindo o seu site", "Thierry está digitando" |
-| 13 | 6 | "Seu site está no ar." e clique em "Ver agora", que abre o vídeo de um projeto |
-| 14 | 4 | "Bora tirar sua ideia do papel." |
-| 15 | 8 | Caderno escrito à mão: "Bora trabalhar juntos!", @thierrystudio.co |
+`window.setTime(segundos)` monta o quadro pedido (nada se mexe sozinho) e o `render.cjs` fotografa os quadros com o Playwright e junta tudo com o ffmpeg.
+
+## Linha do tempo da versão 2 (quadros a 12 qps)
+
+| Quadros | Cena |
+|---|---|
+| 0–12 | Pinturas de perto com glitch azul (Caravaggio, chamas, Sócrates), "Portfólio THIERRY." e círculo que abre para o branco |
+| 13–18 | Fundo branco: "Portfólio ■ 2026" |
+| 19–40 | Trigal de Van Gogh com as telas dos projetos se montando em pixels |
+| 41–54 | Anel de círculos que se enchem com os projetos |
+| 55–67 | Leque de telas com brilho laranja em retícula e "Clientes" escrito à mão |
+| 68–87 | Querubins (Cabanel), teto de Tiepolo com glitches, mão no busto (Rembrandt) |
+| 88–91 | Olho do retrato de Bronzino em mosaico, a caixa de seleção vira um quadrado laranja |
+| 92–109 | Interface escura: "Precisa de um desenvolvedor?" digitado |
+| 110–114 | Bolhas e o quadrado entre parênteses |
+| 115–126 | Túnel laranja com o símbolo T.S e clique do cursor |
+| 127–141 | Busto de mármore com projetos em volta: "Você encontrou um." |
+| 142–161 | "THIERRY." entre faixas de projetos, dissolve em pixels |
+| 162–188 | *Íris* de Van Gogh com a fita laranja em espiral |
+| 189–219 | Avatar com a foto do Thierry, "fazendo o seu site" digitado, "Thierry está digitando" |
+| 220–236 | Celular no horizonte laranja e card "Seu site está pronto." com clique em "Ver agora" |
+| 237–249 | Vídeo de um projeto entre círculos brancos |
+| 250–275 | Cabelo da Vênus, círculo que vira ponto, card "Bora tirar do papel." e cortina laranja |
+| 276–311 | Mesa vista de cima com o caderno "THIERRY." abrindo e páginas passando |
+| 312–365 | Caderno aberto: "Não tenha medo de descobrir o que funciona pra você.", "Bora trabalhar juntos!" e rodapé com @thierrystudio.co |
 
 ## Como gerar
 
 ```bash
 cd video/reel-pt
-NODE_PATH=$(npm root -g) node render.cjs --quadros cenas --dir /tmp/reel   # conferir os quadros (folha.jpg)
-NODE_PATH=$(npm root -g) node render.cjs --trilha caminho/kerala.mp3 --inicio 14.978 --saida ../out/reel-pt/thierry-studio-reel-pt-horizontal.mp4
+NODE_PATH=$(npm root -g) node render.cjs --quadros f:0,57,120,250 --dir /tmp/reel   # conferir quadros (folha.jpg)
+./trilha.sh "caminho/Zak Azoury - That's You.mp3" /tmp/trilha.wav
+NODE_PATH=$(npm root -g) node render.cjs --trilha /tmp/trilha.wav --af "anull" --saida ../out/reel-pt/thierry-studio-reel-pt-identico.mp4
 ```
 
-A trilha (Bonobo, "Kerala") foi enviada pelo Thierry e não está no repositório. A primeira batida do trecho usado cai em 14,978 s.
+A trilha ("That's You", Zak Azoury) foi enviada pelo Thierry e não está no repositório. A referência usa a música acelerada √2 vezes e cortada em três trechos; o `trilha.sh` monta exatamente esses cortes (os tempos estão comentados no arquivo).
+
+Versão 1: `node render.cjs --pagina versao-1.html --trilha caminho/kerala.mp3 --inicio 14.978 --saida ...` (Bonobo, "Kerala", também enviada pelo Thierry).
 
 ## Créditos das imagens
 
@@ -41,8 +53,11 @@ As pinturas e esculturas vêm do acervo aberto do The Metropolitan Museum of Art
 - Jacques Louis David, *A morte de Sócrates* (1787), 31.45
 - Cabeça de jovem em mármore (romana), 248895
 - Vincent van Gogh, *Trigal com ciprestes* (1889), 436535
-- Alexandre Cabanel, *O nascimento de Vênus* (1875), 435831 (só o recorte dos querubins)
+- Vincent van Gogh, *Íris* (1890), 436528
+- Alexandre Cabanel, *O nascimento de Vênus* (1875), 435831 (só os querubins e o cabelo)
 - Bronzino, *Retrato de um jovem* (anos 1530), 435802
 - Giovanni Battista Tiepolo, *Alegoria dos planetas e continentes* (1752), 437790
+- Caravaggio, *A negação de São Pedro* (1610), 437986
+- Rembrandt, *Aristóteles com um busto de Homero* (1653), 437394
 
 Fonte manuscrita: Caveat (SIL Open Font License, em `assets/fonts/Caveat-OFL.txt`).
