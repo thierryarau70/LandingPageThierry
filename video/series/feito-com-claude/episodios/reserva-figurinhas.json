@@ -1,0 +1,32 @@
+{
+  "id": "reserva/feito-com-claude-figurinhas",
+  "numero": 1,
+  "gancho": ["Essas", "figurinhas", "saíram de", "*uma mensagem.*"],
+  "pedido": {
+    "cabeca": "O pedido, do jeito que foi escrito.",
+    "texto": "Faça uma figurinha do thierry studio com a identidade visual que já temos pra copiar e colar no zap e fazer figurinha",
+    "nota": "Enviado para o Claude"
+  },
+  "codigo": {
+    "cabeca": "Ele escreveu a página que desenha cada figurinha.",
+    "arquivo": "brand/social/figurinhas/figurinhas.html",
+    "de": 8, "ate": 19,
+    "contar": ["brand/social/figurinhas/figurinhas.html", "brand/social/figurinhas/gerar.cjs"],
+    "rotulo": "linhas de código<br>em {arquivos} arquivos"
+  },
+  "resultado": {
+    "cabeca": "Quatro figurinhas, com o logo oficial e fundo transparente.",
+    "imagens": [
+      "brand/social/figurinhas/thierry-studio-simbolo.png",
+      "brand/social/figurinhas/thierry-studio-icone.png",
+      "brand/social/figurinhas/thierry-studio-logo.png",
+      "brand/social/figurinhas/thierry-studio-chega-de-improviso.png"
+    ],
+    "nota": "PNG e WebP · 512 × 512 · prontas para o WhatsApp"
+  },
+  "fecho": {
+    "titulo": ["Feito", "com", "Claude."],
+    "sub": "Toda quarta, um bastidor do que sai do estúdio.",
+    "cta": "Siga para ver o próximo"
+  }
+}

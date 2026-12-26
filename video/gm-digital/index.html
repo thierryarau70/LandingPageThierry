@@ -1,0 +1,389 @@
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="UTF-8" />
+    <style>
+      /*
+        Vídeo de serviços da Agência GM Digital (Grupo GM), em dois formatos:
+        index.html → horizontal 1920 × 1080; index.html?formato=vertical → vertical 1080 × 1920.
+        Identidade tirada do site agenciagmdigital.com.br e da "Apresentação geral GM Digital 2024": azul #3BA0FF,
+        marinho #242A56, fundo claro #EFF2FF, Poppins nos títulos e Open Sans no texto, cantos arredondados.
+        Textos, números, logos e fotos vêm do site, da apresentação e da bio pública do Instagram (preparar.sh).
+        Nada é gravado da tela: window.setTime(segundos) desenha o quadro e o render.cjs fotografa. Tempos em batidas.
+        Peças .pos usam --xh/--yh/--wh (horizontal) e --xv/--yv/--wv (vertical); .so-h e .so-v só aparecem naquele formato.
+      */
+      @font-face { font-family: Poppins; font-weight: 500; src: url("fontes/poppins-latin-500-normal.woff2") format("woff2"); }
+      @font-face { font-family: Poppins; font-weight: 600; src: url("fontes/poppins-latin-600-normal.woff2") format("woff2"); }
+      @font-face { font-family: Poppins; font-weight: 700; src: url("fontes/poppins-latin-700-normal.woff2") format("woff2"); }
+      @font-face { font-family: Poppins; font-weight: 800; src: url("fontes/poppins-latin-800-normal.woff2") format("woff2"); }
+      @font-face { font-family: "Open Sans"; font-weight: 400; src: url("fontes/open-sans-latin-400-normal.woff2") format("woff2"); }
+      @font-face { font-family: "Open Sans"; font-weight: 600; src: url("fontes/open-sans-latin-600-normal.woff2") format("woff2"); }
+      :root { --azul: #3BA0FF; --azul-2: #1C7FE6; --marinho: #242A56; --marinho-2: #191D40; --tinta: #393A56; --claro: #EFF2FF; --rosa: #FF5FC4; --lilas: #B57BFF; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      html, body { overflow: hidden; background: var(--marinho); }
+      #root { position: relative; overflow: hidden; font-family: "Open Sans", sans-serif; background: var(--marinho); }
+      .h .so-v, .v .so-h { display: none !important; }
+      .cena { position: absolute; inset: 0; overflow: hidden; visibility: hidden; }
+      .marinho { background: radial-gradient(1200px 900px at 75% 20%, #2f3a8a, transparent 65%), var(--marinho); color: #fff; }
+      .azul { background: linear-gradient(150deg, #57B0FF, var(--azul) 45%, #2286EE); color: var(--marinho); }
+      .claro { background: var(--claro); color: var(--marinho); }
+      .branco { background: #fff; color: var(--marinho); }
+      .camera { position: absolute; left: 0; top: 0; width: 100%; height: 100%; transform-origin: 0 0; will-change: transform; }
+      .pos { position: absolute; }
+      .h .pos { left: var(--xh); top: var(--yh); width: var(--wh, auto); }
+      .v .pos { left: var(--xv); top: var(--yv); width: var(--wv, auto); }
+      [data-b] { opacity: 0; will-change: transform, opacity, filter; }
+      svg { display: block; }
+      img { display: block; }
+
+      .titulo { font-family: Poppins; font-weight: 800; letter-spacing: -0.035em; line-height: 1.02; }
+      .sub { font-family: Poppins; font-weight: 600; letter-spacing: -0.015em; line-height: 1.25; }
+      .texto { font-family: "Open Sans"; font-weight: 400; line-height: 1.5; }
+      .etiqueta { display: inline-flex; align-items: center; gap: 12px; height: 54px; padding: 0 24px; border-radius: 999px; background: rgb(59 160 255 / 0.16); color: var(--azul); font-family: Poppins; font-weight: 600; font-size: 24px; white-space: nowrap; }
+      .marinho .etiqueta { background: rgb(59 160 255 / 0.18); color: #8CC8FF; }
+      .azul .etiqueta { background: rgb(36 42 86 / 0.14); color: var(--marinho); }
+      .etiqueta::before { content: ""; width: 12px; height: 12px; border-radius: 50%; background: currentColor; }
+      .destaque { color: var(--azul); }
+      .marinho .destaque { color: #6DB9FF; }
+      .mascara { display: block; overflow: hidden; padding-bottom: 0.06em; }
+      .mascara > * { display: block; }
+      .palavras .w { display: inline-block; white-space: pre; }
+      .cursor-texto { display: inline-block; width: 0.07em; height: 0.8em; margin-left: 0.05em; background: currentColor; vertical-align: -0.05em; }
+      .cartao { border-radius: 28px; background: #fff; color: var(--marinho); box-shadow: 0 30px 80px rgb(20 24 60 / 0.16); }
+      .marinho .cartao { box-shadow: 0 30px 90px rgb(0 0 0 / 0.45); }
+      .foto { overflow: hidden; border-radius: 26px; box-shadow: 0 30px 80px rgb(0 0 0 / 0.35); }
+      .foto img { width: 100%; height: 100%; object-fit: cover; }
+
+      /* abertura */
+      .aneis { position: absolute; left: 0; top: 0; }
+      .aneis circle { fill: none; stroke: var(--azul); stroke-width: 3; opacity: 0.55; }
+      .revela { position: relative; }
+      .luz { position: absolute; top: -10%; bottom: -10%; width: 8px; margin-left: -4px; border-radius: 4px; background: #fff; box-shadow: 0 0 40px 10px rgb(59 160 255 / 0.8); }
+
+      /* serviços */
+      .sv { display: flex; flex-direction: column; gap: 14px; padding: 34px; border: 3px solid transparent; }
+      .sv.ligado { border-color: var(--azul); box-shadow: 0 30px 80px rgb(59 160 255 / 0.3); }
+      .sv i { display: grid; place-items: center; width: 74px; height: 74px; border-radius: 22px; background: rgb(59 160 255 / 0.14); }
+      .sv i svg path { fill: none; stroke: var(--azul); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+      .sv.ligado i { background: var(--azul); }
+      .sv.ligado i svg path { stroke: #fff; }
+      .sv b { font-family: Poppins; font-weight: 700; font-size: 32px; letter-spacing: -0.02em; }
+      .sv span { font-size: 23px; line-height: 1.45; color: #5B5D7E; }
+      .v .sv { padding: 28px; gap: 10px; }
+      .v .sv b { font-size: 30px; }
+      .v .sv span { font-size: 22px; }
+
+      /* celular com o perfil */
+      .fone { overflow: hidden; border-radius: 54px; border: 12px solid #0E1130; background: #fff; color: #111; box-shadow: 0 40px 100px rgb(0 0 0 / 0.5); }
+      .ig-topo { display: flex; align-items: center; justify-content: space-between; height: 72px; padding: 0 24px; font-family: Poppins; font-weight: 700; font-size: 24px; }
+      .ig-perfil { display: flex; align-items: center; gap: 22px; padding: 6px 24px 14px; }
+      .ig-perfil .av { flex: none; width: 108px; height: 108px; border-radius: 50%; padding: 5px; background: linear-gradient(135deg, var(--azul), var(--rosa)); }
+      .ig-perfil .av div { width: 100%; height: 100%; border-radius: 50%; background: #fff; display: grid; place-items: center; overflow: hidden; }
+      .ig-perfil .av img { width: 82%; }
+      .ig-perfil .n { display: flex; gap: 22px; text-align: center; font-size: 18px; }
+      .ig-perfil .n b { display: block; font-family: Poppins; font-weight: 700; font-size: 24px; }
+      .ig-bio { padding: 0 24px 16px; font-size: 18px; line-height: 1.4; }
+      .ig-bio b { font-weight: 600; }
+      .ig-grade { display: grid; grid-template-columns: repeat(3, 1fr); gap: 3px; }
+      .ig-grade div { position: relative; aspect-ratio: 1; overflow: hidden; background: #ddd; }
+      .ig-grade img { width: 100%; height: 100%; object-fit: cover; }
+      .coracao { position: absolute; left: 50%; top: 50%; width: 46%; margin: -23% 0 0 -23%; z-index: 3; filter: drop-shadow(0 6px 14px rgb(0 0 0 / 0.4)); }
+
+      /* tráfego pago */
+      .painel { padding: 44px 50px; }
+      .numero { font-family: Poppins; font-weight: 800; letter-spacing: -0.04em; line-height: 1; white-space: nowrap; }
+      .grafico path.linha { fill: none; stroke: var(--azul); stroke-width: 6; stroke-linecap: round; stroke-linejoin: round; }
+      .grafico path.area { fill: url(#gradArea); }
+      .grafico line { stroke: #DDE3F5; stroke-width: 2; }
+      .chave { display: flex; align-items: center; gap: 18px; font-family: Poppins; font-weight: 600; font-size: 26px; white-space: nowrap; }
+      .chave i { position: relative; width: 92px; height: 52px; border-radius: 26px; background: #C9D1EA; }
+      .chave i::after { content: ""; position: absolute; left: 6px; top: 6px; width: 40px; height: 40px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgb(0 0 0 / 0.2); }
+      .chave.ligado i { background: var(--azul); }
+      .chave.ligado i::after { left: 46px; }
+      .pilulas { display: flex; flex-wrap: wrap; gap: 14px; }
+      .pilulas span { height: 56px; padding: 0 24px; display: grid; place-items: center; border-radius: 999px; background: var(--claro); font-family: Poppins; font-weight: 600; font-size: 22px; color: var(--marinho); white-space: nowrap; }
+
+      /* site */
+      .navegador { overflow: hidden; border-radius: 22px; background: #fff; box-shadow: 0 40px 100px rgb(20 24 60 / 0.25); }
+      .navegador .barra { display: flex; align-items: center; gap: 10px; height: 46px; padding: 0 20px; background: #E6EAF5; }
+      .navegador .barra i { width: 14px; height: 14px; border-radius: 50%; background: #C3CAE0; }
+      .navegador .barra span { margin-left: 16px; height: 28px; padding: 0 18px; display: grid; place-items: center; border-radius: 14px; background: #fff; font-size: 16px; color: #555; }
+      .vp { position: relative; overflow: hidden; aspect-ratio: 1440 / 900; }
+      .vp img { width: 100%; }
+      .fone-site { overflow: hidden; border-radius: 40px; border: 10px solid #0E1130; background: #fff; box-shadow: 0 30px 80px rgb(20 24 60 / 0.3); }
+      .fone-site img { width: 100%; aspect-ratio: 780 / 1688; object-fit: cover; object-position: top; }
+
+      /* números e clientes */
+      .stat .numero { color: var(--azul); }
+      .marinho .stat .numero { color: #6DB9FF; }
+      .stat p { margin-top: 10px; font-family: Poppins; font-weight: 600; font-size: 28px; line-height: 1.2; }
+      .logo-cliente { position: absolute; display: grid; place-items: center; border-radius: 22px; background: #fff; box-shadow: 0 0 0 2px #E3E8F6; }
+      .logo-cliente img { width: 82%; height: 82%; object-fit: contain; }
+
+      /* CEO e final */
+      .arco { border-radius: 50%; background: radial-gradient(circle at 35% 30%, #6CBBFF, var(--azul) 55%, var(--azul-2)); }
+      .listras { background: repeating-linear-gradient(-45deg, #fff 0 10px, transparent 10px 24px); border-radius: 50%; opacity: 0.85; }
+      .cta { display: inline-flex; align-items: center; gap: 18px; height: 112px; padding: 0 56px; border-radius: 999px; background: #fff; color: var(--marinho); font-family: Poppins; font-weight: 700; font-size: 38px; white-space: nowrap; box-shadow: 0 24px 60px rgb(20 24 60 / 0.3); }
+      .cta.ligado { background: var(--marinho); color: #fff; }
+      .contatos p { display: flex; align-items: center; gap: 18px; padding: 20px 0; border-bottom: 2px solid rgb(36 42 86 / 0.25); font-family: Poppins; font-weight: 600; font-size: 38px; white-space: nowrap; }
+      .contatos p:first-child { border-top: 2px solid rgb(36 42 86 / 0.25); }
+      .contatos small { width: 190px; font-family: "Open Sans"; font-weight: 600; font-size: 22px; letter-spacing: 0.06em; text-transform: uppercase; opacity: 0.7; }
+
+      .seta { position: absolute; left: 0; top: 0; width: 62px; height: 62px; z-index: 9; filter: drop-shadow(0 8px 12px rgb(0 0 0 / 0.35)); }
+      .clique { position: absolute; left: 0; top: 0; width: 120px; height: 120px; margin: -60px 0 0 -60px; border-radius: 50%; border: 6px solid var(--azul); opacity: 0; z-index: 8; }
+      .azul .clique { border-color: #fff; }
+    </style>
+  </head>
+  <body>
+    <div id="root">
+
+      <!-- 1. Abertura: anéis se desenham e o logo se revela; "Uma agência de laços" (título do site) -->
+      <section id="abertura" class="cena marinho" data-dur="8" data-musica="intro">
+        <div class="camera">
+          <svg class="aneis so-h" width="1920" height="1080"><circle pathLength="1" data-traco="0.1,1.6" cx="960" cy="470" r="330"/><circle pathLength="1" data-traco="0.5,2" cx="960" cy="470" r="420"/></svg>
+          <svg class="aneis so-v" width="1080" height="1920"><circle pathLength="1" data-traco="0.1,1.6" cx="540" cy="860" r="300"/><circle pathLength="1" data-traco="0.5,2" cx="540" cy="860" r="390"/></svg>
+          <div class="pos revela" style="--xh:680px;--yh:350px;--wh:560px;--xv:280px;--yv:750px;--wv:520px" data-r0="1.6" data-r1="2.8"><img src="../out/gm-digital/assets/logo-cor.png" style="width:100%" alt=""><i class="luz"></i></div>
+          <p class="sub pos" style="--xh:0px;--yh:700px;--wh:1920px;--xv:0px;--yv:1090px;--wv:1080px;text-align:center;font-size:52px"><span data-digita="Uma agência de laços." data-b0="3.4" data-b1="5"></span></p>
+          <p class="pos" style="--xh:0px;--yh:800px;--wh:1920px;--xv:0px;--yv:1190px;--wv:1080px;text-align:center" data-b="5.4"><span class="etiqueta">Grupo GM · Boa Vista – RR</span></p>
+        </div>
+      </section>
+
+      <!-- 2. A frase do topo do site -->
+      <section id="manifesto" class="cena claro" data-dur="8">
+        <div class="camera">
+          <div class="titulo pos" style="--xh:120px;--yh:170px;--xv:80px;--yv:380px;font-size:var(--fs)">
+            <span class="mascara"><span data-b="0.15" data-fx="sobe" data-som="pancada">Social media,</span></span>
+            <span class="mascara"><span data-b="1.15" data-fx="sobe" data-som="pancada" class="destaque">tráfego pago,</span></span>
+            <span class="mascara"><span data-b="2.15" data-fx="sobe" data-som="pancada">consultorias</span></span>
+          </div>
+          <p class="sub pos palavras" style="--xh:120px;--yh:720px;--wh:1400px;--xv:80px;--yv:900px;--wv:920px;font-size:var(--fs2)" data-b="3.4" data-passo="0.32">e soluções que <span class="destaque">mudam empresas!</span></p>
+        </div>
+      </section>
+
+      <!-- 3. O grupo (bio do Instagram: 11 anos de mercado; logos da apresentação) -->
+      <section id="grupo" class="cena azul" data-dur="4">
+        <div class="camera">
+          <p class="pos" style="--xh:120px;--yh:150px;--xv:80px;--yv:300px" data-b="0" data-fx="fade" data-som="none"><span class="etiqueta">Grupo GM</span></p>
+          <p class="titulo pos" style="--xh:120px;--yh:240px;--xv:80px;--yv:380px;font-size:var(--fs)"><span class="mascara"><span data-b="0.1" data-fx="sobe" data-som="pancada">11 anos <br class="so-v">de mercado.</span></span></p>
+          <div class="cartao pos" style="--xh:120px;--yh:560px;--wh:520px;--xv:160px;--yv:720px;--wv:760px;height:220px;display:grid;place-items:center;background:var(--marinho)" data-b="1" data-fx="pop"><img src="../out/gm-digital/assets/logo-cor.png" style="width:66%" alt=""></div>
+          <div class="cartao pos" style="--xh:700px;--yh:560px;--wh:520px;--xv:160px;--yv:970px;--wv:760px;height:220px;display:grid;place-items:center" data-b="1.4" data-fx="pop"><img src="../out/gm-digital/assets/logo-assessoria.png" style="width:72%" alt=""></div>
+          <div class="cartao pos" style="--xh:1280px;--yh:560px;--wh:520px;--xv:160px;--yv:1220px;--wv:760px;height:220px;display:grid;place-items:center" data-b="1.8" data-fx="pop"><img src="../out/gm-digital/assets/logo-capacita.png" style="width:74%" alt=""></div>
+        </div>
+      </section>
+
+      <!-- 4. Os seis serviços do site (textos resumidos das descrições do site) -->
+      <section id="servicos" class="cena branco" data-dur="12">
+        <div class="camera">
+          <p class="titulo pos" style="--xh:120px;--yh:110px;--wh:1680px;--xv:80px;--yv:230px;--wv:920px;font-size:var(--fs3)" data-b="0" data-fx="sobe-px" data-som="pancada">Como a GM ajuda <span class="destaque">o seu negócio</span></p>
+          <div class="cartao sv pos" style="--xh:120px;--yh:260px;--wh:540px;--xv:80px;--yv:420px;--wv:450px;height:var(--hsv)" data-b="0.6" data-fx="pop" data-liga="4"><i><svg width="42" height="42" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4zM8 9h8M8 12h5"/></svg></i><b>Social media</b><span>Do planejamento estratégico ao acompanhamento diário do seu conteúdo.</span></div>
+          <div class="cartao sv pos" style="--xh:690px;--yh:260px;--wh:540px;--xv:550px;--yv:420px;--wv:450px;height:var(--hsv)" data-b="1" data-fx="pop" data-liga="5"><i><svg width="42" height="42" viewBox="0 0 24 24"><path d="M9 8a3 3 0 1 0 6 0a3 3 0 1 0-6 0M5 20c1-4 4-6 7-6s6 2 7 6"/></svg></i><b>Assessoria empresarial</b><span>Metodologias estratégicas para pequenas e grandes empresas, com foco em resultados.</span></div>
+          <div class="cartao sv pos" style="--xh:1260px;--yh:260px;--wh:540px;--xv:80px;--yv:800px;--wv:450px;height:var(--hsv)" data-b="1.4" data-fx="pop" data-liga="6"><i><svg width="42" height="42" viewBox="0 0 24 24"><path d="M8 8l-4 4 4 4M16 8l4 4-4 4M14 5l-4 14"/></svg></i><b>Desenvolvimento web</b><span>Sites modernos, com SEO completo e prontos para trazer resultado.</span></div>
+          <div class="cartao sv pos" style="--xh:120px;--yh:630px;--wh:540px;--xv:550px;--yv:800px;--wv:450px;height:var(--hsv)" data-b="1.8" data-fx="pop" data-liga="7"><i><svg width="42" height="42" viewBox="0 0 24 24"><path d="M12 3a6 6 0 0 0-3 11v3h6v-3a6 6 0 0 0-3-11zM10 21h4"/></svg></i><b>Marketing estratégico</b><span>Especialistas para entender sua realidade, suas metas e como alcançá-las.</span></div>
+          <div class="cartao sv pos" style="--xh:690px;--yh:630px;--wh:540px;--xv:80px;--yv:1180px;--wv:450px;height:var(--hsv)" data-b="2.2" data-fx="pop" data-liga="8"><i><svg width="42" height="42" viewBox="0 0 24 24"><path d="M3 4h18v12H3zM8 20h8M12 16v4M7 9l3 3 4-4 3 3"/></svg></i><b>Treinamentos empresariais</b><span>Dezenas de modalidades: atendimento, marketing, vendas e mais.</span></div>
+          <div class="cartao sv pos" style="--xh:1260px;--yh:630px;--wh:540px;--xv:550px;--yv:1180px;--wv:450px;height:var(--hsv)" data-b="2.6" data-fx="pop" data-liga="9"><i><svg width="42" height="42" viewBox="0 0 24 24"><path d="M4 19h16M6 15l4-4 3 3 6-7M15 7h4v4"/></svg></i><b>Tráfego pago</b><span>Campanhas criadas e geridas por especialistas, com acompanhamento estratégico.</span></div>
+        </div>
+      </section>
+
+      <!-- 5. Social media e produção: o perfil (dados públicos do Instagram) e os posts do site -->
+      <section id="social" class="cena marinho" data-dur="8">
+        <div class="camera">
+          <p class="pos" style="--xh:120px;--yh:200px;--xv:80px;--yv:250px" data-b="0" data-fx="fade" data-som="none"><span class="etiqueta">Social media e produção</span></p>
+          <p class="titulo pos" style="--xh:120px;--yh:290px;--wh:900px;--xv:80px;--yv:330px;--wv:920px;font-size:var(--fs4)" data-b="0.2" data-fx="sobe-px" data-som="pancada">+<b data-conta="7" data-cb="0.4" data-cd="1.4">0</b> mil layouts e vídeos <span class="destaque">produzidos.</span></p>
+          <p class="texto pos" style="--xh:120px;--yh:560px;--wh:820px;--xv:80px;--yv:520px;--wv:920px;font-size:30px;color:#C9CDEA" data-b="1.2">Uma equipe completa, do planejamento estratégico ao acompanhamento diário do seu conteúdo.</p>
+          <div class="fone pos" style="--xh:1200px;--yh:220px;--wh:470px;--xv:250px;--yv:700px;--wv:580px;height:var(--hfone)" data-b="0.4" data-fx="sobe-px">
+            <div class="ig-topo"><span>agenciagmdigital</span><span>≡</span></div>
+            <div class="ig-perfil"><div class="av"><div><img src="../out/gm-digital/assets/icone-grupo.png" alt="" style="width:92%"></div></div>
+              <div class="n"><div><b>641</b>posts</div><div><b>7.262</b>seguidores</div></div></div>
+            <div class="ig-bio"><b>Grupo GM | Produtora audiovisual e Assessoria empresarial</b><br>11 anos de mercado e milhares de experiências</div>
+            <div class="ig-grade">
+              <div><img src="../out/gm-digital/assets/post-1.jpg" alt=""></div><div class="post-alvo"><img src="../out/gm-digital/assets/post-3.png" alt=""><svg class="coracao" data-b="3.4" data-fx="pop" data-som="pop" viewBox="0 0 24 24"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z" fill="#FF3B6B"/></svg></div><div><img src="../out/gm-digital/assets/post-2.jpg" alt=""></div>
+              <div><img src="../out/gm-digital/assets/palestra-2.jpg" alt=""></div><div><img src="../out/gm-digital/assets/post-4.png" alt=""></div><div><img src="../out/gm-digital/assets/entrevista.jpg" alt=""></div>
+            </div>
+          </div>
+          <span class="clique"></span>
+          <svg class="seta" viewBox="0 0 24 24"><path d="M4 2l15 9-6.5 1.6L9 19z" fill="#111" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>
+        </div>
+      </section>
+
+      <!-- 6. Tráfego pago (número da bio do Instagram; o gráfico é ilustrativo) -->
+      <section id="trafego" class="cena claro" data-dur="8">
+        <div class="camera">
+          <div class="cartao painel pos" style="--xh:160px;--yh:130px;--wh:1600px;--xv:60px;--yv:260px;--wv:960px;height:var(--hpainel)" data-b="0" data-fx="sobe-px" data-som="swish">
+            <p class="etiqueta">Tráfego pago</p>
+            <p class="numero" style="margin-top:28px;font-size:var(--fsnum)">+R$ <b data-conta="4" data-cb="0.6" data-cd="1.6">0</b> mi</p>
+            <p class="sub" style="margin-top:8px;font-size:34px">de retorno em tráfego pago</p>
+            <div class="pilulas" style="margin-top:34px"><span data-b="2.2">Planejamento</span><span data-b="2.5">Criação de campanhas</span><span data-b="2.8">Acompanhamento</span></div>
+            <div class="chave" data-b="3.2" data-liga="4.4" style="margin-top:36px"><i></i>Campanha ativa</div>
+          </div>
+          <svg class="grafico pos so-h" style="--xh:960px;--yh:330px" width="720" height="460" viewBox="0 0 720 460"><defs><linearGradient id="gradArea" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3BA0FF" stop-opacity="0.35"/><stop offset="1" stop-color="#3BA0FF" stop-opacity="0"/></linearGradient></defs>
+            <line x1="0" y1="440" x2="720" y2="440"/><line x1="0" y1="300" x2="720" y2="300"/><line x1="0" y1="160" x2="720" y2="160"/>
+            <path class="area" data-b="3" data-fx="fade" data-som="none" d="M0 410 C90 400 120 360 190 350 S300 300 360 280 S470 200 540 170 S650 70 720 40 V440 H0Z"/>
+            <path class="linha" pathLength="1" data-traco="1.2,3.4" d="M0 410 C90 400 120 360 190 350 S300 300 360 280 S470 200 540 170 S650 70 720 40"/></svg>
+          <svg class="grafico pos so-v" style="--xv:120px;--yv:1060px" width="840" height="360" viewBox="0 0 840 360"><defs><linearGradient id="gradAreaV" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3BA0FF" stop-opacity="0.35"/><stop offset="1" stop-color="#3BA0FF" stop-opacity="0"/></linearGradient></defs>
+            <line x1="0" y1="340" x2="840" y2="340"/><line x1="0" y1="230" x2="840" y2="230"/><line x1="0" y1="120" x2="840" y2="120"/>
+            <path data-b="3" data-fx="fade" data-som="none" fill="url(#gradAreaV)" d="M0 320 C100 312 140 280 220 272 S350 232 420 216 S550 150 630 128 S760 52 840 28 V340 H0Z"/>
+            <path class="linha" pathLength="1" data-traco="1.2,3.4" d="M0 320 C100 312 140 280 220 272 S350 232 420 216 S550 150 630 128 S760 52 840 28"/></svg>
+          <span class="clique"></span>
+          <svg class="seta" viewBox="0 0 24 24"><path d="M4 2l15 9-6.5 1.6L9 19z" fill="#111" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>
+        </div>
+      </section>
+
+      <!-- 7. Treinamentos e palestras (fotos e eventos da apresentação; número da bio do Instagram) -->
+      <section id="palestras" class="cena marinho" data-dur="8">
+        <div class="camera">
+          <div class="foto pos" style="--xh:80px;--yh:100px;--wh:900px;--xv:60px;--yv:250px;--wv:960px;height:var(--hf1)" data-b="0" data-fx="pop" data-som="swish"><img src="../out/gm-digital/assets/palestra-2.jpg" alt=""></div>
+          <div class="foto pos" style="--xh:1010px;--yh:100px;--wh:400px;--xv:60px;--yv:830px;--wv:470px;height:var(--hf2)" data-b="0.5" data-fx="pop"><img src="../out/gm-digital/assets/palestra-3.jpg" alt=""></div>
+          <div class="foto pos" style="--xh:1440px;--yh:100px;--wh:400px;--xv:550px;--yv:830px;--wv:470px;height:var(--hf2)" data-b="0.8" data-fx="pop"><img src="../out/gm-digital/assets/entrevista.jpg" alt=""></div>
+          <div class="foto pos" style="--xh:1010px;--yh:400px;--wh:830px;--xv:60px;--yv:1150px;--wv:960px;height:var(--hf3)" data-b="1.1" data-fx="pop"><img src="../out/gm-digital/assets/palestra-1.jpg" alt="" style="object-position:50% 30%"></div>
+          <div class="pos" style="--xh:80px;--yh:740px;--wh:900px;--xv:60px;--yv:1380px;--wv:960px" data-b="1.8">
+            <p class="titulo" style="font-size:var(--fs5)">+<b data-conta="20" data-cb="2" data-cd="1.6">0</b> mil alunos <span class="destaque">capacitados.</span></p>
+          </div>
+          <p class="sub pos so-h" style="--xh:1010px;--yh:740px;--wh:830px;font-size:26px;color:#C9CDEA" data-b="3">Palestras e capacitações para Sebrae, ACNUR, Feira Nacional do Empreendedor, Talks Bahia, Band e TV Cultura.</p>
+        </div>
+      </section>
+
+      <!-- 8. Desenvolvimento web: o próprio site da GM rolando, com o cursor clicando em "Saiba mais agora" -->
+      <section id="web" class="cena branco" data-dur="8">
+        <div class="camera">
+          <div class="navegador pos" style="--xh:80px;--yh:130px;--wh:1100px;--xv:60px;--yv:280px;--wv:960px" data-b="0" data-fx="sobe-px" data-som="swish">
+            <div class="barra"><i></i><i></i><i></i><span>agenciagmdigital.com.br</span></div>
+            <div class="vp"><img class="rolagem" src="../out/gm-digital/assets/site-desk.png" alt=""></div>
+          </div>
+          <div class="fone-site pos" style="--xh:1250px;--yh:130px;--wh:280px;--xv:60px;--yv:960px;--wv:250px" data-b="0.6" data-fx="sobe-px"><img src="../out/gm-digital/assets/site-mobile.png" alt=""></div>
+          <div class="pos" style="--xh:1250px;--yh:790px;--wh:600px;--xv:360px;--yv:990px;--wv:660px" data-b="1">
+            <p class="etiqueta">Desenvolvimento web</p>
+          </div>
+          <p class="titulo pos" style="--xh:1250px;--yh:865px;--wh:600px;--xv:360px;--yv:1080px;--wv:660px;font-size:var(--fs6)" data-b="1.4" data-fx="sobe-px">Sites modernos e <span class="destaque">prontos para vender.</span></p>
+          <p class="texto pos so-v" style="--xv:360px;--yv:1320px;--wv:660px;font-size:26px;color:#5B5D7E" data-b="2">Interfaces modernas, SEO completo e foco em resultado.</p>
+          <span class="clique"></span>
+          <svg class="seta" viewBox="0 0 24 24"><path d="M4 2l15 9-6.5 1.6L9 19z" fill="#111" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>
+        </div>
+      </section>
+
+      <!-- 9. Números (bio do Instagram e site) -->
+      <section id="numeros" class="cena marinho" data-dur="8">
+        <div class="camera">
+          <p class="pos" style="--xh:120px;--yh:120px;--xv:80px;--yv:250px" data-b="0" data-fx="fade" data-som="none"><span class="etiqueta">Nossos números</span></p>
+          <div class="stat pos" style="--xh:120px;--yh:260px;--wh:520px;--xv:80px;--yv:350px;--wv:440px" data-b="0.3" data-fx="sobe-px"><p class="numero" style="font-size:var(--fsst)"><b data-conta="11" data-cb="0.4" data-cd="1.4">0</b></p><p>anos de mercado</p></div>
+          <div class="stat pos" style="--xh:700px;--yh:260px;--wh:520px;--xv:560px;--yv:350px;--wv:440px" data-b="0.7" data-fx="sobe-px"><p class="numero" style="font-size:var(--fsst)">+<b data-conta="300" data-cb="0.8" data-cd="1.6">0</b></p><p>clientes em carteira</p></div>
+          <div class="stat pos" style="--xh:1280px;--yh:260px;--wh:540px;--xv:80px;--yv:720px;--wv:440px" data-b="1.1" data-fx="sobe-px"><p class="numero" style="font-size:var(--fsst)">+<b data-conta="20" data-cb="1.2" data-cd="1.6">0</b> mil</p><p>alunos capacitados</p></div>
+          <div class="stat pos" style="--xh:120px;--yh:620px;--wh:700px;--xv:560px;--yv:720px;--wv:440px" data-b="1.5" data-fx="sobe-px"><p class="numero" style="font-size:var(--fsst)">+R$ <b data-conta="4" data-cb="1.6" data-cd="1.4">0</b> mi</p><p>de retorno em tráfego</p></div>
+          <div class="stat pos" style="--xh:880px;--yh:620px;--wh:520px;--xv:80px;--yv:1090px;--wv:440px" data-b="1.9" data-fx="sobe-px"><p class="numero" style="font-size:var(--fsst)"><b data-conta="7" data-cb="2" data-cd="1.2">0</b></p><p>estados atendidos</p></div>
+        </div>
+      </section>
+
+      <!-- 10. Clientes (logos do site) -->
+      <section id="clientes" class="cena branco" data-dur="8">
+        <div class="camera">
+          <p class="titulo pos" style="--xh:0px;--yh:110px;--wh:1920px;--xv:0px;--yv:250px;--wv:1080px;text-align:center;font-size:var(--fs3)" data-b="0" data-fx="sobe-px" data-som="pancada">Clientes que <span class="destaque">já atendemos</span></p>
+          <div id="logos"></div>
+        </div>
+      </section>
+
+      <!-- 11. O CEO (foto da apresentação; frase do site) -->
+      <section id="ceo" class="cena marinho" data-dur="6">
+        <div class="camera">
+          <div class="arco pos" style="--xh:1150px;--yh:200px;--wh:640px;--xv:220px;--yv:860px;--wv:640px;aspect-ratio:1" data-b="0" data-fx="pop" data-som="swish"></div>
+          <div class="listras pos" style="--xh:1560px;--yh:220px;--wh:220px;--xv:700px;--yv:880px;--wv:200px;aspect-ratio:1" data-b="0.3" data-fx="fade" data-som="none"></div>
+          <img class="pos" src="../out/gm-digital/assets/gabriel.png" alt="" style="--xh:1240px;--yh:160px;--wh:470px;--xv:300px;--yv:820px;--wv:480px" data-b="0.4" data-fx="sobe-px">
+          <p class="sub pos palavras" style="--xh:120px;--yh:300px;--wh:960px;--xv:80px;--yv:300px;--wv:920px;font-size:var(--fs7);font-weight:700;line-height:1.15" data-b="0.8" data-passo="0.24">“Nossa meta é <span class="destaque">mudar milhões de vidas.</span>”</p>
+          <div class="pos" style="--xh:120px;--yh:640px;--xv:80px;--yv:640px" data-b="3"><p class="sub" style="font-size:36px">Gabriel Martins</p><p class="texto" style="font-size:26px;color:#C9CDEA">CEO, Grupo GM</p></div>
+        </div>
+      </section>
+
+      <!-- 12. Chamada final (contatos do site e da apresentação) -->
+      <section id="final" class="cena azul" data-dur="10" data-musica="final">
+        <div class="camera">
+          <img class="pos" src="../out/gm-digital/assets/logo-branco.png" alt="" style="--xh:120px;--yh:120px;--wh:380px;--xv:80px;--yv:260px;--wv:360px" data-b="0" data-fx="pop" data-som="boom">
+          <p class="titulo pos palavras" style="--xh:120px;--yh:330px;--wh:1200px;--xv:80px;--yv:460px;--wv:920px;font-size:var(--fs8)" data-b="0.6" data-passo="0.22">Gostaria de iniciar um projeto <span style="color:#fff">conosco?</span></p>
+          <div class="cta pos" style="--xh:120px;--yh:700px;--xv:80px;--yv:900px" data-b="2.2" data-fx="pop" data-liga="4.6"><svg width="44" height="44" viewBox="0 0 32 32"><path fill="currentColor" d="M16 3a13 13 0 0 0-11.2 19.6L3 29l6.6-1.7A13 13 0 1 0 16 3zm0 23.6a10.6 10.6 0 0 1-5.4-1.5l-.4-.2-3.9 1 1-3.8-.2-.4A10.6 10.6 0 1 1 16 26.6z"/></svg>Fale conosco</div>
+          <div class="contatos pos" style="--xh:1100px;--yh:620px;--wh:740px;--xv:80px;--yv:1080px;--wv:920px">
+            <p data-b="2.8" data-som="tick"><small>Instagram</small>@agenciagmdigital</p>
+            <p data-b="3.1" data-som="tick"><small>Site</small>agenciagmdigital.com.br</p>
+            <p data-b="3.4" data-som="tick"><small>WhatsApp</small>(95) 98119-0052</p>
+          </div>
+          <span class="clique"></span>
+          <svg class="seta" viewBox="0 0 24 24"><path d="M4 2l15 9-6.5 1.6L9 19z" fill="#111" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/></svg>
+        </div>
+      </section>
+    </div>
+
+    <script>
+      // ---------- ajuste deste vídeo ----------
+      const BPM = 106.05              // o andamento da música ("Omen", Disclosure); a trilha sintetizada segue este valor
+      window.FPS = 60                 // 60 fica mais liso; 30 gera na metade do tempo
+      const TELAS = {}, PASTA_TELAS = ''
+      const V = new URLSearchParams(location.search).get('formato') === 'vertical'
+
+      const CAMERAS = {
+        abertura: [[0, 'centro', 1.1], [8, 'centro', 1]],
+        manifesto: [[0, 'centro', 1.05], [8, 'centro', 1]],
+        servicos: V
+          ? [[0, 'centro', 1.06, 0, -40], [12, 'centro', 1, 0, -40]]
+          : [[0, 'centro', 1.06], [3.6, 'centro', 1], [12, 'centro', 1.03]],
+        social: V
+          ? [[0, 'centro', 1, 0, -100], [2.4, '.post-alvo', 1.25, 60, -160], [4.4, '.post-alvo', 1.28, 60, -160], [5.6, 'centro', 1, 0, -100], [8, 'centro', 1.03, 0, -100]]
+          : [[0, 'centro', 1.05], [2.4, '.post-alvo', 1.2, -300, 0], [4.4, '.post-alvo', 1.22, -300, 0], [5.6, 'centro', 1], [8, 'centro', 1.03]],
+        trafego: V
+          ? [[0, 'centro', 1.08, 0, -200], [3.6, 'centro', 1.12, 0, -260], [5, 'centro', 1.14, 0, -260], [6, 'centro', 1, 0, -60], [8, 'centro', 1.03, 0, -60]]
+          : [[0, 'centro', 1.1, 120, -40], [3.6, '.chave i', 1.2, 420, -80], [5, '.chave i', 1.22, 420, -80], [6, 'centro', 1], [8, 'centro', 1.03]],
+        palestras: [[0, 'centro', 1.08], [8, 'centro', 1]],
+        web: V
+          ? [[0, '.navegador', 1.08], [1.2, '.vp@0.16,0.73', 1.3], [2, '.navegador', 1.1], [6, 'centro', 1, 0, -60], [8, 'centro', 1.03, 0, -60]]
+          : [[0, '.navegador', 1.2], [1.2, '.vp@0.16,0.73', 1.45], [2, '.navegador', 1.2], [6, 'centro', 1], [8, 'centro', 1.03]],
+        numeros: [[0, 'centro', 1.06], [8, 'centro', 1]],
+        clientes: [[0, 'centro', 1.06], [8, 'centro', 1]],
+        ceo: [[0, 'centro', 1.08], [6, 'centro', 1]],
+        final: V
+          ? [[0, 'centro', 1.04], [3.8, '.cta', 1.12, 200, 100], [5.4, '.cta', 1.14, 200, 100], [7, 'centro', 1], [10, 'centro', 1.02]]
+          : [[0, 'centro', 1.04], [3.8, 'centro', 1.05, 0, 40], [5.4, 'centro', 1.06, 0, 40], [7, 'centro', 1], [10, 'centro', 1.02]],
+      }
+      const CURSOR = {
+        social: { caminho: [[2.2, '.post-alvo', 300, 260], [3, '.post-alvo', 6, 10]], cliques: [3.3] },
+        trafego: { caminho: [[3.4, '.chave i', 320, 200], [4.2, '.chave i', 4, 6]], cliques: [4.4] },
+        web: { caminho: [[0.3, '.vp@0.16,0.73', 320, 200], [1, '.vp@0.16,0.73', 4, 8]], cliques: [1.3] },
+        final: { caminho: [[3.6, '.cta', 360, 220], [4.4, '.cta', 60, 14]], cliques: [4.6] },
+      }
+      const SONS_EXTRA = {
+        servicos: [[4, 'blip', { nota: 0 }], [5, 'blip', { nota: 1 }], [6, 'blip', { nota: 2 }], [7, 'blip', { nota: 3 }], [8, 'blip', { nota: 4 }], [9, 'blip', { nota: 5 }]],
+        web: [[1.6, 'traco', { dur: 2, forte: 1 }]],
+        final: [[4.6, 'ding']],
+      }
+      const EXTRAS = {
+        web(cena, lb) {                  // o site rola depois do clique em "Saiba mais agora"
+          const img = cena.querySelector('.rolagem'), vp = img.parentElement
+          const p = vaiEVolta((lb - 1.6) / 4.2)
+          img.style.transform = `translateY(${-p * Math.min(img.offsetHeight - vp.offsetHeight, img.offsetHeight * 0.55)}px)`
+        },
+      }
+
+      // ---------- montagem do que depende do formato ----------
+      const raiz = document.documentElement
+      raiz.classList.add(V ? 'v' : 'h')
+      const LARGURA = window.LARGURA = V ? 1080 : 1920, ALTURA = window.ALTURA = V ? 1920 : 1080
+      for (const el of [raiz, document.body, document.getElementById('root')]) { el.style.width = LARGURA + 'px'; el.style.height = ALTURA + 'px' }
+      for (const [k, h, v] of [
+        ['--fs', '150px', '104px'], ['--fs2', '64px', '58px'], ['--fs3', '64px', '56px'], ['--fs4', '84px', '64px'], ['--fs5', '76px', '58px'], ['--fs6', '46px', '46px'], ['--fs7', '82px', '70px'], ['--fs8', '96px', '76px'],
+        ['--fsnum', '150px', '130px'], ['--fsst', '130px', '104px'],
+        ['--hsv', '340px', '360px'], ['--hfone', '620px', '690px'], ['--hpainel', '820px', '1240px'],
+        ['--hf1', '610px', '560px'], ['--hf2', '270px', '300px'], ['--hf3', '310px', '210px'],
+      ]) raiz.style.setProperty(k, V ? v : h)
+
+      { // clientes: os 12 logos do site, entrando em onda
+        const [cols, w, h, gap, y0] = V ? [3, 300, 150, 20, 440] : [4, 380, 190, 24, 270]
+        const x0 = (LARGURA - cols * w - (cols - 1) * gap) / 2
+        const caixa = document.getElementById('logos')
+        for (let i = 0; i < 12; i++) {
+          const c = i % cols, l = Math.floor(i / cols)
+          const el = document.createElement('div')
+          el.className = 'logo-cliente'
+          Object.assign(el.style, { left: x0 + c * (w + gap) + 'px', top: y0 + l * (h + gap) + 'px', width: w + 'px', height: h + 'px' })
+          el.innerHTML = `<img src="../out/gm-digital/assets/cliente-${i + 1}.png" alt="">`
+          el.dataset.b = (0.6 + (c + l) * 0.25).toFixed(2); el.dataset.fx = 'pop'; el.dataset.som = 'tick'
+          caixa.append(el)
+        }
+      }
+    </script>
+    <script src="motor.js"></script>
+  </body>
+</html>

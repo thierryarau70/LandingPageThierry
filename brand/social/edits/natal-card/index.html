@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="UTF-8"><title>Cartão de Natal · THIERRY. Studio</title>
+<style>
+  /* Cartão de Natal no estilo "story decorado", nas cores do THIERRY. Studio: fundo Carbon, Signal Orange no lugar do dourado,
+     texto em Paper. Enfeites desenhados em canvas (galhos, bolas, luzes, fitas, presente). Nada de imagem gerada.
+     ?f=story → 1080×1920   ?f=post → 1080×1350 */
+  @font-face { font-family: 'Archivo'; src: url('../../../../video/studio-3d/assets/fonts/archivo-latin-wght-normal.woff2') format('woff2'); font-weight: 100 900; }
+  @font-face { font-family: 'Manrope'; src: url('../../../../video/studio-3d/assets/fonts/manrope-latin-wght-normal.woff2') format('woff2'); font-weight: 200 800; }
+  @font-face { font-family: 'Plex Mono'; src: url('../../../../video/studio-3d/assets/fonts/ibm-plex-mono-latin-500-normal.woff2') format('woff2'); font-weight: 500; }
+  @font-face { font-family: 'Great Vibes'; src: url('fonts/great-vibes-latin-400-normal.woff2') format('woff2'); }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root { --bg: #0D0D0D; --ink: #F3F0EA; --mute: #A1A1A1; --accent: #FF6A2B; }
+  html, body { background: var(--bg); color: var(--ink); -webkit-font-smoothing: antialiased; font-family: Manrope, sans-serif; }
+  body { position: relative; overflow: hidden; }
+  canvas { position: absolute; inset: 0; }
+  .c { position: absolute; left: 0; right: 0; text-align: center; }
+  .logo img { display: block; margin: 0 auto; }
+  .feliz { font-weight: 400; letter-spacing: -.01em; color: var(--ink); }
+  .natal { font-family: 'Great Vibes', cursive; line-height: 1.3; padding: 0 .3em; color: var(--accent);
+    background: linear-gradient(180deg, #FFB07A 0%, #FF6A2B 45%, #D9501A 100%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 6px 18px rgba(255,106,43,.28)); }
+  .txt { font-weight: 500; line-height: 1.36; color: var(--ink); }
+  .txt b { font-weight: 800; color: var(--accent); }
+  .div { display: flex; align-items: center; justify-content: center; gap: 26px; }
+  .div i { display: block; height: 2px; background: linear-gradient(90deg, transparent, rgba(255,106,43,.85)); }
+  .div i + svg + i { background: linear-gradient(90deg, rgba(255,106,43,.85), transparent); }
+  .pill { display: inline-block; background: linear-gradient(180deg, #FF8A55, #FF6A2B); color: #0D0D0D; font-weight: 800; border-radius: 14px; letter-spacing: -.01em; }
+  .impacto { font-family: Archivo, sans-serif; font-weight: 900; text-transform: uppercase; letter-spacing: -.04em; line-height: .95; }
+  .impacto .l1 { display: block; color: var(--ink); white-space: nowrap; }
+  .impacto .l2 { display: inline-block; position: relative; background: var(--accent); color: #0D0D0D; white-space: nowrap;
+    padding: .1em .26em .02em; box-shadow: .09em .09em 0 var(--ink); margin-top: .14em; }
+  .impacto .l2 i { display: inline-block; width: .19em; height: .19em; margin-left: .05em; background: #0D0D0D; }
+  .handle { font-family: 'Plex Mono', monospace; font-weight: 500; letter-spacing: .1em; text-transform: uppercase; color: var(--mute); }
+</style></head>
+<body>
+<canvas id="cv"></canvas>
+<div id="ui"></div>
+<script>
+const f = new URLSearchParams(location.search).get('f') || 'story'
+const W = 1080, H = f === 'post' ? 1350 : 1920
+document.body.style.cssText = `width:${W}px;height:${H}px`
+const cv = document.getElementById('cv'); cv.width = W; cv.height = H
+const ctx = cv.getContext('2d')
+
+// gerador determinístico
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647
+const lerp = (a, b, t) => a + (b - a) * t
+
+// ---------- fundo ----------
+function fundo() {
+  ctx.fillStyle = '#0D0D0D'; ctx.fillRect(0, 0, W, H)
+  let g = ctx.createRadialGradient(W * .5, H * .36, 40, W * .5, H * .4, H * .62)
+  g.addColorStop(0, 'rgba(255,106,43,.16)'); g.addColorStop(.45, 'rgba(255,106,43,.05)'); g.addColorStop(1, 'rgba(0,0,0,0)')
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H)
+  g = ctx.createRadialGradient(W * .5, H * .5, H * .3, W * .5, H * .5, H * .78)
+  g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(0,0,0,.65)')
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H)
+}
+function bokeh(n) {
+  ctx.save(); ctx.filter = 'blur(10px)'
+  for (let i = 0; i < n; i++) {
+    const side = rnd() < .5 ? rnd() * .22 : .78 + rnd() * .22
+    const x = side * W, y = (.12 + rnd() * .8) * H, r = 18 + rnd() * 46
+    const warm = rnd() < .75
+    ctx.fillStyle = warm ? `rgba(255,${110 + rnd() * 60 | 0},50,${.06 + rnd() * .12})` : `rgba(243,240,234,${.04 + rnd() * .07})`
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill()
+  }
+  ctx.restore()
+}
+
+// ---------- galho de pinheiro ----------
+const verdes = ['#123524', '#17402b', '#1d4d33', '#235a3c', '#2b6a47']
+function galho(x0, y0, x1, y1, curva, agulha, nivel = 0) {
+  const mx = (x0 + x1) / 2 + curva * (y1 - y0), my = (y0 + y1) / 2 - curva * (x1 - x0)
+  const P = t => [lerp(lerp(x0, mx, t), lerp(mx, x1, t), t), lerp(lerp(y0, my, t), lerp(my, y1, t), t)]
+  const len = Math.hypot(x1 - x0, y1 - y0), N = Math.max(14, len / 4.2 | 0)
+  // haste
+  ctx.strokeStyle = '#3a2a1c'; ctx.lineWidth = nivel ? 3 : 5; ctx.lineCap = 'round'
+  ctx.beginPath(); ctx.moveTo(x0, y0); ctx.quadraticCurveTo(mx, my, x1, y1); ctx.stroke()
+  // ramos laterais
+  if (nivel === 0) for (let k = 0; k < 4; k++) {
+    const t = .25 + k * .17, [px, py] = P(t), [qx, qy] = P(t + .01)
+    const a = Math.atan2(qy - py, qx - px) + (k % 2 ? .75 : -.75), L = len * (.38 - k * .05)
+    galho(px, py, px + Math.cos(a) * L, py + Math.sin(a) * L, (k % 2 ? .12 : -.12), agulha * .85, 1)
+  }
+  // agulhas em camadas: de trás (escuras) para frente (claras)
+  for (let camada = 0; camada < 3; camada++) for (let i = 0; i < N; i++) {
+    const t = i / N, [px, py] = P(t), [qx, qy] = P(Math.min(1, t + .01))
+    const a0 = Math.atan2(qy - py, qx - px), L = agulha * (1 - t * .45) * (.75 + rnd() * .4)
+    for (const s of [-1, 1]) {
+      const a = a0 + s * (.55 + rnd() * .35) + (camada - 1) * .12
+      ctx.strokeStyle = verdes[Math.min(4, camada * 2 + (rnd() * 2 | 0))]; ctx.lineWidth = 2.6 - camada * .5
+      ctx.beginPath(); ctx.moveTo(px, py); ctx.lineTo(px + Math.cos(a) * L, py + Math.sin(a) * L); ctx.stroke()
+    }
+  }
+  // ponta
+  const [ex, ey] = P(1), [dx, dy] = P(.97), a = Math.atan2(ey - dy, ex - dx)
+  ctx.strokeStyle = verdes[3]; ctx.lineWidth = 2
+  for (let s = -1; s <= 1; s++) { ctx.beginPath(); ctx.moveTo(ex, ey); ctx.lineTo(ex + Math.cos(a + s * .3) * agulha * .6, ey + Math.sin(a + s * .3) * agulha * .6); ctx.stroke() }
+}
+function luzes(pts) {
+  for (const [x, y, r = 7] of pts) {
+    ctx.save(); ctx.shadowColor = 'rgba(255,170,90,.95)'; ctx.shadowBlur = 34
+    const g = ctx.createRadialGradient(x, y, 0, x, y, r * 2.6)
+    g.addColorStop(0, '#FFF3E0'); g.addColorStop(.35, '#FFC58A'); g.addColorStop(1, 'rgba(255,140,60,0)')
+    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r * 2.6, 0, Math.PI * 2); ctx.fill(); ctx.restore()
+  }
+}
+
+// ---------- bola de Natal ----------
+function bola(x, y, r, fio, cor = 'laranja', listrada = false) {
+  ctx.strokeStyle = 'rgba(243,240,234,.55)'; ctx.lineWidth = 2
+  ctx.beginPath(); ctx.moveTo(x, y - r - fio); ctx.lineTo(x, y - r - 10); ctx.stroke()
+  const c = cor === 'laranja' ? ['#FFC49E', '#FF6A2B', '#9C3410', '#3a1306'] : ['#FFFFFF', '#E6E1D8', '#8E8A84', '#2b2a28']
+  const g = ctx.createRadialGradient(x - r * .38, y - r * .42, r * .05, x, y, r * 1.05)
+  g.addColorStop(0, c[0]); g.addColorStop(.35, c[1]); g.addColorStop(.8, c[2]); g.addColorStop(1, c[3])
+  ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.6)'; ctx.shadowBlur = 30; ctx.shadowOffsetY = 12
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill(); ctx.restore()
+  if (listrada) {
+    ctx.save(); ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.clip()
+    for (let k = -4; k <= 4; k++) {
+      ctx.strokeStyle = k % 2 ? 'rgba(0,0,0,.22)' : 'rgba(255,255,255,.16)'; ctx.lineWidth = 3
+      ctx.beginPath(); ctx.ellipse(x, y, Math.abs(k) * r / 4.4 + 1, r, 0, 0, Math.PI * 2); ctx.stroke()
+    }
+    ctx.restore()
+  }
+  // brilho
+  ctx.fillStyle = 'rgba(255,255,255,.5)'; ctx.beginPath(); ctx.ellipse(x - r * .38, y - r * .45, r * .2, r * .11, -.6, 0, Math.PI * 2); ctx.fill()
+  // tampa
+  const tg = ctx.createLinearGradient(x - r * .22, 0, x + r * .22, 0)
+  tg.addColorStop(0, '#6b6862'); tg.addColorStop(.45, '#F3F0EA'); tg.addColorStop(1, '#5a5752')
+  ctx.fillStyle = tg; ctx.fillRect(x - r * .22, y - r - 12, r * .44, 18)
+  ctx.strokeStyle = '#A1A1A1'; ctx.lineWidth = 2.5; ctx.beginPath(); ctx.arc(x, y - r - 14, 7, Math.PI, 0); ctx.stroke()
+}
+
+// ---------- fita de cetim ----------
+function fita(pts, larg) {
+  // pts: pontos de controle de uma Bézier cúbica
+  const [a, b, c, d] = pts, B = (t, i) => (1 - t) ** 3 * a[i] + 3 * (1 - t) ** 2 * t * b[i] + 3 * (1 - t) * t * t * c[i] + t ** 3 * d[i]
+  const N = 120, L = [], R = []
+  for (let k = 0; k <= N; k++) {
+    const t = k / N, x = B(t, 0), y = B(t, 1), x2 = B(Math.min(1, t + .005), 0), y2 = B(Math.min(1, t + .005), 1)
+    const ang = Math.atan2(y2 - y, x2 - x) + Math.PI / 2, w = larg * (.55 + .45 * Math.abs(Math.cos(t * Math.PI * 1.6)))
+    L.push([x + Math.cos(ang) * w / 2, y + Math.sin(ang) * w / 2]); R.push([x - Math.cos(ang) * w / 2, y - Math.sin(ang) * w / 2])
+  }
+  for (let k = 0; k < N; k++) {
+    const t = k / N, s = .5 + .5 * Math.cos(t * Math.PI * 3.2)
+    ctx.fillStyle = `rgb(${lerp(120, 255, s) | 0},${lerp(38, 140, s) | 0},${lerp(10, 80, s) | 0})`
+    ctx.beginPath(); ctx.moveTo(...L[k]); ctx.lineTo(...L[k + 1]); ctx.lineTo(...R[k + 1]); ctx.lineTo(...R[k]); ctx.closePath(); ctx.fill()
+    ctx.strokeStyle = ctx.fillStyle; ctx.lineWidth = 1; ctx.stroke()
+  }
+  ctx.strokeStyle = 'rgba(255,214,170,.55)'; ctx.lineWidth = 2
+  ctx.beginPath(); L.forEach((p, i) => i ? ctx.lineTo(...p) : ctx.moveTo(...p)); ctx.stroke()
+}
+
+// ---------- presente ----------
+function presente(x, y, w, h) {
+  ctx.save(); ctx.shadowColor = 'rgba(0,0,0,.7)'; ctx.shadowBlur = 50; ctx.shadowOffsetY = 20
+  let g = ctx.createLinearGradient(x, y, x + w, y + h); g.addColorStop(0, '#2a2a2a'); g.addColorStop(1, '#111')
+  ctx.fillStyle = g; ctx.fillRect(x, y + 60, w, h - 60); ctx.restore()
+  g = ctx.createLinearGradient(x - 14, y, x + w + 14, y + 70); g.addColorStop(0, '#3a3a3a'); g.addColorStop(1, '#1a1a1a')
+  ctx.fillStyle = g; ctx.fillRect(x - 16, y, w + 32, 76)
+  ctx.fillStyle = 'rgba(0,0,0,.45)'; ctx.fillRect(x, y + 76, w, 16)
+  const fx = x + w * .42, fw = 58
+  const fg = ctx.createLinearGradient(fx, 0, fx + fw, 0); fg.addColorStop(0, '#B8461A'); fg.addColorStop(.5, '#FF8A55'); fg.addColorStop(1, '#C04C1C')
+  ctx.fillStyle = fg; ctx.fillRect(fx, y, fw, h); ctx.fillRect(x - 16, y + 18, w + 32, 0)
+  const hg = ctx.createLinearGradient(0, y + 150, 0, y + 150 + fw); hg.addColorStop(0, '#B8461A'); hg.addColorStop(.5, '#FF8A55'); hg.addColorStop(1, '#C04C1C')
+  ctx.fillStyle = hg; ctx.fillRect(x, y + 150, w, fw)
+  // laço
+  const cx = fx + fw / 2, cy = y - 6
+  const laco = (s) => {
+    const lg = ctx.createLinearGradient(cx, cy - 90, cx + s * 190, cy + 40); lg.addColorStop(0, '#FFB07A'); lg.addColorStop(.5, '#FF6A2B'); lg.addColorStop(1, '#8a2c0a')
+    ctx.fillStyle = lg; ctx.beginPath(); ctx.moveTo(cx, cy)
+    ctx.bezierCurveTo(cx + s * 60, cy - 170, cx + s * 230, cy - 120, cx + s * 175, cy - 20)
+    ctx.bezierCurveTo(cx + s * 140, cy + 30, cx + s * 60, cy + 10, cx, cy); ctx.fill()
+    ctx.fillStyle = 'rgba(60,18,4,.55)'; ctx.beginPath(); ctx.moveTo(cx, cy)
+    ctx.bezierCurveTo(cx + s * 70, cy - 110, cx + s * 150, cy - 90, cx + s * 130, cy - 40)
+    ctx.bezierCurveTo(cx + s * 100, cy - 10, cx + s * 50, cy, cx, cy); ctx.fill()
+    ctx.fillStyle = lg; ctx.beginPath(); ctx.moveTo(cx, cy + 4)
+    ctx.lineTo(cx + s * 120, cy + 130); ctx.lineTo(cx + s * 92, cy + 150); ctx.lineTo(cx + s * 70, cy + 128); ctx.lineTo(cx + s * 12, cy + 26); ctx.fill()
+  }
+  laco(-1); laco(1)
+  const kg = ctx.createRadialGradient(cx - 8, cy - 10, 2, cx, cy, 34); kg.addColorStop(0, '#FFC49E'); kg.addColorStop(1, '#B8461A')
+  ctx.fillStyle = kg; ctx.beginPath(); ctx.ellipse(cx, cy, 34, 28, 0, 0, Math.PI * 2); ctx.fill()
+}
+
+function brilho(x, y, r, cor, a = 1) {
+  ctx.save(); ctx.globalAlpha = a; ctx.fillStyle = cor; ctx.shadowColor = cor; ctx.shadowBlur = r
+  const k = .16; ctx.beginPath()
+  ctx.moveTo(x, y - r); ctx.quadraticCurveTo(x + r * k, y - r * k, x + r, y); ctx.quadraticCurveTo(x + r * k, y + r * k, x, y + r)
+  ctx.quadraticCurveTo(x - r * k, y + r * k, x - r, y); ctx.quadraticCurveTo(x - r * k, y - r * k, x, y - r); ctx.fill(); ctx.restore()
+}
+
+// ---------- composição ----------
+const S = f === 'post' ? 1350 / 1920 : 1   // escala vertical dos enfeites no post
+fundo(); bokeh(26)
+// canto superior esquerdo
+galho(-40, 40 * S, 330, -30, -.10, 46)
+galho(-60, 250 * S, 260, 120 * S, .08, 42)
+galho(-30, 420 * S, 150, 330 * S, -.06, 36)
+luzes([[80, 70 * S], [210, 30 * S], [40, 230 * S], [170, 170 * S], [96, 360 * S], [250, 110 * S]])
+bola(195, f === 'post' ? 330 : 420, 70, f === 'post' ? 260 : 360, 'laranja')
+bola(96, f === 'post' ? 500 : 600, 72, f === 'post' ? 420 : 510, 'paper', true)
+// fita superior direita
+fita([[700, -30], [860, 40 * S], [960, 120 * S], [1120, 190 * S]], 54)
+// canto inferior esquerdo
+fita([[-60, H - 320 * S], [120, H - 360 * S], [260, H - 180 * S], [200, H + 40]], 60)
+galho(-40, H - 40, 360, H - 210 * S, .10, 44)
+galho(120, H + 20, 430, H - 90 * S, -.08, 40)
+// canto inferior direito: presente e galhos
+galho(W + 40, H - 380 * S, W - 230, H - 300 * S, .06, 42)
+presente(W - (f === 'post' ? 400 : 430), H - (f === 'post' ? 110 : 170), f === 'post' ? 340 : 380, f === 'post' ? 220 : 320)
+galho(W + 40, H - 60, W - 330, H - 30, -.06, 42)
+luzes([[W - 60, H - 330 * S], [W - 170, H - 300 * S], [260, H - 120 * S], [80, H - 70 * S], [W - 380, H - 60], [W - 40, H - 140]])
+// brilhos soltos
+for (const [x, y, r, c] of [[880, 360, 16, '#F3F0EA'], [930, 470, 8, '#FF6A2B'], [170, 820, 10, '#F3F0EA'], [930, 860, 12, '#F3F0EA'], [140, 1180, 7, '#FF6A2B'], [960, 1240, 8, '#F3F0EA']])
+  brilho(x, y * S, r, c, .9)
+
+// ---------- texto ----------
+const icone = (s) => `<svg width="${s}" height="${s * 1.4}" viewBox="-20 -90 240 290" style="display:block;margin:0 auto;overflow:visible">
+  <path fill="#F3F0EA" fill-rule="evenodd" d="M0 0L78 0L78 22L52 22L52 100L26 100L26 22L0 22ZM136 100L200 100L200 122L148 122L148 139L186 139L200 153L200 186L186 200L122 200L122 178L174 178L174 161L136 161L122 147L122 114Z"/>
+  <rect x="87" y="87" width="26" height="26" fill="#FF6A2B"/>
+  <g transform="rotate(-8 39 0)"><path fill="#FF6A2B" d="M4 -12C10 -50 34 -78 64 -77C86 -76 102 -62 110 -40L98 -35C92 -48 84 -54 75 -52C77 -38 78 -26 78 -12Z"/>
+  <rect x="-6" y="-17" width="92" height="23" rx="4" fill="#F3F0EA"/><circle cx="106" cy="-34" r="12" fill="#F3F0EA"/></g></svg>`
+const msg1 = `Que o Natal renove as ideias, fortaleça<br>as parcerias e traga mais <b>criatividade,<br>saúde, prosperidade e bons projetos</b><br>para você, sua família e o seu negócio.`
+const msg2 = `Que em 2027 a gente continue construindo<br>o que faz a sua empresa crescer:`
+const ui = document.getElementById('ui')
+if (f === 'story') ui.innerHTML = `
+  <div class="c logo" style="top:205px"><img src="../../../logos/horizontal-on-dark.svg" style="height:58px" alt="THIERRY. Studio"></div>
+  <div class="c" style="top:330px">${icone(118)}</div>
+  <div class="c feliz" style="top:478px;font-size:108px">Feliz</div>
+  <div class="c natal" style="top:592px;font-size:300px">Natal</div>
+  <div class="c txt" style="top:945px;font-size:40px">${msg1}</div>
+  <div class="c div" style="top:1190px"><i style="width:250px"></i><svg width="22" height="22"><rect width="22" height="22" fill="#FF6A2B"/></svg><i style="width:250px"></i></div>
+  <div class="c txt" style="top:1236px;font-size:38px">${msg2}</div>
+  <div class="c" style="top:1368px"><div class="impacto"><span class="l1" style="font-size:64px">A sua presença</span><span class="l2" style="font-size:112px">Digital<i></i></span></div></div>
+  <div class="c handle" style="top:1592px;font-size:21px">@thierrystudio.co · thierrystudio.com.br</div>`
+else ui.innerHTML = `
+  <div class="c logo" style="top:70px"><img src="../../../logos/horizontal-on-dark.svg" style="height:46px" alt="THIERRY. Studio"></div>
+  <div class="c" style="top:150px">${icone(84)}</div>
+  <div class="c feliz" style="top:255px;font-size:80px">Feliz</div>
+  <div class="c natal" style="top:337px;font-size:220px">Natal</div>
+  <div class="c txt" style="top:598px;font-size:33px">${msg1}</div>
+  <div class="c div" style="top:800px"><i style="width:210px"></i><svg width="18" height="18"><rect width="18" height="18" fill="#FF6A2B"/></svg><i style="width:210px"></i></div>
+  <div class="c txt" style="top:840px;font-size:32px">${msg2}</div>
+  <div class="c" style="top:944px"><div class="impacto"><span class="l1" style="font-size:50px">A sua presença</span><span class="l2" style="font-size:86px">Digital<i></i></span></div></div>`
+</script>
+</body></html>

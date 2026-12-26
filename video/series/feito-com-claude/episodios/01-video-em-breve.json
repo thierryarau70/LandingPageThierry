@@ -1,0 +1,81 @@
+{
+  "id": "semana-01/qua-feito-com-claude-01-video",
+  "numero": 1,
+  "gancho": [
+    "Esse vídeo",
+    "saiu de",
+    "*um pedido.*"
+  ],
+  "pedido": {
+    "cabeca": "O pedido, em uma mensagem.",
+    "texto": "Crie um vídeo vertical para o Reels, na identidade do estúdio. Tema: vale pagar caro por um curso de Claude se tudo já está na internet? Mostre o que a gente faz e use um locutor.",
+    "nota": "Enviado para o Claude"
+  },
+  "codigo": {
+    "cabeca": "Ele escreveu a página que desenha o vídeo, quadro a quadro.",
+    "arquivo": "video/studio-3d/em-breve/index.html",
+    "de": 244,
+    "ate": 255,
+    "contar": [
+      "video/studio-3d/em-breve/index.html",
+      "video/studio-3d/em-breve/render.cjs",
+      "video/studio-3d/em-breve/trilha.py",
+      "video/studio-3d/em-breve/gerar.sh"
+    ],
+    "rotulo": "linhas de código<br>em {arquivos} arquivos"
+  },
+  "resultado": {
+    "cabeca": "Um vídeo com locução, e o texto entrando no tempo da fala.",
+    "formato": "quadros",
+    "imagens": [
+      {
+        "video": "video/out/studio-3d/thierry-studio-em-breve-reels.mp4",
+        "t": 2.4
+      },
+      {
+        "video": "video/out/studio-3d/thierry-studio-em-breve-reels.mp4",
+        "t": 8.6
+      },
+      {
+        "video": "video/out/studio-3d/thierry-studio-em-breve-reels.mp4",
+        "t": 20.6
+      }
+    ],
+    "video": {
+      "arquivo": "video/out/studio-3d/thierry-studio-em-breve-reels.mp4",
+      "inicio": 0.5
+    },
+    "fatos": [
+      [
+        "Duração",
+        "27,5 segundos"
+      ],
+      [
+        "Quadros",
+        "825, um por um"
+      ],
+      [
+        "Locução",
+        "Voz gerada por IA"
+      ],
+      [
+        "Texto",
+        "No tempo da fala"
+      ],
+      [
+        "Trilha",
+        "Original"
+      ]
+    ],
+    "nota": "1080 × 1920 · 30 quadros por segundo"
+  },
+  "fecho": {
+    "titulo": [
+      "Feito",
+      "com",
+      "Claude."
+    ],
+    "sub": "Toda quarta, um bastidor do que sai do estúdio.",
+    "cta": "Siga para ver o próximo"
+  }
+}

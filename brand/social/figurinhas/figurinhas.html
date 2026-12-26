@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="UTF-8"><title>Figurinhas THIERRY. Studio</title>
+<style>
+  /* Figurinhas de WhatsApp (512×512, fundo transparente) com os logos oficiais de ../../logos. */
+  @font-face { font-family: 'Archivo'; src: url('../../../video/studio-3d/assets/fonts/archivo-latin-wght-normal.woff2') format('woff2'); font-weight: 100 900; }
+  @font-face { font-family: 'Plex Mono'; src: url('../../../video/studio-3d/assets/fonts/ibm-plex-mono-latin-500-normal.woff2') format('woff2'); font-weight: 500; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { background: transparent; display: flex; flex-wrap: wrap; gap: 0; width: 1024px; }
+  .fig { width: 512px; height: 512px; display: grid; place-items: center; position: relative; }
+  /* contorno branco de "adesivo recortado" + sombra leve */
+  .recorte { filter: url(#contorno) drop-shadow(0 10px 14px rgb(13 13 13 / 0.28)); display: grid; place-items: center; }
+  .simbolo img { width: 300px; height: 300px; display: block; }
+  .simbolo { filter: url(#contorno-largo) drop-shadow(0 10px 14px rgb(13 13 13 / 0.28)); }
+  .icone { width: 330px; height: 330px; border-radius: 74px; overflow: hidden; transform: rotate(-6deg); }
+  .icone img { width: 100%; height: 100%; display: block; }
+  .marca img { width: 380px; display: block; }
+  .frase { background: #FF6A2B; border-radius: 40px; padding: 30px 34px 26px; transform: rotate(-4deg); white-space: nowrap; }
+  .frase b { display: block; font: 900 64px/0.94 'Archivo'; letter-spacing: -0.045em; color: #0D0D0D; }
+  .frase b i { font-style: normal; color: #F3F0EA; }
+  .frase small { display: block; margin-top: 20px; font: 500 20px 'Plex Mono'; letter-spacing: 0.08em; color: #0D0D0D; }
+</style></head>
+<body>
+<svg width="0" height="0" style="position:absolute">
+  <filter id="contorno" x="-20%" y="-20%" width="140%" height="140%">
+    <feMorphology in="SourceAlpha" operator="dilate" radius="14" result="grosso"/>
+    <feGaussianBlur in="grosso" stdDeviation="1.2" result="liso"/>
+    <feComponentTransfer in="liso" result="borda"><feFuncA type="linear" slope="3" intercept="-0.6"/></feComponentTransfer>
+    <feFlood flood-color="#FFFFFF"/><feComposite in2="borda" operator="in" result="branco"/>
+    <feMerge><feMergeNode in="branco"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+  <!-- no símbolo, o contorno é mais largo e arredondado para T e S virarem um adesivo só -->
+  <filter id="contorno-largo" x="-25%" y="-25%" width="150%" height="150%">
+    <feMorphology in="SourceAlpha" operator="dilate" radius="30" result="grosso"/>
+    <feGaussianBlur in="grosso" stdDeviation="9" result="liso"/>
+    <feComponentTransfer in="liso" result="borda"><feFuncA type="linear" slope="24" intercept="-10"/></feComponentTransfer>
+    <feFlood flood-color="#FFFFFF"/><feComposite in2="borda" operator="in" result="branco"/>
+    <feMerge><feMergeNode in="branco"/><feMergeNode in="SourceGraphic"/></feMerge>
+  </filter>
+</svg>
+<div class="fig" id="f1"><div class="recorte simbolo"><img src="../../logos/symbol.svg" alt=""></div></div>
+<div class="fig" id="f2"><div class="recorte"><div class="icone"><img src="../../logos/favicon.svg" alt=""></div></div></div>
+<div class="fig" id="f3"><div class="recorte marca"><img src="../../logos/primary.svg" alt=""></div></div>
+<div class="fig" id="f4"><div class="recorte"><div class="frase"><b>Chega de<br>improviso<i>.</i></b><small>THIERRY. STUDIO</small></div></div></div>
+<script>window.PRONTO = Promise.all([document.fonts.ready, ...[...document.images].map(i => i.decode())])</script>
+</body></html>

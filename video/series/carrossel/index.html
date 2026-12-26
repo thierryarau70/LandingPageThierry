@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="UTF-8"><title>Carrossel animado · THIERRY. Studio</title>
+<style>
+  /* Carrossel animado (1080×1350), no sistema visual de brand/social: grade de seis colunas, etiqueta, numeração,
+     título em Archivo 900 com ponto quadrado e rodapé com o logotipo. Cada slide é uma página (?s=N) desenhada a partir
+     do tempo, sem animação CSS: o render.cjs fotografa quadro a quadro. Cabeçalho, rodapé e título da capa já estão
+     no quadro zero, para a miniatura da grade nunca sair vazia. */
+  @font-face { font-family: 'Archivo'; src: url('../../studio-3d/assets/fonts/archivo-latin-wght-normal.woff2') format('woff2'); font-weight: 100 900; }
+  @font-face { font-family: 'Manrope'; src: url('../../studio-3d/assets/fonts/manrope-latin-wght-normal.woff2') format('woff2'); font-weight: 200 800; }
+  @font-face { font-family: 'Space Grotesk'; src: url('../../studio-3d/assets/fonts/space-grotesk-latin-wght-normal.woff2') format('woff2'); font-weight: 300 700; }
+  @font-face { font-family: 'Plex Mono'; src: url('../../studio-3d/assets/fonts/ibm-plex-mono-latin-500-normal.woff2') format('woff2'); font-weight: 500; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { width: 1080px; height: 1350px; }
+  body { position: relative; overflow: hidden; font-family: Manrope, sans-serif; font-weight: 500; -webkit-font-smoothing: antialiased;
+    background: var(--bg); color: var(--ink); padding: 64px; display: flex; flex-direction: column; }
+  .carbon { --bg: #0D0D0D; --ink: #F3F0EA; --mute: #A1A1A1; --rule: rgba(243,240,234,.34); --hair: rgba(243,240,234,.08); --soft: #1C1C1C; --accent: #FF6A2B; }
+  .paper { --bg: #F3F0EA; --ink: #0D0D0D; --mute: #55524C; --rule: #0D0D0D; --hair: rgba(13,13,13,.1); --soft: #E4E0D8; --accent: #A83C0C; }
+  .cols { position: absolute; inset: 0 64px; pointer-events: none; background: repeating-linear-gradient(to right, var(--hair) 0 1px, transparent 1px calc((100% - 1px)/6)); }
+  body > *:not(.cols) { position: relative; }
+  .display { font-family: Archivo, sans-serif; font-weight: 900; text-transform: uppercase; letter-spacing: -.045em; word-spacing: .07em; line-height: .97; }
+  .display .l { display: block; white-space: nowrap; position: relative; width: max-content; }
+  .fit { width: max-content; max-width: none; }
+  .head { font-family: 'Space Grotesk', sans-serif; font-weight: 700; letter-spacing: -.02em; line-height: 1.12; }
+  .label { font-family: 'Plex Mono', monospace; font-weight: 500; text-transform: uppercase; letter-spacing: .08em; font-size: 21px; line-height: 1.3; }
+  .mute { color: var(--mute); }
+  .ac { color: var(--accent); font-weight: inherit; }
+  .dot { display: inline-block; width: .2em; height: .2em; margin-left: .045em; background: #FF6A2B; }
+  .sq { display: inline-block; width: 14px; height: 14px; background: #FF6A2B; margin-right: 16px; }
+  .bar { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+  .bar.top { border-bottom: 1px solid var(--rule); padding-bottom: 20px; }
+  .bar.bottom { border-top: 1px solid var(--rule); padding-top: 22px; }
+  .bar span { display: flex; align-items: center; }
+  .bar img { height: 30px; display: block; }
+  main { flex: 1; min-height: 0; display: flex; flex-direction: column; justify-content: space-between; padding: 46px 0 40px; }
+  .arrow { display: inline-block; width: 1em; height: 1em; vertical-align: -.12em; }
+  .arraste { display: flex; justify-content: flex-end; align-items: center; gap: 14px; }
+  .rule-t { border-top: 1px solid var(--rule); } .rule-b { border-bottom: 1px solid var(--rule); }
+  .varre { position: absolute; top: .06em; bottom: .04em; background: #FF6A2B; }
+  /* fluxo */
+  .fluxo { list-style: none; position: relative; }
+  .fluxo li { display: grid; grid-template-columns: 84px 1fr; align-items: start; min-height: var(--passo); }
+  .fluxo .no { width: 34px; height: 34px; margin-top: 14px; border: 2px solid var(--ink); background: var(--bg); position: relative; z-index: 1; }
+  .fluxo .t { font-size: 54px; display: block; }
+  .fluxo .d { font-size: 32px; line-height: 1.3; display: block; margin-top: 8px; }
+  .fluxo .al { display: block; margin-top: 12px; color: var(--accent); font-size: 21px; }
+  .fio { position: absolute; left: 16px; width: 2px; top: 31px; transform-origin: 50% 0; }
+  .fio.solido { background: var(--ink); }
+  .fio.tracejado { background: repeating-linear-gradient(to bottom, var(--mute) 0 10px, transparent 10px 22px); }
+  .pulso { position: absolute; left: 5px; width: 24px; height: 24px; background: #FF6A2B; z-index: 2; }
+  /* comparar */
+  .cmp { display: grid; grid-template-columns: 1fr 1fr; }
+  .cmp > * { padding: 30px 28px 30px 0; border-bottom: 1px solid var(--rule); }
+  .cmp > *:nth-child(even) { padding-left: 30px; border-left: 1px solid var(--rule); }
+  .cmp .cel { font-family: 'Space Grotesk', sans-serif; font-weight: 600; font-size: 37px; line-height: 1.16; letter-spacing: -.015em; display: flex; align-items: center; min-height: 168px; }
+  /* prompt */
+  .caixa { border: 1px solid var(--rule); background: var(--soft); padding: 34px 34px 38px; font: 500 27px/1.5 'Plex Mono', monospace; }
+  .caixa p + p { margin-top: 18px; }
+  .caixa b { font-weight: 500; color: var(--accent); }
+  .cursor { display: inline-block; width: .55em; height: 1.05em; background: #FF6A2B; vertical-align: -.18em; margin-left: .15em; }
+  /* mito */
+  .risco { background: linear-gradient(var(--accent), var(--accent)) no-repeat 0 56% / 0% .09em; }
+  .cta { background: #FF6A2B; color: #0D0D0D; padding: 34px 36px; display: flex; align-items: center; justify-content: space-between; gap: 24px; font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 40px; letter-spacing: -.02em; line-height: 1.1; }
+</style></head>
+<body>
+<script>
+  const P = window.PAUTA
+  const N = Number(new URLSearchParams(location.search).get('s') || 1)
+  const S = P.slides[N - 1], TOTAL = P.slides.length
+  const FPS = 30
+  const doisDigitos = n => String(n).padStart(2, '0')
+  const fmt = s => s.replace(/\*([^*]+)\*/g, '<b class="ac">$1</b>')
+  const ponto = '<span class="dot"></span>'
+  const seta = '<svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="square"><path d="M2 12h19M13 4l8 8-8 8"/></svg>'
+
+  // Cada elemento animado leva data-a (tipo), data-t (quando entra) e data-d (quanto dura). O relógio avança na
+  // ordem em que o HTML é escrito, então a ordem de entrada é a ordem de leitura.
+  let relogio = 0.2
+  const a = (tipo, { d = 0.55, passo = 0.14, antes = 0 } = {}) => { relogio += antes; const t = relogio; relogio += passo; return `data-a="${tipo}" data-t="${t.toFixed(3)}" data-d="${d}"` }
+  const titulo = (linhas, fit, anima = 'sobe') => `<h1 class="display fit" data-fit="${fit}">${linhas.map(l =>
+    `<span class="l" ${anima === 'sobe' ? a('sobe', { passo: 0.12 }) : ''}>${l.endsWith('.') ? fmt(l.slice(0, -1)) + ponto : fmt(l)}${anima === 'varre' ? `<i class="varre" ${a('varre', { d: 0.7, passo: 0.13 })}></i>` : ''}</span>`).join('')}</h1>`
+  const arraste = () => S.arraste === false ? '<span></span>' : `<p class="label arraste" data-arraste>Arraste ${seta}</p>`
+  const MOSAICO = { escuro: [[0, 0, 48, 48], [52, 0, 48, 22], [52, 26, 22, 22], [0, 52, 22, 48], [26, 52, 48, 48], [78, 52, 22, 22]], sinal: [78, 78, 22, 22] }
+  const mosaico = lado => `<svg viewBox="0 0 100 100" style="display:block;width:${lado}px;height:${lado}px;flex:none">${
+    MOSAICO.escuro.map(([x, y, w, h]) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" style="fill:var(--soft);transform-box:fill-box;transform-origin:50% 50%" ${a('pop', { d: 0.45, passo: 0.09 })}/>`).join('')
+  }<rect x="${MOSAICO.sinal[0]}" y="${MOSAICO.sinal[1]}" width="22" height="22" style="fill:#FF6A2B;transform-box:fill-box;transform-origin:50% 50%" ${a('pop', { d: 0.5, passo: 0.2, antes: 0.1 })}/></svg>`
+
+  const TIPOS = {
+    // capa: o título já está no quadro zero; a faixa laranja passa por cima dele
+    capa: s => { relogio = 0.15; return `<main>
+      ${titulo(s.titulo, s.fit || 190, 'varre')}
+      <div style="display:flex;justify-content:space-between;align-items:flex-end;gap:40px">
+        <p class="head" style="font-size:48px;max-width:600px" ${a('sobe', { antes: 0.15 })}>${fmt(s.sub)}</p>${mosaico(220)}
+      </div>${arraste()}</main>` },
+    // fluxo: passos ligados por um fio. "manual" entra devagar, com fio tracejado; "auto" tem um pulso que percorre o fio
+    fluxo: s => { const auto = s.modo === 'auto', n = s.passos.length, passo = Math.min(200, Math.floor(790 / n))
+      return `<main style="justify-content:flex-start;gap:50px">
+      <p class="head" style="font-size:52px;max-width:880px" ${a('sobe')}>${fmt(s.cabeca)}</p>
+      <ol class="fluxo" style="--passo:${passo}px" data-fluxo="${s.modo}" data-n="${n}">
+        <i class="fio ${auto ? 'solido' : 'tracejado'}" style="height:${passo * (n - 1)}px" ${a('desce', { d: auto ? 0.9 : 0.45 * n, passo: 0 })}></i>
+        ${auto ? '<i class="pulso" data-pulso></i>' : ''}
+        ${s.passos.map((p, i) => `<li ${a('sobe', { passo: auto ? 0.2 : 0.45 })} data-passo="${i}"><i class="no"></i><span><span class="head t">${fmt(p.t)}</span><span class="d mute">${fmt(p.d)}</span>${p.alerta ? `<span class="label al">${p.alerta}</span>` : ''}</span></li>`).join('')}
+      </ol>
+      <div class="bar label" style="margin-top:auto"><span class="mute">${s.nota || ''}</span>${arraste()}</div></main>` },
+    // pontos: título e afirmações numeradas
+    pontos: s => `<main>
+      ${titulo(s.titulo, s.fit || 150)}
+      <ol style="list-style:none" class="rule-t">${s.pontos.map((p, i) => `<li class="rule-b" style="display:grid;grid-template-columns:96px 1fr;align-items:baseline;padding:34px 0" ${a('sobe', { passo: 0.3, antes: i ? 0 : 0.2 })}>
+        <span class="label mute">${doisDigitos(i + 1)}</span><span class="head" style="font-size:50px">${fmt(p)}</span></li>`).join('')}</ol>
+      ${arraste()}</main>`,
+    // comparar: duas colunas, linha por linha
+    comparar: s => `<main>
+      <p class="head" style="font-size:52px;max-width:880px" ${a('sobe')}>${fmt(s.cabeca)}</p>
+      <div class="cmp rule-t">
+        <span class="label mute" ${a('surge', { passo: 0 })}>${s.colunas[0]}</span><span class="label" ${a('surge', { passo: 0.2 })}><i class="sq"></i>${s.colunas[1]}</span>
+        ${s.linhas.map(([x, y]) => `<span class="cel mute" ${a('sobe', { passo: 0.3 })}>${fmt(x)}</span><span class="cel" ${a('sobe', { passo: 0.35 })}>${fmt(y)}</span>`).join('')}
+      </div>${arraste()}</main>`,
+    // lista: 01, 02, 03 com palavra forte e explicação
+    lista: s => `<main>
+      <p class="head" style="font-size:52px;max-width:880px" ${a('sobe')}>${fmt(s.cabeca)}</p>
+      <ol style="list-style:none" class="rule-t">${s.itens.map(([p, d], i) => `<li class="rule-b" style="display:grid;grid-template-columns:270px 1fr;align-items:center;padding:42px 0" ${a('sobe', { passo: 0.35, antes: i ? 0 : 0.15 })}>
+        <span class="display" style="font-size:170px;line-height:.8">${doisDigitos(i + 1)}</span>
+        <span><span class="display" style="font-size:${s.corpo || 70}px;display:block">${p}${ponto}</span><span style="font-size:31px;line-height:1.35;display:block;margin-top:12px" class="mute">${fmt(d)}</span></span></li>`).join('')}</ol>
+      ${arraste()}</main>`,
+    // mito: a frase de cima é riscada; a de baixo é a correção
+    mito: s => `<main>
+      <div><p class="label mute" ${a('surge')}>${s.rotuloMito || 'Mito'}</p>
+        <p class="head mute" style="font-size:58px;margin-top:22px;max-width:920px" ${a('sobe')}><span class="risco" ${a('risca', { d: 0.8, antes: 0.7, passo: 0.6 })}>${s.mito}</span></p></div>
+      <div class="rule-t" style="padding-top:38px"><p class="label" ${a('surge')}><i class="sq"></i>${s.rotuloVerdade || 'Na prática'}</p>
+        <div style="margin-top:26px">${titulo(s.verdade, s.fit || 120)}</div>
+        <p style="font-size:36px;line-height:1.38;margin-top:32px;max-width:920px" class="mute" ${a('sobe', { antes: 0.15 })}>${fmt(s.porque)}</p></div>
+      ${arraste()}</main>`,
+    // prompt: texto para copiar, com os campos a preencher em destaque
+    prompt: s => `<main style="justify-content:flex-start;gap:36px">
+      <p class="head" style="font-size:48px;max-width:900px" ${a('sobe')}>${fmt(s.cabeca)}</p>
+      <div class="caixa" style="font-size:${s.corpo || 27}px">${s.linhas.map((l, i) => `<p ${a('sobe', { d: 0.4, passo: 0.32 })}>${l.replace(/\[([^\]]+)\]/g, '<b>[$1]</b>')}${i === s.linhas.length - 1 ? '<i class="cursor" data-cursor></i>' : ''}</p>`).join('')}</div>
+      <div class="bar label" style="margin-top:auto"><span class="mute">${s.nota || ''}</span>${arraste()}</div></main>`,
+    // ideia: um numeral grande, de onde ela veio, a frase e uma linha de explicação
+    ideia: s => `<main>
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <span class="display" style="font-size:320px;line-height:.78" ${a('sobe')}>${doisDigitos(s.n)}</span>
+        <span class="label mute" style="padding-top:6px" ${a('surge')}>${s.origem || ''}</span></div>
+      <div>${titulo(s.titulo, s.fit || 130)}
+        <p style="font-size:38px;line-height:1.36;margin-top:34px;max-width:900px" class="mute" ${a('sobe', { antes: 0.15 })}>${fmt(s.porque)}</p></div>
+      ${arraste()}</main>`,
+    // fecho: pergunta ou chamada, com o único bloco laranja da peça
+    fecho: s => `<main>
+      ${titulo(s.titulo, s.fit || 150)}
+      <div><p class="head" style="font-size:44px;max-width:900px;margin-bottom:44px" ${a('sobe', { antes: 0.15 })}>${fmt(s.sub)}</p>
+        <div class="cta" ${a('sobe', { antes: 0.25 })}><span>${s.cta}</span>${seta}</div></div>
+      <span></span></main>`,
+  }
+
+  document.body.className = S.tema || (N % 2 ? 'carbon' : 'paper')
+  const claro = document.body.className === 'paper'
+  document.body.innerHTML = `<div class="cols"></div>
+    <header class="bar top label"><span><i class="sq"></i>${S.etiqueta || P.serie}</span><span class="mute">${doisDigitos(N)}/${doisDigitos(TOTAL)}</span></header>
+    ${TIPOS[S.tipo](S)}
+    <footer class="bar bottom label"><img src="../../../brand/logos/horizontal${claro ? '' : '-on-dark'}.svg" alt="THIERRY. Studio"><span class="mute">@thierrystudio.co</span></footer>`
+
+  const fora = x => 1 - (1 - x) ** 3
+  const volta = x => 1 + 2.2 * (x - 1) ** 3 + 1.2 * (x - 1) ** 2
+  const lim = x => Math.max(0, Math.min(1, x))
+  const animados = [...document.querySelectorAll('[data-a]')].map(el => ({ el, tipo: el.dataset.a, t: +el.dataset.t, d: +el.dataset.d }))
+  const fimEntrada = Math.max(0.5, ...animados.map(x => x.t + x.d))
+  // no fluxo automático, o pulso percorre o fio uma vez depois que tudo entrou, e cada nó acende quando ele passa
+  const fluxo = document.querySelector('[data-fluxo="auto"]'), TPULSO = fluxo ? 0.42 * (+fluxo.dataset.n - 1) : 0
+  window.FPS = FPS
+  window.DURACAO = Math.ceil((fimEntrada + TPULSO + (S.espera ?? 2.6)) * FPS) / FPS
+  window.FIM_ENTRADA = fimEntrada + TPULSO
+
+  window.setTime = t => {
+    for (const { el, tipo, t: t0, d } of animados) {
+      const p = lim((t - t0) / d), e = fora(p)
+      if (tipo === 'sobe') { el.style.opacity = e; el.style.transform = `translateY(${(1 - e) * 38}px)` }
+      else if (tipo === 'surge') el.style.opacity = e
+      else if (tipo === 'pop') { el.style.opacity = lim(p * 3); el.style.transform = `scale(${p <= 0 ? 0.5 : 0.5 + 0.5 * volta(p)})` }
+      else if (tipo === 'desce') el.style.transform = `scaleY(${e})`
+      else if (tipo === 'risca') el.style.backgroundSize = `${e * 100}% .09em`
+      else if (tipo === 'varre') {            // faixa que cobre a linha da esquerda para a direita e sai pela direita
+        const ida = fora(lim(p * 2)), saida = fora(lim(p * 2 - 1))
+        el.style.left = `${saida * 100}%`; el.style.width = `${(ida - saida) * 100}%`
+      }
+    }
+    if (fluxo) {
+      const n = +fluxo.dataset.n, passo = parseFloat(getComputedStyle(fluxo).getPropertyValue('--passo'))
+      const q = lim((t - fimEntrada) / TPULSO) * (n - 1)                  // posição do pulso, em passos
+      const pulso = fluxo.querySelector('[data-pulso]')
+      pulso.style.top = `${19 + q * passo}px`; pulso.style.opacity = t < fimEntrada ? 0 : 1
+      fluxo.querySelectorAll('[data-passo]').forEach((li, i) => {
+        const aceso = t >= fimEntrada && q >= i - 0.02
+        li.querySelector('.no').style.background = aceso ? '#FF6A2B' : 'var(--bg)'
+        li.querySelector('.no').style.borderColor = aceso ? '#FF6A2B' : 'var(--ink)'
+      })
+      if (q >= n - 1) pulso.style.opacity = 0
+    }
+    const cursor = document.querySelector('[data-cursor]')
+    if (cursor) cursor.style.opacity = t < fimEntrada - 0.3 ? 0 : (Math.floor((t - fimEntrada) / 0.45) % 2 === 0 ? 1 : 0)
+    const dica = document.querySelector('[data-arraste] .arrow')           // a seta do "Arraste" dá dois toques depois que tudo entrou
+    if (dica) { const u = t - fimEntrada - TPULSO - 0.3; dica.style.transform = `translateX(${u > 0 && u < 1.2 ? Math.abs(Math.sin(u / 1.2 * Math.PI * 2)) * 12 : 0}px)` }
+  }
+
+  window.PRONTO = Promise.all([document.fonts.ready, ...[...document.images].map(i => i.decode())]).then(() => {
+    for (const el of document.querySelectorAll('.fit')) {                  // reduz o título até a linha mais larga caber
+      let px = +el.dataset.fit
+      el.style.fontSize = px + 'px'
+      while (el.getBoundingClientRect().width > 952 && px > 40) el.style.fontSize = (px -= 2) + 'px'
+    }
+    window.setTime(0)
+    // aviso para o render: algum bloco passou da área útil?
+    const m = document.querySelector('main'), r = m.getBoundingClientRect()
+    window.ESTOURO = m.scrollHeight > m.clientHeight + 1 ? `conteúdo ${m.scrollHeight}px > área ${Math.round(r.height)}px` : ''
+  })
+</script>
+</body></html>

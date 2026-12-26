@@ -1,0 +1,76 @@
+/* Enquadramento vertical (Reels 1080x1920) para a gravação do vídeo.
+   Só é injetado pelo render.cjs; o site não usa este arquivo.
+   Viewport 900x1600: área segura ~210px no topo e ~290px embaixo. */
+.nav{display:none}
+
+/* abertura */
+.hero-text{top:200px;bottom:auto;right:var(--pad);max-width:none;justify-content:flex-start}
+.hero-title{font-size:17vw}
+.sign{width:42vw;left:40%;top:44%}
+.hero-role{font-size:19px;margin-top:30px}
+.hero-links{font-size:18px;gap:22px}
+.hero-pillars span{font-size:16px;padding:8px 14px}
+.hero-meta{display:none}
+.hero-photo{height:58vh}
+.hcard:nth-child(1){--x:-30vw!important;--y:0vh!important;--w:30vw!important}
+.hcard:nth-child(2){--x:-32vw!important;--y:30vh!important;--w:28vw!important}
+.hcard:nth-child(3){--x:30vw!important;--y:-4vh!important;--w:30vw!important}
+.hcard:nth-child(4){--x:31vw!important;--y:18vh!important;--w:32vw!important}
+.hcard:nth-child(5){--x:27vw!important;--y:38vh!important;--w:24vw!important}
+.hcard:nth-child(6){--x:13vw!important;--y:8vh!important;--w:26vw!important}
+.hcard:nth-child(7){--x:-12vw!important;--y:21vh!important;--w:24vw!important}
+.hcard:nth-child(8){--x:-11vw!important;--y:5vh!important;--w:20vw!important}
+.hcard:nth-child(9){--x:-33vw!important;--y:15vh!important;--w:24vw!important}
+.hcard:nth-child(10){--x:-26vw!important;--y:42vh!important;--w:22vw!important}
+.hcard:nth-child(11){--x:15vw!important;--y:28vh!important;--w:22vw!important}
+.hcard:nth-child(12){--x:34vw!important;--y:-14vh!important;--w:22vw!important}
+
+/* manifesto + sobre */
+.mf-words{font-size:11.4vw;line-height:.95}
+.mf-photo img{object-position:50% 30%}
+.about{top:auto;bottom:290px;transform:none;width:auto;right:var(--pad)}
+.about-title{font-size:13vw}
+.about p{font-size:20px}
+.stats b{font-size:17vw}
+.stats span{font-size:16px}
+.chips a{font-size:16px;padding:10px 16px}
+
+/* trabalhos */
+.works-label{top:200px;font-size:15px;left:var(--pad)}
+.space{top:40%}
+.stage{perspective-origin:50% 40%}
+.wc.main{width:88vw}
+.wc.sat{width:34vw}
+.works-info{flex-direction:column;align-items:flex-start;bottom:290px}
+.works-name{font-size:11vw;max-width:none}
+.works-name .wd{white-space:nowrap}
+.works-meta{text-align:left;font-size:15px}
+
+/* serviços */
+.services{padding:220px var(--pad) 300px}
+.big-title{font-size:26vw;margin-bottom:80px}
+.bt2{padding-left:8vw}
+.bento{grid-template-columns:repeat(2,minmax(0,1fr))}
+.c-soft{grid-column:span 2}
+.c-ia,.c-lp,.c-site,.c-auto{grid-column:span 1}
+.card-ui{height:330px}
+.card h3{font-size:30px}
+.card p{font-size:18px}
+.card-cta{font-size:17px}
+
+/* processo */
+.process-title{top:200px;font-size:13vw}
+.track{padding-top:14vh}
+.step{width:78vw;min-height:46vh;padding:44px}
+.step h3{font-size:54px}
+.step p{font-size:22px}
+.step .out{font-size:15px}
+.process-line{bottom:300px}
+
+/* contato e rodapé */
+.contact{grid-template-columns:1fr;padding:220px var(--pad) 160px}
+.contact-head h2{font-size:12vw}
+.contact-head p{font-size:21px}
+.form{grid-row:auto}
+.contact-side{grid-template-columns:1fr 1fr}
+.foot{padding-bottom:300px}

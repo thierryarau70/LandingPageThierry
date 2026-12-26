@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="UTF-8"><title>Capa · Em breve</title>
+<style>
+  /* Capa do Reels "Em breve" (1080×1920). Tudo o que importa fica no quadrado central (y 420–1500), que é o que
+     sobra no recorte 1:1 da grade; o recorte 3:4 (y 240–1680) mostra também a etiqueta e o logo. */
+  @font-face { font-family: 'Archivo'; src: url('../assets/fonts/archivo-latin-wght-normal.woff2') format('woff2'); font-weight: 100 900; }
+  @font-face { font-family: 'Manrope'; src: url('../assets/fonts/manrope-latin-wght-normal.woff2') format('woff2'); font-weight: 200 800; }
+  @font-face { font-family: 'Plex Mono'; src: url('../assets/fonts/ibm-plex-mono-latin-500-normal.woff2') format('woff2'); font-weight: 500; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { width: 1080px; height: 1920px; background: #0D0D0D; color: #F3F0EA; position: relative; overflow: hidden; }
+  .mono { font: 500 30px 'Plex Mono'; letter-spacing: 0.1em; text-transform: uppercase; }
+  .tag { position: absolute; left: 80px; top: 300px; display: flex; align-items: center; gap: 18px; color: #A1A1A1; }
+  .tag i { width: 22px; height: 22px; background: #FF6A2B; }
+  h1 { position: absolute; left: 80px; top: 470px; width: 940px; font: 900 156px/0.96 'Archivo'; letter-spacing: -0.04em; word-spacing: 0.1em; }
+  h1 em { font-style: normal; color: #FF6A2B; }
+  .preco { position: absolute; left: 80px; top: 1110px; padding: 18px 34px 14px; border-radius: 26px; background: #F3F0EA; color: #0D0D0D; font: 900 96px/1 'Archivo'; letter-spacing: -0.04em; transform: rotate(-4deg); transform-origin: 0 50%; box-shadow: 0 30px 70px rgb(0 0 0 / 0.5); }
+  .preco small { font-size: 46px; margin-right: 10px; }
+  .preco::after { content: ''; position: absolute; left: -14px; right: -14px; top: 50%; height: 14px; margin-top: -7px; background: #FF6A2B; border-radius: 9px; transform: rotate(-5deg); }
+  .sub { position: absolute; left: 80px; top: 1330px; width: 920px; font: 700 58px/1.12 'Manrope'; letter-spacing: -0.02em; }
+  .sub b { color: #FF6A2B; font-weight: 800; }
+  .rodape { position: absolute; left: 80px; right: 80px; top: 1560px; display: flex; align-items: center; justify-content: space-between; }
+  .rodape img { height: 78px; display: block; }
+  .rodape span { color: #A1A1A1; font-size: 26px; }
+</style></head>
+<body>
+  <div class="tag mono"><i></i>Em breve</div>
+  <h1>Pagar <em>caro</em> por um curso de Claude?</h1>
+  <div class="preco"><small>R$</small>1.997</div>
+  <p class="sub">Já existe <b>tudo</b> na internet.</p>
+  <div class="rodape"><img src="../../../brand/logos/primary-on-dark.svg" alt="THIERRY. Studio"><span class="mono">@thierrystudio.co</span></div>
+  <script>window.PRONTO = Promise.all([document.fonts.ready, ...[...document.images].map(i => i.decode())])</script>
+</body></html>
