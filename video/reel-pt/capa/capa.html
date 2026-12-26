@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<!-- Capa do Reels (1080×1920). ?b -> segunda opção. A área de 1080×1350 do meio é a que aparece no perfil. -->
+<style>
+@font-face { font-family: Archivo; src: url(../assets/fonts/archivo-latin-wght-normal.woff2) format("woff2"); font-weight: 100 900; }
+@font-face { font-family: Manrope; src: url(../assets/fonts/manrope-latin-wght-normal.woff2) format("woff2"); font-weight: 200 800; }
+@font-face { font-family: "Plex Mono"; src: url(../assets/fonts/ibm-plex-mono-latin-500-normal.woff2) format("woff2"); font-weight: 500; }
+@font-face { font-family: "Great Vibes"; src: url(../assets/fonts/great-vibes-latin-400-normal.woff2) format("woff2"); }
+* { margin: 0; padding: 0; box-sizing: border-box }
+html, body { width: 1080px; height: 1920px; overflow: hidden; background: #0d0d0d; font-family: Manrope, sans-serif; -webkit-font-smoothing: antialiased }
+.abs { position: absolute }
+.mono { font: 500 26px "Plex Mono", monospace; letter-spacing: .1em; text-transform: uppercase; color: #8b8b8b; white-space: nowrap }
+.win { position: absolute; border-radius: 10px; overflow: hidden; box-shadow: 0 18px 40px #0009; border: 1px solid #ffffff22 }
+.win img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: top }
+.sq { display: inline-block; background: #ff6a2b }
+#b { display: none }
+</style></head><body>
+
+<!-- Opção A: Caravaggio em círculo, janelas de projetos, THIERRY. -->
+<div id="a">
+  <div class="abs" style="inset: 0; background: url(../assets/arte/pedro.jpg) 30% 30%/auto 130%; filter: grayscale(.35) brightness(.38) contrast(1.15)"></div>
+  <div class="abs" style="inset: 0; background: radial-gradient(70% 45% at 50% 46%, #0000 0, #0d0d0dcc 70%, #0d0d0d 100%)"></div>
+  <div class="abs" style="left: 210px; top: 380px; width: 660px; height: 660px; border-radius: 50%; overflow: hidden; box-shadow: 0 0 0 2px #ff6a2b, 0 0 120px #ff6a2b55">
+    <div style="width: 100%; height: 100%; background: url(../assets/arte/pedro.jpg) 85% 24%/420% auto; filter: contrast(1.12) saturate(1.1) brightness(1.15)"></div>
+  </div>
+  <div class="win" style="left: 40px; top: 470px; width: 300px; height: 180px; transform: rotate(-7deg)"><img src="../../../sites/portfolio-motion/assets/projetos/cw-imports.webp"></div>
+  <div class="win" style="left: 760px; top: 420px; width: 290px; height: 175px; transform: rotate(6deg)"><img src="../../../sites/portfolio-motion/assets/projetos/nexo-frotas.webp"></div>
+  <div class="win" style="left: 60px; top: 880px; width: 280px; height: 170px; transform: rotate(5deg)"><img src="../../../sites/portfolio-motion/assets/projetos/prumo.webp"></div>
+  <div class="win" style="left: 740px; top: 860px; width: 300px; height: 180px; transform: rotate(-5deg)"><img src="../../../sites/portfolio-motion/assets/projetos/agenda-emi.webp"></div>
+  <div class="abs mono" style="left: 0; right: 0; top: 330px; text-align: center">Portfólio <span class="sq" style="width: 16px; height: 16px; margin: 0 12px"></span> 2026</div>
+  <div class="abs" style="left: 0; right: 0; top: 1090px; text-align: center; font: 900 190px/1 Archivo; letter-spacing: -.03em; color: #f3f0ea">THIERRY<span style="color: #ff6a2b">.</span></div>
+  <div class="abs" style="left: 0; right: 0; top: 1300px; text-align: center; font: 400 92px/1 'Great Vibes'; color: #ff6a2b">edição artística</div>
+  <div class="abs mono" style="left: 0; right: 0; top: 1450px; text-align: center; color: #bdbdbd">Arte clássica <span style="color: #ff6a2b">×</span> sites reais</div>
+  <div class="abs mono" style="left: 60px; top: 70px; font-size: 22px">T.S / Reel 01</div>
+  <div class="abs mono" style="right: 60px; top: 70px; font-size: 22px">@thierrystudio.co</div>
+</div>
+
+<!-- Opção B: Íris de Van Gogh com a foto do Thierry -->
+<div id="b">
+  <div class="abs" style="inset: 0; background: url(../assets/arte/irises.jpg) 40% 30%/auto 115%"></div>
+  <div class="abs" style="inset: 0; background: linear-gradient(#0d0d0d00 0, #0d0d0d00 45%, #0d0d0dee 72%, #0d0d0d 100%)"></div>
+  <div class="abs" style="left: 90px; top: 360px; width: 900px; height: 760px; background: #f3f0ea; padding: 22px 22px 90px; box-shadow: 0 30px 60px #0008; transform: rotate(-2deg)">
+    <img src="../assets/fotos/thierry-mesa.jpg" style="width: 100%; height: 100%; object-fit: cover; object-position: 50% 28%; display: block">
+    <div class="abs mono" style="left: 26px; bottom: 32px; color: #0d0d0d; font-size: 24px">Portfólio <span class="sq" style="width: 14px; height: 14px; margin: 0 10px"></span> 2026</div>
+    <div class="abs" style="right: 26px; bottom: 22px; font: 400 52px 'Great Vibes'; color: #ff6a2b">Thierry</div>
+  </div>
+  <div class="abs" style="left: 0; right: 0; top: 1200px; text-align: center; font: 900 170px/1 Archivo; letter-spacing: -.03em; color: #f3f0ea">THIERRY<span style="color: #ff6a2b">.</span></div>
+  <div class="abs" style="left: 0; right: 0; top: 1395px; text-align: center; font: 400 88px/1 'Great Vibes'; color: #ff6a2b">edição artística</div>
+  <div class="abs mono" style="left: 0; right: 0; top: 1530px; text-align: center; color: #bdbdbd">Arte clássica <span style="color: #ff6a2b">×</span> sites reais</div>
+</div>
+<script>
+if (new URLSearchParams(location.search).has('b')) { a.style.display = 'none'; b.style.display = 'block' }
+window.ready = Promise.all([document.fonts.ready, ...[...document.images].map(i => i.decode().catch(() => {}))])
+</script>
+</body></html>
