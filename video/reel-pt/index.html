@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<title>THIERRY. Studio — Portfólio 2026 (reel)</title>
+<!--
+  Reel de portfólio desenhado quadro a quadro, a 12 quadros por segundo, com os mesmos 366 quadros e os
+  mesmos cortes do vídeo de referência. window.setTime(segundos) monta o quadro pedido; nada se mexe sozinho.
+  Pinturas e esculturas: The Metropolitan Museum of Art, Open Access (CC0, domínio público).
+-->
+<style>
+@font-face { font-family: Archivo; src: url(assets/fonts/archivo-latin-wght-normal.woff2) format("woff2"); font-weight: 100 900; }
+@font-face { font-family: "Space Grotesk"; src: url(assets/fonts/space-grotesk-latin-wght-normal.woff2) format("woff2"); font-weight: 300 700; }
+@font-face { font-family: Manrope; src: url(assets/fonts/manrope-latin-wght-normal.woff2) format("woff2"); font-weight: 200 800; }
+@font-face { font-family: "Plex Mono"; src: url(assets/fonts/ibm-plex-mono-latin-500-normal.woff2) format("woff2"); font-weight: 500; }
+@font-face { font-family: "Great Vibes"; src: url(assets/fonts/great-vibes-latin-400-normal.woff2) format("woff2"); }
+@font-face { font-family: Caveat; src: url(assets/fonts/caveat-latin-600-normal.woff2) format("woff2"); font-weight: 600; }
+@font-face { font-family: Caveat; src: url(assets/fonts/caveat-latin-700-normal.woff2) format("woff2"); font-weight: 700; }
+:root { --c: #0d0d0d; --p: #f3f0ea; --s: #ff6a2b; --sd: #c94511; --k: #a1a1a1; }
+* { box-sizing: border-box; }
+html, body { margin: 0; width: 1920px; height: 1080px; overflow: hidden; background: #000; }
+body { font-family: Manrope, sans-serif; -webkit-font-smoothing: antialiased; }
+.sc { position: absolute; inset: 0; overflow: hidden; display: none; }
+.abs { position: absolute; }
+.full { position: absolute; inset: 0; }
+.pic { position: absolute; left: 0; top: 0; max-width: none; transform-origin: 0 0; }
+.hud { position: absolute; font: 500 13px "Plex Mono", monospace; letter-spacing: .08em; text-transform: uppercase; color: #8b8b8b; white-space: nowrap; }
+.caret { display: inline-block; width: .06em; height: .92em; background: currentColor; vertical-align: -.1em; margin-left: .05em; }
+#grain { position: absolute; inset: -256px; pointer-events: none; z-index: 90; opacity: .08; mix-blend-mode: overlay; }
+#cur { position: absolute; left: 0; top: 0; width: 54px; z-index: 80; filter: drop-shadow(0 6px 10px #0007); display: none; transform-origin: 6px 4px; }
+.glitch-blue { filter: invert(1) saturate(1.7) contrast(1.25); }
+.glitch-pink { filter: sepia(1) saturate(4) hue-rotate(-40deg) brightness(1.15); }
+.tint-blue { filter: grayscale(1) sepia(1) saturate(2.6) hue-rotate(170deg) brightness(1.1); }
+.gray { filter: grayscale(1) contrast(1.1); }
+.lbl { position: absolute; left: 0; right: 0; text-align: center; color: #fff; font: italic 500 21px Manrope; text-shadow: 0 2px 14px #000c; white-space: nowrap; }
+.ell { position: absolute; left: 960px; top: 540px; border: 2px dotted #ffffffa0; border-radius: 50%; }
+.win { position: absolute; left: 960px; top: 540px; padding: 10px; border-radius: 22px; background: linear-gradient(150deg, #ffffffc8, #ffffff55); border: 1.5px solid #fff; box-shadow: 0 40px 80px #0003, inset 0 1px 0 #fff; }
+.win canvas { display: block; width: 100%; border-radius: 13px; }
+.card { position: absolute; left: 960px; top: 540px; border-radius: 14px; overflow: hidden; box-shadow: 0 30px 70px #000c; }
+.card img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.dot { width: .16em; height: .16em; display: inline-block; background: var(--s); margin-left: .04em; }
+.pill { position: absolute; left: 960px; width: 360px; height: 46px; margin-left: -180px; border-radius: 6px; background: #1d1d1d; border: 1px solid #262626; color: #5f5f5f; font: 500 19px Manrope; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; }
+.pill small { position: absolute; right: -6px; top: -14px; font: 500 9px "Plex Mono"; color: #4f4f4f; letter-spacing: .06em; }
+.bub { position: absolute; border-radius: 50%; border: 2px solid #ffffffa0; box-shadow: inset 0 0 18px #ffffff40; background: radial-gradient(circle at 30% 28%, #ffffffa0 0 6%, #ffffff18 18%, #0000 62%), radial-gradient(circle at 70% 75%, #ffffff30, #0000 40%); }
+.paren { position: absolute; left: 0; top: 0; font: 300 120px Manrope; color: #fff; line-height: 1; }
+.tsq { position: absolute; left: 960px; top: 540px; }
+.badge { position: absolute; width: 230px; height: 230px; border-radius: 54px; display: grid; place-items: center; font: 700 92px "Space Grotesk"; z-index: 3; box-shadow: 0 24px 46px #0003, inset 0 -12px 0 #0003, inset 0 4px 0 #fff5; }
+.av { position: absolute; border-radius: 50%; overflow: hidden; background: #e9e2d6; border: 8px solid #fff; box-shadow: 0 24px 50px #0003; }
+.av img { position: absolute; max-width: none; }
+.hand { position: absolute; font-family: Caveat; color: #1b1b1b; white-space: nowrap; line-height: 1; }
+</style>
+</head>
+<body>
+
+<!-- A · 0–12 pinturas de perto -->
+<section class="sc" id="A">
+  <img class="pic" id="A_ped" src="assets/arte/pedro.jpg">
+  <img class="pic" id="A_soc" src="assets/arte/socrates.jpg">
+  <svg class="full" id="A_fire" viewBox="0 0 1920 1080" preserveAspectRatio="none">
+    <defs><filter id="flame" x="0" y="0" width="100%" height="100%"><feTurbulence id="A_turb" type="fractalNoise" baseFrequency="0.0026 0.0055" numOctaves="3" seed="2" result="n"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 1  0 0 0 0 0.42  0 0 0 0 0.1  0 0 0 -22 8.6" result="a"/>
+      <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="2" seed="5" result="n2"/>
+      <feColorMatrix in="n2" type="matrix" values="0 0 0 0 1  0 0 0 0 0.85  0 0 0 0 0.4  0 0 0 -7 4.2" result="b"/>
+      <feComposite in="b" in2="a" operator="in" result="core"/><feMerge><feMergeNode in="a"/><feMergeNode in="core"/></feMerge></filter></defs>
+    <rect width="1920" height="1080" fill="#1d1b19"/><rect width="1920" height="1080" filter="url(#flame)"/>
+  </svg>
+  <div class="ell" id="A_ell"></div><div class="hud" id="A_c1" style="font-size:12px;color:#fff;text-transform:none"></div><div class="hud" id="A_c2" style="font-size:12px;color:#fff;text-transform:none"></div>
+  <div class="lbl" id="A_lbl" style="top: 520px"></div>
+  <div class="full" id="A_circ" style="background: #fff"></div>
+</section>
+
+<!-- B · 13–18 fundo branco: Portfólio • 2026 -->
+<section class="sc" id="B" style="background: #fff">
+  <div class="abs" id="B_t" style="left: 0; right: 0; top: 524px; text-align: center; font: italic 500 24px Manrope; color: #111; white-space: nowrap"></div>
+</section>
+
+<!-- C · 19–40 campo com janelas -->
+<section class="sc" id="C">
+  <img class="pic" id="C_bg" src="assets/arte/trigal.jpg">
+  <div class="full" id="C_ov" style="background: radial-gradient(60% 50% at 30% 10%, #fff8 0, #0000 60%)"></div>
+  <div class="abs edge" id="C_l" style="left: 150px; top: 520px; color: #fff; font: italic 400 40px Manrope; text-shadow: 0 2px 20px #0006">Port</div>
+  <div class="abs edge" id="C_r" style="right: 150px; top: 520px; color: #fff; font: italic 400 40px Manrope; text-shadow: 0 2px 20px #0006">fólio</div>
+  <div class="full" id="C_st" style="perspective: 1400px"></div>
+</section>
+
+<!-- D · 41–54 órbita -->
+<section class="sc" id="D" style="background: #000"><div class="full" id="D_r"></div></section>
+
+<!-- E · 55–67 leque com brilho -->
+<section class="sc" id="E" style="background: #000">
+  <div class="abs" id="E_glow" style="left: 960px; top: 540px; width: 1700px; height: 1100px; margin: -550px 0 0 -850px; border-radius: 46%;
+    background: radial-gradient(closest-side, #0000 42%, #ff7a2e 54%, #ffe08a 64%, #ffc04a 72%, #ff7a2e 80%, #0000 92%); filter: blur(5px) brightness(1.6) saturate(1.2);
+    -webkit-mask: radial-gradient(circle, #000 4.2px, #0000 5px) 0 0/11px 11px"></div>
+  <div class="hud" id="E_top" style="left: 0; right: 0; top: 30px; text-align: center; color: #aaa"></div>
+  <div class="full" id="E_st" style="perspective: 1500px"></div>
+  <svg class="abs" id="E_sc" viewBox="0 0 900 300" style="left: 300px; top: 330px; width: 900px; height: 300px; overflow: visible; transform: rotate(-12deg) scale(1.3); z-index: 5"><text x="20" y="220" style="font: 400 200px 'Great Vibes'; fill: #fff; stroke: #fff; stroke-width: 1">Clientes</text></svg>
+</section>
+
+<!-- F · 68–91 pinturas, mãos e olho -->
+<section class="sc" id="F">
+  <img class="pic" id="F_ven" src="assets/arte/venus.jpg">
+  <img class="pic" id="F_tie" src="assets/arte/tiepolo.jpg">
+  <img class="pic" id="F_ari" src="assets/arte/aristoteles.jpg" style="filter: brightness(1.3) contrast(1.05)">
+  <canvas class="full" id="F_eye" width="1920" height="1080"></canvas>
+  <div class="abs" id="F_sel" style="left: 960px; top: 540px; border: 2px solid #fff"></div>
+  <div class="abs" id="F_sq" style="left: 960px; top: 540px; width: 54px; height: 54px; margin: -27px 0 0 -27px; background: var(--s); border: 3px solid #fff"></div>
+  <div class="paren" id="F_p1">(</div><div class="paren" id="F_p2">)</div>
+</section>
+
+<!-- G · 92–109 pergunta -->
+<section class="sc" id="G" style="background: #141414">
+  <div class="hud" style="left: 40px; top: 34px">Desenvolvedor</div>
+  <div class="abs edge" style="left: 956px; top: 38px; width: 8px; height: 8px; background: var(--s)"></div>
+  <div class="hud" style="right: 40px; top: 34px">THIERRY. Studio</div>
+  <div class="hud" style="left: 40px; bottom: 30px">THIERRY.</div>
+  <div class="hud" style="right: 40px; bottom: 30px">Portfólio 2026</div>
+  <div class="abs edge" style="left: 890px; bottom: 37px; width: 140px; height: 2px; background: #2d2d2d"></div>
+  <div class="abs edge" id="G_pd" style="bottom: 34px; width: 8px; height: 8px; background: var(--s)"></div>
+  <div class="full" id="G_z" style="transform: scale(1.5)">
+  <div class="pill" style="top: 365px">Sites <span>+</span><small>01</small></div>
+  <div class="pill" style="top: 418px">Sistemas <span>+</span><small>02</small></div>
+  <div class="pill" style="top: 616px">Inteligência artificial <span>+</span><small>03</small></div>
+  <div class="pill" style="top: 669px">Automação <span>+</span><small>04</small></div>
+  <div class="abs" id="G_c" style="left: 960px; top: 540px; background: var(--p); overflow: hidden">
+    <div class="abs" id="G_ck" style="left: 22px; top: 22px; width: 40px; height: 40px; background: var(--s)"><i class="abs" style="left: 14px; top: 14px; width: 12px; height: 12px; background: var(--c)"></i></div>
+    <div class="abs" id="G_q" style="left: 86px; top: 20px; font: 500 40px/1.12 Manrope; color: #111; white-space: nowrap; letter-spacing: -.01em"></div>
+    <div class="abs" id="G_ar" style="right: 22px; bottom: 14px; font: 600 42px Manrope; color: var(--s)">→</div>
+    <div class="full" id="G_dim" style="background: #0007"></div>
+  </div>
+  </div>
+</section>
+
+<!-- H · 110–114 colchetes e bolhas -->
+<section class="sc" id="H" style="background: radial-gradient(80% 80% at 50% 50%, #2b2e2e, #1a1c1c)">
+  <div class="full" id="H_b"></div>
+  <div class="full" style="transform: scale(2.1)">
+  <div class="abs" id="H_sq" style="left: 960px; top: 540px; width: 76px; height: 76px; margin: -38px 0 0 -38px; background: var(--s)"></div>
+  <div class="paren" id="H_p1" style="font-size: 110px">(</div><div class="paren" id="H_p2" style="font-size: 110px">)</div>
+  </div>
+  <div class="abs edge" id="H_sm" style="left: -40px; top: 860px; width: 300px; height: 90px; border-radius: 40% 60% 50% 50%; background: var(--s); filter: blur(1px)"></div>
+</section>
+
+<!-- I · 115–126 túnel -->
+<section class="sc" id="I" style="background: var(--s)">
+  <div class="full" id="I_t"></div>
+  <div class="tsq" id="I_sym" style="width: 330px; height: 330px; margin: -165px 0 0 -165px; display: grid; place-items: center; z-index: 30">
+    <svg viewBox="0 0 200 200" style="width: 290px"><path fill="#0d0d0d" d="M0 0L78 0L78 22L52 22L52 100L26 100L26 22L0 22ZM136 100L200 100L200 122L148 122L148 139L186 139L200 153L200 186L186 200L122 200L122 178L174 178L174 161L136 161L122 147L122 114Z"/><rect x="87" y="87" width="26" height="26" fill="#f3f0ea"/></svg>
+  </div>
+</section>
+
+<!-- J · 127–141 busto: Você encontrou um. -->
+<section class="sc" id="J" style="background: #0e0e0e">
+  <div class="hud" style="right: 40px; top: 34px">THIERRY. Studio</div>
+  <div class="abs" id="J_halo" style="left: 1000px; top: 470px; width: 820px; height: 820px; margin: -410px 0 0 -410px; border-radius: 50%; background: radial-gradient(circle, #fff0 50%, #ffffff 57%, #ffd2b8 61%, #ff6a2b90 65%, #0000 72%); filter: blur(3px)"></div>
+  <div class="full" id="J_cards"></div>
+  <img class="abs" id="J_bust" src="assets/arte/busto-recorte.webp" style="left: 960px; height: 900px; filter: grayscale(1) contrast(1.15) brightness(1.05)">
+  <div class="abs" id="J_card" style="left: 960px; top: 470px; height: 92px; background: var(--p); display: flex; align-items: center; white-space: nowrap; overflow: hidden">
+    <div id="J_ck" style="flex: none; width: 52px; height: 52px; margin: 0 22px 0 20px; background: var(--s); display: grid; place-items: center"><svg viewBox="0 0 24 24" style="width: 30px"><path d="M4 12.5l5 5L20 6.5" fill="none" stroke="#0d0d0d" stroke-width="3.6" stroke-linecap="square"/></svg></div>
+    <span id="J_t" style="font: 500 40px Manrope; color: #111; letter-spacing: -.01em; padding-right: 34px"></span>
+    <div class="abs" id="J_blk" style="left: 0; top: 0; bottom: 0; width: 230px; background: var(--s)"></div>
+  </div>
+  <canvas class="full" id="J_px" width="1920" height="1080"></canvas>
+  <div class="full" id="J_wipe" style="background: var(--s)"></div>
+</section>
+
+<!-- K/L · 142–161 nome -->
+<section class="sc" id="L" style="background: #0d0d0d">
+  <div class="abs" id="L_r1" style="left: 0; top: 0; height: 160px; display: flex; gap: 10px"></div>
+  <div class="abs" id="L_r2" style="left: 0; top: 920px; height: 160px; display: flex; gap: 10px"></div>
+  <div class="hud" style="left: 40px; top: 190px">Portfólio</div><div class="hud" style="right: 40px; top: 190px">2026</div>
+  <div class="hud" style="left: 40px; top: 870px">Desenvolvedor</div><div class="hud" style="right: 40px; top: 870px">THIERRY. Studio</div>
+  <svg class="full" viewBox="0 0 1920 1080"><path d="M700 300 C 900 220, 1300 230, 1500 420 M 1500 680 C 1300 860, 900 860, 640 760" fill="none" stroke="#ff6a2b80" stroke-width="2" stroke-dasharray="4 8"/></svg>
+  <div class="hud" style="left: 820px; top: 236px; color: var(--s)">← &nbsp;x: 960 &nbsp;y: 292</div>
+  <div class="hud" style="left: 940px; top: 812px; color: var(--s)">← &nbsp;x: 960 &nbsp;y: 784</div>
+  <div class="abs" id="L_n" style="left: 0; right: 0; top: 400px; text-align: center; font: 900 250px/1 Archivo; letter-spacing: -.045em; color: #fff; white-space: nowrap"></div>
+  <div class="full" id="L_lime" style="background: var(--s)"></div>
+  <canvas class="full" id="L_px" width="1920" height="1080"></canvas>
+</section>
+
+<!-- M · 162–188 flores e fita -->
+<section class="sc" id="M">
+  <img class="pic" id="M_bg" src="assets/arte/irises.jpg">
+  <canvas class="full" id="M_rib" width="1920" height="1080"></canvas>
+  <canvas class="full" id="M_px" width="1920" height="1080"></canvas>
+  <div class="full" id="M_ui"></div>
+</section>
+
+<!-- N/O/P · 189–219 avatar e digitação -->
+<section class="sc" id="N">
+  <div class="full" id="N_bg" style="background: radial-gradient(120% 140% at 100% 100%, #ff6a2b 0%, #ff9a5e 34%, #ffd6bd 62%, #f6efe6 82%)"></div>
+  <div class="full" id="N_sw" style="background: repeating-radial-gradient(ellipse at 85% 95%, #fff0 0 50px, #ffffff3a 54px 58px); mix-blend-mode: soft-light"></div>
+  <img class="pic" id="N_lv" src="assets/arte/irises.jpg">
+  <div class="abs" id="N_bar" style="left: 960px; top: 540px; height: 210px; border-radius: 34px; background: linear-gradient(165deg, #ffffffe8, #ffffffa0); border: 2px solid #fff; box-shadow: 0 34px 80px #a8421740; overflow: hidden">
+    <div class="abs" id="N_bt" style="left: 116px; top: 44px; font: 500 46px Manrope; color: #151515; white-space: nowrap"></div>
+    <div class="abs" style="left: 116px; bottom: 30px; display: flex; gap: 10px"><b style="font: 500 14px 'Plex Mono'; color: #8a8a8a; background: #0000000d; border-radius: 99px; padding: 7px 14px">+ arquivo</b><b style="font: 500 14px 'Plex Mono'; color: #8a8a8a; background: #0000000d; border-radius: 99px; padding: 7px 14px">site</b></div>
+    <div class="abs" style="right: 30px; bottom: 26px; width: 50px; height: 50px; border-radius: 50%; background: #151515; color: #fff; display: grid; place-items: center; font: 600 26px Manrope">↑</div>
+  </div>
+  <div class="av" id="N_av"><img src="../../sites/portfolio-motion/assets/fotos/thierry-recorte.webp"></div>
+  <div class="abs" id="N_n" style="width: 50px; height: 50px; border-radius: 50%; background: #151515; color: #fff; display: grid; place-items: center; font: 700 24px Manrope; border: 4px solid #fff">1</div>
+  <div class="abs" id="N_ty" style="left: 0; right: 0; text-align: center; font: 500 18px 'Plex Mono'; color: #6b3417; letter-spacing: .06em; white-space: pre"></div>
+  <div class="badge edge" id="N_b1" style="left: 60px; top: 40px; background: #151515; color: var(--s)">&lt;/&gt;</div>
+  <div class="badge edge" id="N_b2" style="right: 80px; bottom: 110px; background: var(--s); color: #151515">IA</div>
+  <canvas class="full" id="N_px" width="1920" height="1080"></canvas>
+</section>
+
+<!-- Q/R · 220–236 celular no planeta e card pronto -->
+<section class="sc" id="Q" style="background: radial-gradient(100% 70% at 50% 110%, #2a1a10 0%, #121212 50%, #0c0c0c)">
+  <div class="hud" style="right: 40px; top: 34px">THIERRY. Studio</div>
+  <div class="abs" id="Q_pl" style="left: 960px; top: 760px; width: 3600px; height: 3600px; margin-left: -1800px; border-radius: 50%; background: radial-gradient(circle, #2a2a2a 0 2px, #0000 2.6px) 0 0/26px 26px, #141414; box-shadow: 0 -16px 80px #ff6a2bdd, inset 0 10px 0 #ff9a60, inset 0 40px 80px #ff6a2b66"></div>
+  <canvas class="full" id="Q_pt" width="1920" height="1080"></canvas>
+  <div class="full" id="Q_phw" style="perspective: 1400px"><div class="abs" id="Q_ph" style="left: 960px; top: 560px; width: 440px; height: 860px; margin: -430px 0 0 -220px; border-radius: 64px; background: linear-gradient(160deg, #3a3a3a, #121212 40%, #1a1a1a); border: 2px solid #ffffff40; box-shadow: 0 40px 100px #000, inset 0 0 0 10px #0a0a0a; overflow: hidden">
+    <div class="abs" style="left: 160px; top: 30px; height: 30px; border-radius: 20px; background: #000; width: 120px"></div>
+    <div class="full" id="Q_msgs" style="padding: 110px 34px 0"></div>
+  </div></div>
+  <div class="full" id="Q_cdw" style="perspective: 1500px"><div class="abs" id="Q_card" style="left: 960px; top: 500px; width: 1000px; height: 430px; margin: -215px 0 0 -500px; border-radius: 34px; background: linear-gradient(150deg, #5a5a5acc, #262626ee 40%, #1b1b1bf2); border: 2px solid #ffffff38; box-shadow: 0 50px 110px #000d, inset 0 1px 0 #ffffff50">
+    <div class="abs" style="left: 44px; top: 34px; font: 500 15px 'Plex Mono'; color: #bdbdbd; letter-spacing: .06em">◂) PROJETO / NO AR</div>
+    <div class="abs" style="left: 44px; top: 100px; font: 600 64px/1 Manrope; color: #fff; letter-spacing: -.03em">Seu site<br>está pronto.</div>
+    <div class="abs" style="left: 46px; top: 250px; font: 500 15px 'Plex Mono'; color: #9a9a9a">enviado por Thierry</div>
+    <div class="abs" style="right: 40px; top: 70px; width: 420px; height: 236px; border-radius: 16px; overflow: hidden; border: 2px solid #ffffff30"><img src="../../sites/portfolio-motion/assets/projetos/romulo-tuan.webp" style="width: 100%; height: 100%; object-fit: cover"></div>
+    <div class="abs" id="Q_btn" style="left: 40px; right: 40px; bottom: 34px; height: 74px; border-radius: 18px; background: var(--s); display: grid; place-items: center; font: 700 26px Manrope; color: #151515">▶&nbsp; Ver agora</div>
+  </div></div>
+</section>
+
+<!-- S · 237–249 vídeo no fundo laranja com círculos -->
+<section class="sc" id="S" style="background: radial-gradient(70% 90% at 50% 50%, #fff6ee 0%, #ffd2b6 40%, var(--s) 78%)">
+  <div class="abs" id="S_card" style="left: 960px; top: 540px; border-radius: 24px; overflow: hidden; background: #111; box-shadow: 0 40px 90px #0006"><video id="S_v" src="../../sites/portfolio-motion/assets/projetos/romulo-tuan.mp4" muted preload="auto" style="width: 100%; height: 100%; object-fit: cover; display: block"></video></div>
+  <div class="abs" id="S_c1" style="border-radius: 50%; background: #fff"></div><div class="abs" id="S_c2" style="border-radius: 50%; background: #fff"></div>
+</section>
+
+<!-- T/U/V · 250–275 cabelo, círculo, card "Bora tirar do papel." e cortina laranja -->
+<section class="sc" id="U" style="background: #111">
+  <div class="abs" id="U_img" style="left: 0; top: 0; overflow: hidden"><img class="pic" id="U_hair" src="assets/arte/venus.jpg"></div>
+  <div class="abs" id="U_circ" style="left: 960px; top: 540px; border-radius: 50%; background: #fbf4ea"></div>
+  <svg class="abs" id="U_cor" viewBox="0 0 100 100" style="left: 960px; top: 540px; overflow: visible"><path d="M0 22V0h22M78 0h22v22M100 78v22H78M22 100H0V78" fill="none" stroke="#fff" stroke-width="3"/></svg>
+  <div class="abs" id="U_dot" style="left: 960px; top: 540px; width: 34px; height: 34px; margin: -17px 0 0 -17px; background: var(--s); border: 3px solid #fff"></div>
+  <div class="paren" id="U_p1" style="font-size: 90px; color: #ddd">(</div><div class="paren" id="U_p2" style="font-size: 90px; color: #ddd">)</div>
+  <div class="abs" id="U_card" style="left: 960px; top: 540px; height: 190px; background: #fbf4ea; overflow: hidden; box-shadow: 0 30px 70px #000a">
+    <div class="abs" id="U_th" style="left: 14px; top: 14px; width: 162px; height: 162px; overflow: hidden; background: #000"><img src="assets/arte/tiepolo.jpg" style="position: absolute; width: 760px; left: -330px; top: -220px; filter: grayscale(.3) contrast(1.1)"></div>
+    <div class="abs" id="U_tx" style="left: 206px; top: 30px; font: 500 52px/1.06 Manrope; color: #111; white-space: nowrap; letter-spacing: -.02em"></div>
+    <div class="abs" id="U_ul" style="left: 206px; top: 150px; height: 5px; background: var(--s)"></div>
+    <div class="abs" style="right: 16px; bottom: 16px; width: 54px; height: 54px; background: var(--s); display: grid; place-items: center; font: 700 30px Manrope; color: #111">→</div>
+  </div>
+  <div class="full" id="U_w"></div>
+</section>
+
+<!-- W/X/Y/Z · 276–365 mesa vista de cima, caderno e fecho -->
+<section class="sc" id="W" style="background: #dcdcdc">
+  <div class="abs" id="W_cam" style="left: 0; top: 0; width: 1920px; height: 1080px; transform-origin: 0 0">
+    <div class="abs" id="W_desk" style="left: -400px; top: -300px; width: 2720px; height: 2300px; background: linear-gradient(120deg, #f4f4f2, #e6e6e3)">
+      <div class="abs" style="left: 330px; top: 300px; width: 620px; height: 420px; background: #fff; transform: rotate(-6deg); box-shadow: 0 6px 18px #0002; padding: 30px">
+        <div class="hand" style="font: 600 42px Caveat; position: relative">Ideias que não<br>saem da cabeça</div>
+        <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; margin-top: 30px"><i style="height: 70px; border: 2px solid #999"></i><i style="height: 70px; border: 2px solid #999"></i><i style="height: 70px; border: 2px solid #999"></i><i style="height: 70px; border: 2px solid #999"></i></div>
+      </div>
+      <div class="abs" style="left: 1820px; top: 290px; width: 640px; height: 480px; background: #fff; transform: rotate(5deg); box-shadow: 0 6px 18px #0002; padding: 34px">
+        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px"><i style="height: 110px; border: 2px solid #aaa"></i><i style="height: 110px; border: 2px solid #aaa"></i><i style="height: 110px; border: 2px solid #aaa"></i><i style="height: 110px; border: 2px solid #aaa"></i><i style="height: 110px; border: 2px solid #aaa"></i><i style="height: 110px; border: 2px solid #aaa"></i></div>
+        <svg viewBox="0 0 300 80" style="width: 300px; margin-top: 20px"><path d="M5 70 C 80 70, 120 10, 295 8" fill="none" stroke="#ff6a2b" stroke-width="3"/></svg>
+      </div>
+      <div class="abs" style="left: 420px; top: 1240px; width: 700px; height: 360px; background: #fff; transform: rotate(4deg); box-shadow: 0 6px 18px #0002; padding: 30px">
+        <div class="hand" style="font: 700 44px Caveat; position: relative">Meu processo</div>
+        <div style="display: flex; gap: 16px; margin-top: 30px"><i style="width: 100px; height: 80px; border: 2px solid #999"></i><i style="width: 100px; height: 80px; border: 2px solid #999"></i><i style="width: 100px; height: 80px; border: 2px solid #999"></i><i style="width: 100px; height: 80px; border: 2px solid #999"></i><i style="width: 100px; height: 80px; border: 2px solid #ff6a2b"></i></div>
+      </div>
+      <div class="abs" style="left: 1900px; top: 1180px; width: 560px; height: 420px; background: #fff; transform: rotate(-7deg); box-shadow: 0 6px 18px #0002; padding: 30px">
+        <svg viewBox="0 0 500 300" style="width: 100%"><path d="M20 280 C 200 280, 260 30, 480 20" fill="none" stroke="#333" stroke-width="3"/><path d="M20 280 L480 20" fill="none" stroke="#bbb" stroke-width="2" stroke-dasharray="6 8"/></svg>
+      </div>
+      <div class="abs" style="left: 860px; top: 520px; width: 1080px; height: 780px; border-radius: 18px; transform: rotate(-4deg); background: #1c1c1c; box-shadow: 0 16px 40px #0003;
+        background-image: linear-gradient(#ffffff14 1.5px, #0000 1.5px), linear-gradient(90deg, #ffffff14 1.5px, #0000 1.5px), linear-gradient(#ff6a2b40 2px, #0000 2px), linear-gradient(90deg, #ff6a2b40 2px, #0000 2px);
+        background-size: 30px 30px, 30px 30px, 150px 150px, 150px 150px"></div>
+      <div class="abs" style="left: 1760px; top: 470px; width: 520px; height: 22px; border-radius: 4px; background: linear-gradient(90deg, #f2c94c 0 88%, #e8b48a 88% 96%, #333 96%); transform: rotate(32deg); box-shadow: 0 6px 10px #0002"></div>
+      <div class="abs" style="left: 700px; top: 1150px; width: 460px; height: 20px; border-radius: 4px; background: linear-gradient(90deg, #ff6a2b 0 88%, #e8b48a 88% 96%, #333 96%); transform: rotate(-24deg); box-shadow: 0 6px 10px #0002"></div>
+      <div class="abs" style="left: 640px; top: 830px; width: 160px; height: 160px; border-radius: 50%; border: 34px solid #ff6a2bcc; box-shadow: 0 6px 12px #0002"></div>
+      <div class="abs" style="left: 1580px; top: 1330px; width: 70px; height: 26px; border: 4px solid #8a8a8a; border-radius: 14px; transform: rotate(20deg)"></div>
+      <div class="abs" style="left: 1660px; top: 1360px; width: 70px; height: 26px; border: 4px solid #8a8a8a; border-radius: 14px; transform: rotate(-10deg)"></div>
+      <div class="abs" style="left: 1660px; top: 640px; width: 170px; height: 170px; background: #f3e98a; transform: rotate(7deg); box-shadow: 0 6px 12px #0002; display: grid; place-items: center"><span class="hand" style="position: static; font: 700 46px Caveat">Ctrl + S</span></div>
+      <div class="abs" style="left: 980px; top: 1050px; width: 170px; height: 170px; background: #ff8a4f; transform: rotate(-8deg); box-shadow: 0 6px 12px #0002; display: grid; place-items: center; text-align: center"><span class="hand" style="position: static; font: 700 40px/1 Caveat">chama o<br>Thierry</span></div>
+      <div class="abs" id="W_book" style="left: 1150px; top: 620px; width: 500px; height: 660px; transform: rotate(-3deg); transform-style: preserve-3d">
+        <div class="abs" id="W_pages" style="inset: 0; background: #fbfaf6; border-radius: 6px 14px 14px 6px; box-shadow: 0 14px 30px #0003"></div>
+        <div class="abs" id="W_flip" style="inset: 0; transform-style: preserve-3d"></div>
+        <div class="abs" id="W_cover" style="inset: 0; border-radius: 6px 14px 14px 6px; background: var(--p); box-shadow: 0 14px 30px #0004; transform-origin: 0 50%; overflow: hidden; backface-visibility: hidden">
+          <div class="abs" style="left: 40px; top: 36px; font: 900 76px/1 Archivo; letter-spacing: -.04em; color: #111">THIERRY<span class="dot"></span></div>
+          <div class="abs" style="left: 44px; top: 120px; font: 500 16px 'Plex Mono'; color: #555; letter-spacing: .06em; text-transform: uppercase">Ideias, rascunhos e código</div>
+          <div class="abs" id="W_ccirc" style="left: 90px; top: 200px; width: 360px; height: 360px; border-radius: 50%; background: var(--s)"></div>
+          <img class="abs" id="W_cimg" src="../../sites/portfolio-motion/assets/fotos/thierry-recorte.webp" style="left: 140px; top: 170px; width: 270px">
+          <div class="abs" id="W_cph" style="display: none; left: 56px; top: 176px; width: 400px; height: 420px; background: #fff; padding: 12px 12px 40px; box-shadow: 0 6px 16px #0003; transform: rotate(-2deg)"><img src="assets/fotos/thierry-mesa.jpg" style="width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; display: block"></div>
+          <div class="abs" style="left: 0; top: 0; bottom: 0; width: 26px; background: repeating-linear-gradient(#0000 0 18px, #333 18px 30px)"></div>
+        </div>
+      </div>
+      <div class="abs hud" style="left: 520px; top: 1650px; color: #888; font-size: 15px; text-transform: none; line-height: 1.5">Thierry é desenvolvedor de software e fundador do THIERRY. Studio.<br>Sites, sistemas e inteligência artificial.</div>
+      <div class="abs hud" style="left: 1900px; top: 1650px; color: #888; font-size: 15px; text-transform: none; line-height: 1.5; text-align: right">Boa Vista — RR<br>Atende todo o Brasil</div>
+    </div>
+    <div class="abs" id="W_spread" style="left: 160px; top: 40px; width: 1600px; height: 1000px">
+      <div class="abs" style="left: 0; top: 0; width: 800px; height: 1000px; background: #fbfaf7; box-shadow: 0 20px 50px #0003; background-image: radial-gradient(#cfd6de 1.3px, #0000 1.6px); background-size: 34px 34px; overflow: hidden">
+        <div class="hand" style="left: 60px; top: 60px; font: 600 66px/1.02 Caveat"><span id="Y_q1">Não tenha medo de</span><br><span id="Y_q2">descobrir o que</span><br><span id="Y_q3">funciona pra você.</span></div>
+        <div class="hand" style="left: 330px; top: 290px; font: 700 60px Caveat; color: var(--s)">— Thierry</div>
+        <svg class="abs" style="left: 320px; top: 352px" width="240" height="30"><path id="Y_sigu" d="M5 18 C 80 8, 160 6, 230 14" fill="none" stroke="#ff6a2b" stroke-width="5" stroke-linecap="round"/></svg>
+        <img class="abs" id="Y_img" src="../../sites/portfolio-motion/assets/fotos/thierry-recorte.webp" style="left: 250px; top: 400px; height: 600px; filter: grayscale(1) contrast(1.5) brightness(1.1); mix-blend-mode: multiply">
+        <div class="abs" id="Y_chk" style="left: 0; top: 0; width: 800px; height: 1000px; background: #fbfaf7; padding: 60px">
+          <div class="hand" style="position: static; font: 700 56px Caveat">Checklist</div>
+          <div class="hand" style="position: static; font: 600 46px/1.6 Caveat; margin-top: 20px">☑ briefing<br>☑ wireframe<br>☑ design<br>☑ código<br>☐ testes<br>☐ no ar</div>
+        </div>
+      </div>
+      <div class="abs" style="left: 800px; top: 0; width: 800px; height: 1000px; background: #fbfaf7; box-shadow: 0 20px 50px #0003; background-image: radial-gradient(#cfd6de 1.3px, #0000 1.6px); background-size: 34px 34px">
+        <div class="hand" style="left: 60px; top: 60px; font: 700 52px Caveat; color: #4a5aa8">P.S.</div>
+        <div class="hand" style="left: 70px; top: 170px; font: 700 160px/.88 Caveat"><span id="Y_l1">Bora</span><br><span id="Y_l1b">trabalhar</span><br><span id="Y_l2">juntos!</span></div>
+        <svg class="abs" style="left: 70px; top: 610px" width="640" height="300"><path id="Y_ul" d="M10 30 C 200 6, 420 10, 620 24 M 60 62 C 240 44, 400 46, 560 56" fill="none" stroke="#ff6a2b" stroke-width="13" stroke-linecap="round"/><path id="Y_arr" d="M420 110 C 470 150, 450 220, 370 236 M 392 206 L 366 238 L 400 252" fill="none" stroke="#1b1b1b" stroke-width="8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div class="abs" style="left: 784px; top: 20px; width: 32px; height: 960px; background: radial-gradient(circle at 50% 50%, #3b3b3b 0 7px, #0000 8px) 0 0/32px 40px"></div>
+    </div>
+    <div class="abs" id="W_foot" style="left: 0; top: 1080px; width: 1920px; height: 700px; background: #e3e3e3; text-align: center; padding-top: 60px">
+      <div style="display: flex; gap: 16px; justify-content: center">
+        <span style="width: 64px; height: 64px; border-radius: 14px; background: #151515; color: var(--s); display: grid; place-items: center; font: 700 26px 'Space Grotesk'">&lt;/&gt;</span>
+        <span style="width: 64px; height: 64px; border-radius: 14px; background: var(--s); color: #151515; display: grid; place-items: center; font: 700 26px 'Space Grotesk'">IA</span>
+        <span style="width: 64px; height: 64px; border-radius: 14px; background: #fff; display: grid; place-items: center"><svg viewBox="0 0 200 200" style="width: 38px"><path fill="#0d0d0d" d="M0 0L78 0L78 22L52 22L52 100L26 100L26 22L0 22ZM136 100L200 100L200 122L148 122L148 139L186 139L200 153L200 186L186 200L122 200L122 178L174 178L174 161L136 161L122 147L122 114Z"/><rect x="87" y="87" width="26" height="26" fill="#ff6a2b"/></svg></span>
+      </div>
+      <div style="margin-top: 22px; font: 500 16px Manrope; color: #777">feito por Thierry</div>
+      <div style="position: relative; display: inline-block; margin-top: 14px; padding: 18px 40px; background: #d2d2d2; border-radius: 10px; font: 700 34px Manrope; color: #222">@thierrystudio.co
+        <svg style="position: absolute; left: -40px; top: -22px; overflow: visible" width="440" height="120" viewBox="0 0 440 120"><path id="Z_circ" d="M70 18 C 200 -8, 420 6, 424 58 C 428 108, 130 120, 34 94 C -18 78, 6 32, 100 14" fill="none" stroke="#ff6a2b" stroke-width="6" stroke-linecap="round"/></svg>
+      </div>
+      <div style="margin-top: 24px; font: 500 17px/1.6 Manrope; color: #8a8a8a">Desenvolvedor de software especializado em sites, sistemas e inteligência artificial,<br>levando o seu projeto da primeira ideia até o ar.</div>
+      <div style="display: inline-block; margin-top: 22px; background: #333; color: #ddd; font: 500 16px Manrope; padding: 10px 30px">Sites &nbsp;·&nbsp; Sistemas &nbsp;·&nbsp; Inteligência artificial &nbsp;·&nbsp; Automação</div>
+    </div>
+  </div>
+  <canvas class="full" id="W_sw" width="1920" height="1080"></canvas>
+</section>
+
+<svg id="cur" viewBox="0 0 24 24"><path d="M3 2l17 9.5-7.4 1.6L9 20.5z" fill="#fff" stroke="#0d0d0d" stroke-width="1.5" stroke-linejoin="round"/></svg>
+<div id="grain"></div>
+
+<script>
+const FPS = 12, TOTAL = 366
+// ?v -> versão vertical (1080×1920). Cada cena tem um palco de 1920×1080 centralizado numa área VW×VH,
+// reduzida por SS para caber na tela. Fundos e transições (classe fb) ocupam a área inteira.
+const VERT = new URLSearchParams(location.search).has('v')
+// ?foto -> usa a foto do Thierry no escritório também no horizontal (a vertical já usa)
+const FOTO = VERT || new URLSearchParams(location.search).has('foto')
+const SS = VERT ? 0.8 : 1, W = VERT ? 1350 : 1920, H = VERT ? 2400 : 1080, OX = (W - 1920) / 2, OY = (H - 1080) / 2
+const $ = s => document.querySelector(s)
+const cl = x => Math.max(0, Math.min(1, x))
+const lerp = (a, b, t) => a + (b - a) * t
+const P = (f, a, d) => cl((f - a) / d)
+const E = { o3: t => 1 - (1 - t) ** 3, o5: t => 1 - (1 - t) ** 5, io: t => t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2 }
+const rnd = i => { const x = Math.sin(i * 127.1 + 311.7) * 43758.5453; return x - Math.floor(x) }
+const typed = (s, p) => s.slice(0, Math.round(s.length * cl(p)))
+const car = on => on ? '<span class="caret"></span>' : ''
+const PJ = n => `../../sites/portfolio-motion/assets/projetos/${n}.webp`
+const PROJ = ['agenda-emi', 'prumo', 'louise-reis', 'arouche', 'romulo-tuan', 'cw-imports', 'emile', 'agente-marcos', 'nexo-frotas', 'agente-as', 'isoladas', 'agente-leo']
+const img = s => { const i = new Image(); i.src = s; return i }
+const IM = Object.fromEntries(PROJ.map(n => [n, img(PJ(n))]))
+const BRONZ = img('assets/arte/bronzino.jpg')
+const set = (el, o) => Object.assign(el.style, o)
+const show = (el, on) => { el.style.display = on ? 'block' : 'none' }
+{
+  const FB = ['#A_ped', '#A_soc', '#A_fire', '#A_circ', '#C_bg', '#C_ov', '#F_ven', '#F_tie', '#F_ari', '#F_eye', '#H_b', '#L_lime', '#L_px', '#M_bg', '#M_px', '#N_bg', '#N_sw', '#N_lv', '#U_w', '#W_sw']
+  FB.forEach(q => document.querySelector(q).classList.add('fb'))
+  // camadas que cobrem o palco continuam por cima dele
+  for (const [q, z] of [['#A_circ', 3], ['#L_lime', 3], ['#M_px', 20], ['#W_sw', 20]]) document.querySelector(q).style.zIndex = z
+  if (VERT) { set(document.documentElement, { width: '1080px', height: '1920px' }); set(document.body, { width: '1080px', height: '1920px' }) }
+  document.querySelectorAll('.sc').forEach(sc => {
+    set(sc, { width: W + 'px', height: H + 'px', transform: `scale(${SS})`, transformOrigin: '0 0' })
+    const st = document.createElement('div'); set(st, { position: 'absolute', left: OX + 'px', top: OY + 'px', width: '1920px', height: '1080px' })
+    ;[...sc.children].forEach(el => { if (!el.classList.contains('fb')) st.appendChild(el) }); sc.appendChild(st)
+    // rótulos e peças presas às bordas continuam nas bordas da tela
+    st.querySelectorAll(':scope > .hud, :scope > .edge').forEach(el => {
+      for (const [k, o] of [['left', OX], ['right', OX], ['top', OY], ['bottom', OY]]) { const v = parseFloat(el.style[k]); if (!isNaN(v) && v <= (k === 'top' || k === 'bottom' ? 120 : 160)) el.style[k] = v - o + 'px' }
+    })
+  })
+  document.querySelectorAll('canvas.fb').forEach(c => { c.width = W; c.height = H })
+  if (FOTO) {
+    $('#N_av').firstChild.src = 'assets/fotos/thierry-avatar.jpg'
+    show($('#W_ccirc'), false); show($('#W_cimg'), false); show($('#W_cph'), true)
+    set($('#Y_img'), { left: '40px', top: '560px', height: 'auto', width: '720px', webkitMaskImage: 'linear-gradient(#000 80%, #0000)' }); $('#Y_img').src = 'assets/fotos/thierry-mesa-recorte.webp'
+  }
+  if (VERT) {
+    $('#A_circ').style.webkitMaskImage = 'radial-gradient(circle 560px at 50% 50%, #0000 99%, #000 100%)'
+    $('#A_fire').setAttribute('viewBox', `0 0 ${W} ${H}`); $('#A_fire').querySelectorAll('rect').forEach(r => { r.setAttribute('width', W); r.setAttribute('height', H) })
+    // textos pequenos ficam maiores no celular
+    $('#A_lbl').style.fontSize = '34px'; $('#B_t').style.fontSize = '46px'; $('#B_t').style.top = '510px'
+    for (const q of ['#C_l', '#C_r']) set($(q), { fontSize: '64px', top: '500px' })
+    set($('#D_r'), { transform: 'scale(1.7)', transformOrigin: '960px 540px' })
+    $('#G_z').style.transform = 'scale(2)'
+    set($('#Q_phw'), { transform: 'scale(1.45)', transformOrigin: '960px 560px' })
+    // caderno final: páginas uma embaixo da outra
+    { const [pl, pr, sp] = $('#W_spread').children; set($('#W_spread'), { left: '560px', top: '40px', width: '800px', height: '2000px' })
+      set(pr, { left: 0, top: '1000px' }); set(sp, { left: '20px', top: '984px', width: '760px', height: '32px', background: 'radial-gradient(circle at 50% 50%, #3b3b3b 0 7px, #0000 8px) 0 0/40px 32px' })
+      $('#W_foot').style.top = '2080px' }
+    $('#W').style.background = 'linear-gradient(120deg, #f4f4f2, #e6e6e3)'
+    // mais papéis na mesa, acima e abaixo do que aparece no horizontal
+    const ex = document.createElement('div'); ex.className = 'abs'; ex.id = 'W_ex'; ex.innerHTML = `
+      <div class="abs" style="left:-120px;top:-820px;width:640px;height:440px;background:#fff;transform:rotate(5deg);box-shadow:0 6px 18px #0002;padding:30px"><div class="hand" style="position:relative;font:700 46px Caveat">Briefing</div><div class="hand" style="position:relative;font:600 34px/1.5 Caveat;margin-top:16px">— o que o cliente quer?<br>— quem vai usar?<br>— prazo</div></div>
+      <div class="abs" style="left:760px;top:-700px;width:560px;height:400px;background:#fff;transform:rotate(-4deg);box-shadow:0 6px 18px #0002;padding:30px"><div style="display:grid;grid-template-columns:repeat(3,1fr);gap:16px"><i style="height:120px;border:2px solid #aaa"></i><i style="height:120px;border:2px solid #aaa"></i><i style="height:120px;border:2px solid #ff6a2b"></i><i style="height:120px;border:2px solid #aaa"></i><i style="height:120px;border:2px solid #aaa"></i><i style="height:120px;border:2px solid #aaa"></i></div></div>
+      <div class="abs" style="left:1380px;top:-760px;width:180px;height:180px;background:#f3e98a;transform:rotate(-6deg);box-shadow:0 6px 12px #0002;display:grid;place-items:center;text-align:center"><span class="hand" style="position:static;font:700 40px/1 Caveat">deploy<br>sexta?</span></div>
+      <div class="abs" style="left:0px;top:2060px;width:700px;height:420px;background:#fff;transform:rotate(-3deg);box-shadow:0 6px 18px #0002;padding:30px"><div class="hand" style="position:relative;font:700 44px Caveat">Paleta</div><div style="display:flex;gap:18px;margin-top:30px"><i style="width:110px;height:110px;background:#0d0d0d"></i><i style="width:110px;height:110px;background:#f3f0ea;border:2px solid #ccc"></i><i style="width:110px;height:110px;background:#ff6a2b"></i><i style="width:110px;height:110px;background:#a1a1a1"></i></div></div>
+      <div class="abs" style="left:900px;top:2120px;width:600px;height:400px;background:#fff;transform:rotate(4deg);box-shadow:0 6px 18px #0002;padding:30px"><svg viewBox="0 0 540 320" style="width:100%"><path d="M10 300 C 200 300, 300 40, 530 30" fill="none" stroke="#ff6a2b" stroke-width="4"/><path d="M10 300 L530 30" fill="none" stroke="#bbb" stroke-width="2" stroke-dasharray="6 8"/></svg></div>
+      <div class="abs" style="left:1560px;top:2000px;width:420px;height:22px;border-radius:4px;background:linear-gradient(90deg,#4a5aa8 0 88%,#e8b48a 88% 96%,#333 96%);transform:rotate(-30deg);box-shadow:0 6px 10px #0002"></div>`
+    $('#W_cam').insertBefore(ex, $('#W_cam').firstChild)
+    // faixas extras de projetos na cena do nome
+    for (const [id, top, list] of [['L_r0', -180, [...PROJ].reverse()], ['L_r3', 1100, PROJ]]) { const d = document.createElement('div'); d.id = id; d.className = 'abs'; set(d, { left: 0, top: top + 'px', height: '160px', display: 'flex', gap: '10px' })
+      for (let k = 0; k < 3; k++) list.forEach(n => { const i = document.createElement('img'); i.src = PJ(n); set(i, { height: '160px', width: '300px', objectFit: 'cover', borderRadius: '4px' }); d.appendChild(i) }); $('#L_r1').parentNode.insertBefore(d, $('#L_r1')) }
+  }
+}
+
+function focus(im, fx, fy, z, ox = 0, oy = 0) {
+  const w0 = im.naturalWidth, h0 = im.naturalHeight, s = Math.max(W / w0, H / h0) * z, w = w0 * s, h = h0 * s
+  let x = W / 2 - fx * w + ox, y = H / 2 - fy * h + oy
+  x = Math.min(0, Math.max(W - w, x)); y = Math.min(0, Math.max(H - h, y))
+  im.style.width = w + 'px'; im.style.transform = `translate(${x}px,${y}px)`
+  return [x, y]
+}
+const cur = $('#cur')
+const cursor = (x, y, down = 0) => { cur.style.display = 'block'; cur.style.transform = `translate(${(x + OX) * SS}px,${(y + OY) * SS}px) scale(${SS * (1 - down * .2)})` }
+function mosaic(cv, im, b, sx = 0, sy = 0, sw = im.naturalWidth, sh = im.naturalHeight) {
+  const g = cv.getContext('2d'), w = cv.width, h = cv.height
+  if (b <= 1) { g.imageSmoothingEnabled = true; g.drawImage(im, sx, sy, sw, sh, 0, 0, w, h); return }
+  const tw = Math.max(1, Math.round(w / b)), th = Math.max(1, Math.round(h / b))
+  const t = mosaic.tmp || (mosaic.tmp = document.createElement('canvas')); t.width = tw; t.height = th
+  const tg = t.getContext('2d'); tg.imageSmoothingEnabled = true; tg.drawImage(im, sx, sy, sw, sh, 0, 0, tw, th)
+  g.imageSmoothingEnabled = false; g.clearRect(0, 0, w, h); g.drawImage(t, 0, 0, tw, th, 0, 0, w, h)
+}
+function eyeMosaic(cv, p, k) {
+  const sw = 3120 * .075, sh = sw * 9 / 16, sx = 3120 * .44 - sw / 2, sy = 3973 * .172 - sh / 2
+  mosaic(cv, BRONZ, 1, sx, sy, sw, sh)
+  const t = eyeMosaic.t || (eyeMosaic.t = document.createElement('canvas')); t.width = W; t.height = H; mosaic(t, BRONZ, 24, sx, sy, sw, sh)
+  const g = cv.getContext('2d'), b = 24
+  for (let y = 0; y < H / b; y++) for (let x = 0; x < W / b; x++) { const d = Math.hypot((x * b - W / 2) / 960, (y * b - H * .435) / 540)
+    if (rnd(x * 97 + y * 13 + k) * 1.3 < p * d * 1.6) g.drawImage(t, x * b, y * b, b, b, x * b, y * b, b, b) }
+}
+function pix(cv, p, cols, size = 60, seed = 0, inv = false) {
+  const g = cv.getContext('2d'); g.clearRect(0, 0, 1e4, 1e4)
+  for (let y = 0; y < H / size; y++) for (let x = 0; x < W / size; x++) {
+    const i = y * 64 + x + seed, th0 = rnd(i) * .35 + (x / (W / size)) * .65, th = inv ? 1 - th0 : th0
+    if (th < p) { g.fillStyle = cols[Math.floor(rnd(i + 17) * cols.length)]; g.fillRect(x * size, y * size, size, size) }
+  }
+}
+function ribbon(cv, cx, cy, rx, ry, turns, prog, phase, w, col1, col2, clear = true) {
+  const g = cv.getContext('2d'); if (clear) g.clearRect(0, 0, 1e4, 1e4)
+  const N = 260, pts = []
+  for (let i = 0; i <= N; i++) { const u = i / N; if (u > prog) break
+    const a = phase + u * turns * Math.PI * 2
+    pts.push([cx + Math.cos(a) * rx * (0.7 + u * .5), cy + (u - .5) * ry * 2.2 + Math.sin(a) * ry * .25, Math.sin(a)]) }
+  for (let pass = 0; pass < 2; pass++) for (let i = 1; i < pts.length; i++) {
+    const [x0, y0] = pts[i - 1], [x1, y1, z1] = pts[i], front = z1 > 0
+    if ((pass === 0) === front) continue
+    g.strokeStyle = front ? col1 : col2; g.lineWidth = w * (front ? 1 : .75); g.lineCap = 'round'
+    g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke()
+  }
+}
+
+// ---------- montagem ----------
+const WINS = [['agenda-emi', -560, -260, -200, 300, 22], ['prumo', -60, -330, -300, 380, -8], ['louise-reis', 420, -250, -100, 360, -24],
+  ['arouche', -420, 120, 80, 330, 26], ['romulo-tuan', 40, 230, 200, 400, 4], ['cw-imports', 480, 140, 40, 330, -20], ['emile', -200, -40, -500, 300, 12],
+  ['agente-marcos', 220, -30, -450, 280, -14], ['nexo-frotas', 700, -380, -700, 260, -30], ['agente-as', -760, 300, -500, 280, 30]]
+WINS.forEach(([n, , , , w]) => { const d = document.createElement('div'); d.className = 'win'; set(d, { width: w + 'px', marginLeft: -w / 2 + 'px', marginTop: -(w * .513 + 20) / 2 + 'px' })
+  const c = document.createElement('canvas'); c.width = 480; c.height = 246; d.appendChild(c); $('#C_st').appendChild(d) })
+for (let i = 0; i < 6; i++) { const b = document.createElement('div'); set(b, { position: 'absolute', width: '112px', height: '112px', margin: '-56px 0 0 -56px', borderRadius: '50%', background: '#fff', overflow: 'hidden' })
+  b.innerHTML = `<img src="${PJ(PROJ[(i * 5) % 12])}" style="width:100%;height:100%;object-fit:cover">`; $('#D_r').appendChild(b)
+  const l = document.createElement('div'); l.className = 'hud'; l.style.fontSize = '11px'; l.style.color = '#8a8a8a'; l.style.textTransform = 'none'; $('#D_r').appendChild(l) }
+const FAN = ['cw-imports', 'louise-reis', 'romulo-tuan', 'agenda-emi', 'prumo', 'emile', 'agente-marcos', 'isoladas']
+FAN.forEach(n => { const d = document.createElement('div'); d.className = 'card'; set(d, { width: '820px', height: '420px', margin: '-210px 0 0 -410px', transformOrigin: '50% 140%' }); d.innerHTML = `<img src="${PJ(n)}">`; $('#E_st').appendChild(d) })
+for (let i = 0; i < 12; i++) { const b = document.createElement('div'); b.className = 'bub'; $('#H_b').appendChild(b) }
+for (let k = 0; k < 12; k++) { const d = document.createElement('div'); d.className = 'tsq'; $('#I_t').appendChild(d) }
+const JC = [['louise-reis', -330, -40, -10, 300], ['agente-leo', 300, -60, 8, 320], ['isoladas', -470, 120, -6, 250], ['emile', 430, 110, 6, 260], ['nexo-frotas', -120, -190, -4, 280]]
+JC.forEach(([n, , , , w]) => { const d = document.createElement('div'); d.className = 'card'; set(d, { left: 0, top: 0, width: w + 'px', height: w * .7 + 'px', borderRadius: '6px', border: '3px solid #fff' }); d.innerHTML = `<img src="${PJ(n)}">`; $('#J_cards').appendChild(d) })
+for (const [id, list] of [['#L_r1', PROJ], ['#L_r2', [...PROJ].reverse()]]) for (let k = 0; k < 3; k++) list.forEach(n => { const i = document.createElement('img'); i.src = PJ(n); set(i, { height: '160px', width: '300px', objectFit: 'cover', borderRadius: '4px' }); $(id).appendChild(i) })
+for (let i = 0; i < 6; i++) { const d = document.createElement('div'); set(d, { position: 'absolute', border: '4px solid #fff', background: '#ff6a2b55', opacity: .9 }); $('#M_ui').appendChild(d) }
+const MSG = [['Thierry', 'começando o seu site'], ['Você', 'manda ver!'], ['Thierry', 'quase pronto'], ['Thierry', 'tá no ar ✓']]
+MSG.forEach(([who, t]) => { const d = document.createElement('div'); set(d, { display: 'flex', gap: '14px', alignItems: 'center', marginBottom: '22px' })
+  d.innerHTML = `<span style="width:52px;height:52px;border-radius:50%;flex:none;background:${who === 'Você' ? '#444' : '#ff6a2b'}"></span><span><b style="font:700 20px Manrope;color:#eee">${who}</b><br><span style="font:500 18px Manrope;color:#aaa">${t}</span></span>`; $('#Q_msgs').appendChild(d) })
+const FLIPS = [
+  '<div class="hand" style="left:40px;top:40px;font:700 44px Caveat">Checklist</div><div class="hand" style="left:46px;top:110px;font:600 36px/1.6 Caveat">☑ briefing<br>☑ wireframe<br>☑ design<br>☐ código<br>☐ testes</div>',
+  '<div class="hand" style="left:40px;top:40px;font:700 40px Caveat">rascunhos</div><div style="position:absolute;left:40px;top:110px;right:40px;display:grid;grid-template-columns:1fr 1fr;gap:16px"><i style="height:150px;border:2px solid #999"></i><i style="height:150px;border:2px solid #999"></i><i style="height:150px;border:2px solid #999"></i><i style="height:150px;border:2px solid #999"></i></div>',
+  '<div class="hand" style="left:40px;top:40px;font:700 40px Caveat">easing</div><svg style="position:absolute;left:40px;top:110px" width="420" height="460"><g fill="none" stroke-width="3"><rect x="2" y="2" width="180" height="130" stroke="#aaa"/><path d="M2 132 C 100 132, 150 60, 182 2" stroke="#ff6a2b"/><rect x="2" y="160" width="180" height="130" stroke="#aaa"/><path d="M2 290 C 40 200, 80 162, 182 160" stroke="#ff6a2b"/><rect x="2" y="318" width="180" height="130" stroke="#aaa"/><path d="M2 448 C 110 448, 70 318, 182 318" stroke="#ff6a2b"/></g><text x="210" y="70" style="font:700 34px Caveat">in</text><text x="210" y="230" style="font:700 34px Caveat">out</text><text x="210" y="390" style="font:700 34px Caveat">both</text></svg>']
+FLIPS.forEach(h => { const d = document.createElement('div'); set(d, { position: 'absolute', inset: 0, background: '#fbfaf6', borderRadius: '6px 14px 14px 6px', transformOrigin: '0 50%', boxShadow: '0 4px 14px #0002', overflow: 'hidden' }); d.innerHTML = `<div class="full pc">${h}</div>`; $('#W_flip').appendChild(d) })
+{ const c = document.createElement('canvas'); c.width = c.height = 256; const g = c.getContext('2d'), d = g.createImageData(256, 256)
+  for (let i = 0; i < d.data.length; i += 4) { const v = rnd(i * .37) * 255; d.data[i] = d.data[i + 1] = d.data[i + 2] = v; d.data[i + 3] = 255 }
+  g.putImageData(d, 0, 0); $('#grain').style.background = `url(${c.toDataURL()})` }
+
+// ---------- cenas: [id, primeiro quadro, último + 1, desenho(f, l)] ----------
+const SC = [
+  ['A', 0, 13, (f) => {
+    const ped = $('#A_ped'), soc = $('#A_soc')
+    show(ped, f <= 6); show(soc, f >= 8 && f !== 9); show($('#A_fire'), f === 7 || f === 9); show($('#A_circ'), f === 12)
+    ped.className = 'pic' + (f === 0 || f === 2 ? ' glitch-blue' : '')
+    if (f === 0) focus(ped, .74, .33, 3.2); if (f === 1) focus(ped, .77, .29, 5.6); if (f === 2) focus(ped, .5, .35, 1.6)
+    if (f === 3 || f === 4) focus(ped, .76, .3, lerp(2.9, 2.75, f - 3)); if (f === 5 || f === 6) focus(ped, .765, .285, lerp(7.4, 7.1, f - 5))
+    soc.className = 'pic' + (f >= 11 ? ' gray' : '')
+    if (f === 8) focus(soc, .55, .44, 3.6); if (f === 10 || f === 11) focus(soc, .58, .4, lerp(2.7, 2.6, f - 10)); if (f === 12) focus(soc, .58, .4, 2.5)
+    if (f === 7 || f === 9) $('#A_turb').setAttribute('seed', f === 7 ? 3 : 11)
+    const lb = $('#A_lbl'); show(lb, f >= 3 && f <= 11); lb.textContent = f < 5 ? 'Portfólio' : 'Portfólio THIERRY.'
+    for (const [id, x, y, a] of [['#A_c1', 330, 300, 3], ['#A_c2', 1440, 760, 9]]) { show($(id), f >= 5 && f <= 11); set($(id), { left: x + f * 4 + 'px', top: y + 'px' }); $(id).textContent = `x: ${Math.round(700 + rnd(f + a) * 900)}  y: ${Math.round(200 + rnd(f * 3 + a) * 600)}` }
+    const el = $('#A_ell'); show(el, f >= 5 && f <= 11); set(el, { width: '1100px', height: '520px', marginLeft: '-550px', marginTop: '-260px', transform: `rotate(${-8 + f}deg)` })
+    if (f === 12) $('#A_circ').style.webkitMaskImage = 'radial-gradient(circle 560px at 50% 50%, #0000 99%, #000 100%)'
+  }],
+  ['B', 13, 19, (f, l) => {
+    const sq = (l === 0 ? 34 : 13) * (VERT ? 1.9 : 1)
+    $('#B_t').innerHTML = `${l === 0 ? 'Port' : 'Portfólio'}<span style="display:inline-block;width:${sq}px;height:${sq}px;background:var(--s);margin:0 ${l === 0 ? 22 : 14}px;vertical-align:${l === 0 ? -8 : 1}px"></span>` +
+      (l === 1 ? '<span style="font-size:11px;vertical-align:super">2</span>' : l >= 2 ? '2026' : '')
+  }],
+  ['C', 19, 41, (f, l) => {
+    focus($('#C_bg'), .5, VERT ? .56 : .42, lerp(1.12, 1.2, l / 22) * (VERT ? 1.08 : 1))
+    show($('#C_l'), l >= 2); show($('#C_r'), l >= 2)
+    ;[...$('#C_st').children].forEach((el, i) => {
+      const [n, x, y, z, , ry] = WINS[i], k = l - i * .6
+      if (k < 0) { el.style.display = 'none'; return } el.style.display = 'block'
+      const p = E.o5(cl(k / 5)), swap = i >= 7 ? 0 : P(l, 13 + i * .6, 6) * (i % 2 ? 1 : -1)
+      el.style.transform = `translate3d(${x * (VERT ? .8 : 1) + swap * 520}px,${y * (VERT ? 2.1 : 1) - l * 4 + (1 - p) * 120}px,${lerp(-1800, z + l * 14, p)}px) rotateY(${ry + Math.sin(l * .35 + i) * 6}deg) rotateX(${Math.cos(l * .3 + i) * 5}deg)`
+      mosaic(el.firstChild, IM[n], k < 3 ? [24, 12, 6][Math.floor(k)] : 1)
+    })
+  }],
+  ['D', 41, 55, (f, l) => {
+    const R = l < 11 ? 128 : lerp(128, 56, (l - 10) / 3), rot = l * .32, kids = [...$('#D_r').children]
+    for (let i = 0; i < 6; i++) { const b = kids[i * 2], lb = kids[i * 2 + 1], a = rot + i * Math.PI / 3, x = 960 + Math.cos(a) * R, y = 540 + Math.sin(a) * R
+      set(b, { left: x + 'px', top: y + 'px', transform: `scale(${l > 11 ? .8 : 1})` }); b.firstChild.style.opacity = l >= 1 + i * 1.6 ? 1 : 0
+      set(lb, { left: x + (Math.cos(a) > 0 ? 50 : -150) + 'px', top: y - 70 + 'px', opacity: l < 11 ? 1 : 0 }); lb.textContent = `x: ${Math.round(x * 1.3)}  y: ${Math.round(y * .7)}` }
+  }],
+  ['E', 55, 68, (f, l) => {
+    const g = $('#E_glow'); show(g, l >= 1 && l <= 8); g.style.transform = `scale(${[0, .55, .8, .95, 1.02, 1.05, 1.07, 1.08, 1.09][Math.min(8, l)]}) rotate(${l * 3}deg)`
+    $('#E_top').textContent = l < 2 ? '' : typed('THIERRY.', (l - 1) / 4)
+    const sc = $('#E_sc'), tx = sc.querySelector('text'); show(sc, l >= 2 && l <= 9); tx.style.strokeDasharray = 2400; tx.style.strokeDashoffset = 2400 * (1 - cl((l - 2) / 4)); tx.style.fill = l >= 6 ? '#fff' : 'transparent'
+    ;[...$('#E_st').children].forEach((el, i) => {
+      if (l === 0) { show(el, i < 3); el.style.transform = `translate(${(i - 1) * 40}px,0) rotate(${(i - 1) * 18 - 10}deg) scale(.45)`; return }
+      const k = i - 2
+      if (l <= 8) { show(el, i < 5); const p = E.o5(cl(l / 3)); el.style.transform = `translate(${k * 300 * p}px,${Math.abs(k) * 40 * p}px) rotateZ(${lerp(-20, k * 10 - 14, p)}deg) rotateY(${-k * 8}deg) scale(${lerp(.5, 1, p)})` }
+      else { show(el, true); const s = (l - 8) / 5, x = (i - 3) * 520 - s * 1300 + (i >= 5 ? 1300 * (1 - E.o5(cl(s * 1.6))) : 0)
+        el.style.transform = `translate(${x}px,${(i % 2) * 60 - 30}px) rotateZ(${-20 + i * 2}deg) rotateY(12deg) scale(.95)` }
+    })
+  }],
+  ['F', 68, 92, (f, l) => {
+    const ven = $('#F_ven'), tie = $('#F_tie'), ari = $('#F_ari'), eye = $('#F_eye')
+    show(ven, f <= 74); show(tie, f >= 75 && f <= 82); show(ari, f >= 83 && f <= 87); show(eye, f >= 88)
+    if (f <= 71) focus(ven, .2, .27, lerp(4.2, 4.0, (f - 68) / 3))
+    if (f === 72) VERT ? focus(ven, .36, .22, 2.3) : focus(ven, .45, .3, 1.8)
+    if (f === 73 || f === 74) focus(ven, .55, .24, lerp(5.4, 5.2, f - 73))
+    tie.className = 'pic' + (f === 75 ? ' glitch-blue' : f === 78 ? ' glitch-pink' : f >= 81 ? ' tint-blue' : '')
+    if (f === 75) { const [x, y] = focus(tie, .5, .45, 2.4); tie.style.transform = `translate(${x + parseFloat(tie.style.width)}px,${y}px) scaleX(-1)` }
+    if (f >= 76 && f <= 80) focus(tie, .33, .31, lerp(4.2, 4.8, (f - 76) / 4)); if (f >= 81) focus(tie, .6, .63, 3.6)
+    if (f >= 83 && f <= 87) focus(ari, .27, .47, lerp(2.5, 2.7, (f - 83) / 4))
+    const sel = $('#F_sel'), sq = $('#F_sq'), on = f >= 88
+    show(sel, on); show(sq, on); show($('#F_p1'), f >= 89); show($('#F_p2'), f >= 89)
+    if (on) { const k = f - 88
+      eyeMosaic(eye, [.5, .36, .24, .14][k], k)
+      const sz = [520, 300, 200, 150][k]
+      set(sel, { width: sz + 'px', height: sz * .8 + 'px', marginLeft: -sz / 2 + 'px', marginTop: -sz * .4 + 'px', transform: `rotate(${[16, 6, 2, 0][k]}deg)` })
+      const ps = [0, 380, 300, 240][k]; set($('#F_p1'), { transform: `translate(${960 - ps - 30}px,470px)` }); set($('#F_p2'), { transform: `translate(${960 + ps - 10}px,470px)` })
+      sq.style.transform = `scale(${[.6, .9, 1.1, 1][k]})` }
+  }],
+  ['G', 92, 110, (f, l) => {
+    const c = $('#G_c'), sqOnly = l === 0 || l === 17
+    const w = sqOnly ? 64 : l === 1 ? 300 : 560, h = sqOnly ? 64 : l < 5 ? 84 : 134
+    set(c, { width: w + 'px', height: h + 'px', marginLeft: -w / 2 + 'px', marginTop: -h / 2 + 'px', background: sqOnly ? '#ff6a2b' : '#f3f0ea' })
+    show($('#G_ck'), !sqOnly); show($('#G_q'), !sqOnly); show($('#G_ar'), !sqOnly && l >= 6); show($('#G_dim'), l === 16)
+    const txt = 'Precisa de um\ndesenvolvedor?', p = [0, 1, 5, 8, 13, 16, 19, 23, 28][Math.min(8, l)] / 28
+    $('#G_q').innerHTML = typed(txt, p).replace('\n', '<br>') + car(l < 9 || l % 2 === 0)
+    document.querySelectorAll('#G .pill').forEach((el, i) => { el.style.display = l >= 1 && l < 17 ? 'flex' : 'none'; el.style.transform = `translateY(${(i < 2 ? -1 : 1) * (h - 84) / 2}px)` })
+    $('#G_pd').style.left = lerp(890, 1022, l / 17) + 'px'
+  }],
+  ['H', 110, 115, (f, l) => {
+    set($('#H_sq'), { transform: `rotate(${[0, 0, 45, 0, 0][l]}deg) scale(${[1, .9, .8, .8, .75][l]})`, background: l === 3 ? 'transparent' : '#ff6a2b', border: l >= 3 ? '5px solid #ff6a2b' : 'none' })
+    set($('#H_p1'), { transform: `translate(${[870, 862, 855, 857, 862][l]}px, 474px)` }); set($('#H_p2'), { transform: `translate(${[1015, 1022, 1030, 1028, 1022][l]}px, 474px)` })
+    ;[...$('#H_b').children].forEach((b, i) => { const r = 40 + rnd(i) * 130; set(b, { width: r + 'px', height: r + 'px', left: 100 + rnd(i + 3) * (W - 220) + 'px', top: 80 + rnd(i + 7) * (H - 180) - l * (6 + rnd(i) * 10) + 'px' }) })
+    show($('#H_sm'), l >= 3); $('#H_sm').style.transform = `scaleX(${l === 3 ? .6 : 1})`
+  }],
+  ['I', 115, 127, (f, l) => {
+    const cols = ['#fff4ec', '#ffe0cc', '#ffc4a2', '#ffa475', '#ff8a52', '#ff6a2b', '#ff7d40', '#ff9a66', '#ffb48a', '#ff8a52', '#ff6a2b', '#e85a1f']
+    ;[...$('#I_t').children].forEach((el, k) => { const s = 200 * Math.pow(1.42, k) * Math.pow(1.05, l)
+      set(el, { width: s + 'px', height: s + 'px', marginLeft: -s / 2 + 'px', marginTop: -s / 2 + 'px', background: cols[k], zIndex: 20 - k, transform: `rotate(${45 + k * 6 + l * 2.5}deg)` }) })
+    const sym = $('#I_sym'); show(sym, l >= 1); sym.style.transform = `rotate(${[0, -50, -20, -6, 0, 4, 8, 12, 16, 20, 24, 28][l]}deg) scale(${[0, .6, .9, 1, 1, 1, .94, .96, 1, 1, 1, 1][l]})`
+    if (l >= 3) cursor([0, 0, 0, 1080, 1100, 1060, 1010, 990, 1000, 1010, 1000, 990][l], [0, 0, 0, 1080, 860, 700, 610, 590, 600, 620, 610, 600][l], l === 6 || l === 9 ? 1 : 0)
+  }],
+  ['J', 127, 142, (f, l) => {
+    set($('#J_bust'), { top: (l === 0 ? 880 : lerp(300, 280, l / 14)) + 'px', transform: 'translateX(-50%)' })
+    show($('#J_halo'), l >= 3); $('#J_halo').style.transform = `scale(${lerp(.85, 1.08, (l - 3) / 11)})`
+    ;[...$('#J_cards').children].forEach((el, i) => { const [, x, y, r, w] = JC[i]; show(el, l >= 1)
+      el.style.transform = `translate(${960 + x - w / 2}px,${430 + y - w * .35 + (l < 3 ? 40 : 0)}px) rotate(${r}deg) scale(${l < 2 ? .9 : 1})` })
+    const card = $('#J_card'), w = l === 0 ? 60 : l <= 2 ? 360 : 520
+    set(card, { width: w + 'px', marginLeft: -w / 2 + 'px', marginTop: '-46px', top: (l === 0 ? 320 : 500) + 'px', height: l === 0 ? '60px' : '92px', background: l === 0 ? '#ff6a2b' : '#f3f0ea', transform: `scale(${l === 0 ? 1 : 1.6})` }); show($('#J_blk'), l === 14)
+    $('#J_ck').style.visibility = l >= 1 ? 'visible' : 'hidden'; $('#J_ck').firstChild.style.visibility = l >= 4 ? 'visible' : 'hidden'
+    $('#J_t').textContent = l < 3 ? '' : typed('Você encontrou um.', (l - 2) / 2)
+    if (l <= 12) cursor([1000, 990, 960, 900, 860, 820, 800, 790, 780, 760, 740, 900, 1000][l], [330, 480, 480, 520, 540, 560, 580, 600, 620, 640, 660, 900, 1000][l], l === 3 ? 1 : 0)
+    const px = $('#J_px'); show(px, l >= 6 && l <= 11)
+    if (l >= 6 && l <= 11) { const g = px.getContext('2d'); g.clearRect(0, 0, 1e4, 1e4); for (let i = 0; i < 90; i++) { const a = rnd(i + l * 7) * Math.PI * 2, r = 220 + rnd(i * 3) * 160, s = 6 + rnd(i + 9) * 18
+      g.fillStyle = rnd(i + 2) < .5 ? '#ff6a2b' : '#ffb48a'; g.fillRect(760 + Math.cos(a) * r * .6 - (l - 6) * 30, 500 + Math.sin(a) * r, s, s) } }
+    show($('#J_wipe'), false)
+  }],
+  ['L', 142, 162, (f, l) => {
+    show($('#L_lime'), l <= 5)
+    const r1 = $('#L_r1'), r2 = $('#L_r2'); r1.style.zIndex = r2.style.zIndex = 5
+    r1.style.transform = `translate(${-300 - l * 34}px,${l <= 5 ? (l < 3 ? -170 : -170 + (l - 2) * 57) : 0}px)`
+    r2.style.transform = `translate(${-2400 + l * 34}px,${l <= 5 ? (l < 3 ? 170 : 170 - (l - 2) * 57) : 0}px)`
+    if (VERT) { $('#L_r0').style.transform = `translate(${-900 + l * 30}px,${l <= 5 ? (l < 3 ? -400 : -400 + (l - 2) * 134) : 0}px)`; $('#L_r3').style.transform = `translate(${-1500 - l * 30}px,${l <= 5 ? (l < 3 ? 400 : 400 - (l - 2) * 134) : 0}px)`; $('#L_r0').style.zIndex = $('#L_r3').style.zIndex = 5 }
+    const n = l <= 5 ? Math.max(0, l - 2) : Math.min(7, 3 + (l - 6) * 2), nm = $('#L_n')
+    nm.innerHTML = 'THIERRY'.slice(0, n) + (n >= 7 ? '<span class="dot"></span>' : ''); nm.style.zIndex = 6; nm.style.textShadow = l <= 5 ? '0 6px 0 #c94511' : 'none'
+    const px = $('#L_px'); show(px, l >= 15); px.style.zIndex = 7; if (l >= 15) pix(px, [.2, .45, .7, .9, 1.01][l - 15], ['#ff6a2b', '#f3f0ea', '#0d0d0d', '#ff6a2b'], 54, 3)
+  }],
+  ['M', 162, 189, (f, l) => {
+    focus($('#M_bg'), .5, .55, lerp(1.25, 1.42, l / 26))
+    const px = $('#M_px'); show(px, l <= 5); if (l <= 5) pix(px, [.8, .55, .36, .2, .08, 0][l], ['#ff6a2b', '#f3f0ea', '#0d0d0d', '#ff6a2b'], 54, 3, true)
+    const rb = $('#M_rib'); show(rb, l >= 14); if (l >= 14) ribbon(rb, 960, 560, 600, VERT ? 640 : 330, 2.2, cl((l - 13) / 6), l * .45, 78, '#ff6a2b', '#ffb48a')
+    ;[...$('#M_ui').children].forEach((d, i) => { show(d, l === 26); set(d, { left: 200 + rnd(i) * 1300 + 'px', top: 100 + rnd(i + 4) * 700 + 'px', width: 120 + rnd(i + 8) * 300 + 'px', height: 60 + rnd(i + 2) * 200 + 'px' }) })
+  }],
+  ['N', 189, 220, (f, l) => {
+    const av = $('#N_av'), bar = $('#N_bar'), lv = $('#N_lv'), n = $('#N_n'), typ = $('#N_ty'), avImg = av.firstChild, B1 = $('#N_b1'), B2 = $('#N_b2'), bt = $('#N_bt')
+    const face = (D) => { if (FOTO) { set(avImg, { width: '100%', height: '100%', left: 0, top: 0, objectFit: 'cover' }); return } const s = D / 380; set(avImg, { width: 532 * s + 'px', left: D / 2 - 210 * s - 8 + 'px', top: D / 2 - 190 * s - 8 + 'px' }) }
+    lv.style.zIndex = 0; $('#N_bg').style.zIndex = 1; $('#N_sw').style.zIndex = 1; for (const el of [bar, av, n, typ, $('#N_px')]) el.style.zIndex = 3
+    if (f <= 199) {
+      $('#N_bg').style.clipPath = $('#N_sw').style.clipPath = 'none'
+      show(bar, false); show(lv, false); show(av, f >= 190); show(typ, false); show($('#N_px'), false)
+      const k = Math.max(0, Math.min(9, f - 190)), D = 470
+      const coin = [.15, .45, 1, 1, 1, 1, 1, 1, 1, .92][k], x = [860, 900, 930, 930, 930, 930, 930, 930, 930, 980][k], y = [1100, 820, 560, 540, 540, 540, 540, 540, 540, 540][k]
+      set(av, { width: D + 'px', height: D + 'px', left: x - D / 2 + 'px', top: y - D / 2 + 'px', transform: `scaleX(${coin}) rotate(${k < 2 ? -20 : 0}deg)`, borderWidth: '8px', opacity: 1 }); face(D)
+      show(n, f >= 194 && f <= 198); set(n, { left: x + D * .3 + 'px', top: y - D * .5 + 'px', width: '80px', height: '80px', fontSize: '38px' })
+      B1.style.transform = 'rotate(-12deg)'; B2.style.transform = 'rotate(10deg)'
+    } else {
+      const k = f - 200, zo = f >= 205 ? E.o3(P(f, 205, 10)) : 0, sc = lerp(1.25, .9, zo)
+      show(bar, true); show(av, true); show(n, false)
+      const bw = 1040 * sc, bh = 210 * sc, cy = 540 + zo * 10
+      set(bar, { width: bw + 'px', height: bh + 'px', marginLeft: -bw / 2 + 'px', marginTop: -bh / 2 + 'px', top: cy + 'px' })
+      set(bt, { fontSize: 46 * sc + 'px', left: 116 * sc + 'px', top: 44 * sc + 'px' })
+      const D = 76 * sc; set(av, { width: D + 'px', height: D + 'px', left: 960 - bw / 2 + 22 * sc + 'px', top: cy - bh / 2 + 30 * sc + 'px', transform: 'none', borderWidth: '3px' }); face(D)
+      bt.innerHTML = typed('fazendo o seu site', cl(k / 6)) + car(k % 2 === 0)
+      show(typ, true); typ.style.top = cy + bh / 2 + 34 + 'px'; typ.textContent = `${'•••'.slice(0, 1 + k % 3).padEnd(3)}  Thierry está digitando`
+      show(lv, f >= 205)
+      if (f >= 205) focus(lv, .55, .4, lerp(2.2, 1.6, zo))
+      for (const id of ['#N_bg', '#N_sw']) $(id).style.clipPath = VERT ? `inset(${zo * 560}px ${zo * 90}px round ${zo * 46}px)` : `inset(${zo * 150}px ${zo * 190}px round ${zo * 46}px)`
+      B1.style.transform = `rotate(-12deg) scale(${lerp(1, .75, zo)}) translate(${zo * 140}px,${zo * 120}px)`; B2.style.transform = `rotate(10deg) scale(${lerp(1, .75, zo)}) translate(${-zo * 160}px,${-zo * 120}px)`
+      const px = $('#N_px'); show(px, f >= 216); const q = f >= 216 ? (f - 215) / 4 : 0
+      for (const el of [bar, av, typ]) el.style.opacity = 1 - q
+      if (f >= 216) { const g = px.getContext('2d'); g.clearRect(0, 0, 1e4, 1e4)
+        for (let i = 0; i < 1400; i++) { const x0 = 960 - bw / 2 + rnd(i) * bw, y0 = cy - bh / 2 + rnd(i + 5) * bh, d = q * (200 + rnd(i + 9) * 900)
+          g.fillStyle = rnd(i + 3) < .6 ? '#fff' : '#ffb48a'; g.fillRect(x0 + d, y0 - d * .5 * rnd(i + 11), 6, 6) } }
+    }
+  }],
+  ['Q', 220, 237, (f, l) => {
+    const ph = $('#Q_ph'), card = $('#Q_card')
+    show($('#Q_phw'), f <= 228); show($('#Q_cdw'), f >= 229)
+    $('#Q_pl').style.transform = `rotate(${l * .4}deg)`
+    if (f <= 228) { ph.style.transform = `translate(${lerp(-80, 0, E.o3(l / 8))}px,${lerp(380, 80, E.o3(l / 8))}px) rotateX(${lerp(40, 22, l / 8)}deg) rotateZ(${lerp(-18, -8, l / 8)}deg)`
+      ;[...$('#Q_msgs').children].forEach((m, i) => { m.style.opacity = l >= 2 + i * 1.6 ? 1 : 0 }) }
+    const g = $('#Q_pt').getContext('2d'); g.clearRect(0, 0, 1e4, 1e4); g.fillStyle = '#fff'; g.globalAlpha = .7
+    if (f <= 224) for (let i = 0; i < 500; i++) { const q = cl((l + rnd(i) * 3) / 6); g.fillRect(lerp(400 + rnd(i + 1) * 500, 960, q), lerp(120 + rnd(i + 2) * 300, 520, q), 4, 4) }
+    g.globalAlpha = 1
+    if (f >= 229) { const k = f - 229; card.style.transform = `translateY(${[60, 10, 0, 0, 0, 0, 0, 60][k]}px) rotateX(${[18, 8, 4, 2, 0, 0, 0, -10][k]}deg) rotateZ(${[-4, -2, 0, 0, 0, 0, 0, 6][k]}deg) scale(${[.92, .98, 1, 1, 1, 1, 1, 1.25][k] * 1.2})`
+      $('#Q_btn').style.filter = `brightness(${k === 5 ? .85 : 1})`
+      if (k <= 6) cursor([1180, 1100, 1040, 1000, 980, 975, 990][k], [760, 720, 700, 690, 680, 682, 700][k], k === 5 ? 1 : 0) }
+  }],
+  ['S', 237, 250, (f, l) => {
+    const shrink = l >= 10 ? (l - 9) / 3 : 0, w = lerp(1100, 560, shrink), h = lerp(620, 140, shrink)
+    set($('#S_card'), { width: w + 'px', height: h + 'px', marginLeft: -w / 2 + 'px', marginTop: -h / 2 + 'px', transform: `rotate(${l < 1 ? -8 : 0}deg) scale(${l < 1 ? 1.2 : 1})`, borderRadius: lerp(24, 70, shrink) + 'px' })
+    const R = VERT ? 640 : 470, d = [0, 640, 620, 600, 590, 580, 560, 540, 500, 420, 320, 200, 110][l] * (VERT ? .62 : 1), gap = 2 * (d + R)
+    for (const [id, s] of [['#S_c1', -1], ['#S_c2', 1]]) { show($(id), l >= 1); set($(id), { width: R * 2 + 'px', height: R * 2 + 'px', left: (VERT ? 960 : 960 + s * gap / 2) - R + 'px', top: (VERT ? 540 + s * gap / 2 : 540) - R + 'px' }) }
+  }],
+  ['U', 250, 276, (f, l) => {
+    const box = $('#U_img'), hair = $('#U_hair'), card = $('#U_card')
+    show(box, f <= 255); show($('#U_circ'), f <= 253); show($('#U_cor'), f >= 251 && f <= 255); show($('#U_dot'), f >= 254 && f <= 255)
+    const bx = f <= 254 ? -OX : f === 255 ? 425 : 520, by = f <= 254 ? -OY : f === 255 ? (VERT ? -110 : 190) : 445
+    set(box, { left: bx + 'px', top: by + 'px', width: (f <= 254 ? W : f === 255 ? 1070 : 300) + 'px', height: (f <= 254 ? H : f === 255 ? (VERT ? 1300 : 700) : 190) + 'px', zIndex: 3 })
+    if (VERT) { hair.style.width = '12000px'; hair.style.transform = `translate(${-8280 - bx + (f - 250) * 8}px,${-5100 - by}px)` } else { hair.style.width = '9000px'; hair.style.transform = `translate(${-6000 - bx + (f - 250) * 8}px,${-3300 - by}px)` }
+    const R = [460, 120, 40, 8, 0, 0][Math.min(5, f - 250)]; set($('#U_circ'), { width: R * 2 + 'px', height: R * 2 + 'px', marginLeft: -R + 'px', marginTop: -R + 'px', zIndex: 4 })
+    const cs = [0, 150, 110, 90, 80, 80][Math.min(5, f - 250)]; set($('#U_cor'), { width: cs + 'px', height: cs + 'px', marginLeft: -cs / 2 + 'px', marginTop: -cs / 2 + 'px', zIndex: 4 }); $('#U_dot').style.zIndex = 4
+    const pp = f <= 255 ? [560, 300, 240, 210, 200, 190][f - 250] : f === 256 ? 330 : f === 257 ? 420 : (VERT ? 615 : 680)
+    for (const [id, s] of [['#U_p1', -1], ['#U_p2', 1]]) { show($(id), f <= 271); set($(id), { transform: `translate(${960 + s * pp - 22}px,485px)`, zIndex: 4 }) }
+    show(card, f >= 256 && f <= 272)
+    if (f >= 256) { const k = f - 256, w = [120, 380, 760, 760][Math.min(3, k)]; set(card, { width: w + 'px', marginLeft: -w / 2 + 'px', marginTop: '-95px', left: (k < 1 ? 1060 : 960) + 'px', zIndex: 2, transform: 'scale(1.5)' })
+      $('#U_tx').innerHTML = typed('Bora tirar\ndo papel.', [0, 0, .15, .35, .5, .62, .8, 1][Math.min(7, k)]).replace('\n', '<br>') + car(k % 2 === 0 || k < 7)
+      $('#U_ul').style.width = (k >= 8 ? 220 * cl((k - 7) / 2) : 0) + 'px' }
+    const k = f - 270, shapes = k < 0 ? [] : k === 0 ? [[1180, 500, 140, 50]] : k === 1 ? [[700, 0, 60, 1080], [1550, 500, 370, 60], [870, 420, 160, 240]] : k === 2 ? [[0, 0, 1920, 520], [0, 520, 1200, 330], [1320, 520, 600, 560]] : [[0, 0, 1920, 1080]]
+    const sx = W / 1920, sy = H / 1080; $('#U_w').innerHTML = shapes.map(([x, y, w, h]) => `<div style="position:absolute;left:${x * sx}px;top:${y * sy}px;width:${w * sx}px;height:${h * sy}px;background:#ff6a2b"></div>`).join('')
+    $('#U_w').style.zIndex = 10
+  }],
+  ['W', 276, 366, (f, l) => {
+    const cam = $('#W_cam'), spread = $('#W_spread'), desk = $('#W_desk'), foot = $('#W_foot'), g = $('#W_sw').getContext('2d'); g.clearRect(0, 0, 1e4, 1e4)
+    if (f <= 311) {
+      show(desk, true); show(spread, false); show(foot, false); if (VERT) show($('#W_ex'), true)
+      const z = f <= 303 ? lerp(.78, 1.0, E.io((f - 276) / 27)) : lerp(1.0, 1.55, E.io((f - 303) / 8)), fx = 1000, fy = 640
+      cam.style.transform = `translate(${960 - fx * z}px,${540 - fy * z}px) scale(${z})`
+      const cover = $('#W_cover'), op = f >= 303 ? E.io(cl((f - 303) / 3)) : 0
+      cover.style.transform = `perspective(2000px) rotateY(${-op * 175}deg)`; show(cover, op < .99)
+      ;[...$('#W_flip').children].forEach((pg, i) => { const q = cl((f - 306 - i * 1.6) / 1.6); show(pg, f >= 305 && q < .99); pg.style.zIndex = 10 - i; pg.style.transform = `perspective(2000px) rotateY(${-q * 175}deg)`; pg.firstChild.style.visibility = q > .5 ? 'hidden' : 'visible' })
+      if (f <= 278) { const k = (f - 276) / 2.2, edge = lerp(1500, -300, k) * W / 1920; g.fillStyle = '#ff6a2b'; g.beginPath(); g.moveTo(0, 0); g.lineTo(edge, 0); g.bezierCurveTo(edge - 400, H * .46, edge, H * .65, edge - 300, H); g.lineTo(0, H); g.fill()
+        for (let y = 0; y < H; y += 18) for (let x = 0; x < W; x += 18) { const d = x - (edge - 200 + Math.sin(y / 300) * 120); if (d > 0 && d < 200) { g.beginPath(); g.arc(x, y, 7 * (1 - d / 200), 0, 7); g.fill() } } }
+      if (f >= 305) ribbon($('#W_sw'), W / 2, H / 2 + 20, 860 * W / 1920, 420 * (VERT ? 2 : 1), 1.3, cl((f - 304) / 4), f * .4, 60, '#ff6a2b', '#c94511')
+    } else {
+      show(desk, false); show(spread, true); show(foot, true); if (VERT) show($('#W_ex'), false)
+      const pan = f >= 327 ? E.io(cl((f - 327) / 17)) : 0, z = VERT ? lerp(1.08, 1.15, pan) : lerp(1.02, .78, pan)
+      cam.style.transform = VERT ? `translate(${960 - 960 * z}px,${540 - lerp(1040, 1780, pan) * z}px) scale(${z})` : `translate(${960 - 960 * z}px,${lerp(540 - 540 * z, -60, pan)}px) scale(${z})`
+      show($('#Y_chk'), f <= 313); $('#Y_chk').style.transformOrigin = '100% 50%'; $('#Y_chk').style.transform = f === 313 ? 'perspective(2000px) rotateY(-70deg)' : 'none'
+      const ln = (id, a, d) => { const el = $(id); el.style.display = 'inline-block'; el.style.clipPath = `inset(-30% ${(1 - cl((f - a) / d)) * 100}% -30% 0)` }
+      ln('#Y_q1', 312, 1); ln('#Y_q2', 312, 1); ln('#Y_q3', 312, 1); ln('#Y_l1', 312, 1.5); ln('#Y_l1b', 313, 2); ln('#Y_l2', 315, 3)
+      const dash = (id, L, a, d) => { const el = $(id); el.style.strokeDasharray = L; el.style.strokeDashoffset = L * (1 - cl((f - a) / d)) }
+      dash('#Y_sigu', 240, 313, 2); dash('#Y_ul', 1300, 318, 2); dash('#Y_arr', 300, 320, 3); dash('#Z_circ', 1100, 349, 4)
+      if (f <= 316) ribbon($('#W_sw'), W / 2, H / 2 + 60, 1000 * W / 1920, 380 * (VERT ? 2 : 1), .9, 1, f * .5 + 2, 60, '#ff6a2b', '#c94511')
+      if (f >= 348 && f <= 358) { const k = (f - 348) / 10, a0 = lerp(Math.PI * .9, Math.PI * 2.1, k); g.strokeStyle = '#ff6a2b'; g.lineWidth = 34; g.lineCap = 'round'; g.beginPath(); g.arc(W / 2, H + 20, 1250 * W / 1920, a0, a0 + .7); g.stroke() }
+    }
+  }],
+]
+window.FPS = FPS; window.DURATION = TOTAL / FPS
+window.SCENE_TIMES = SC.map(s => [s[0], s[1] / FPS, s[2] / FPS])
+window.setTime = async (t) => {
+  const f = Math.min(TOTAL - 1, Math.round(t * FPS))
+  cur.style.display = 'none'
+  let act
+  for (const s of SC) { const on = f >= s[1] && f < s[2]; document.getElementById(s[0]).style.display = on ? 'block' : 'none'; if (on) act = s }
+  if (!act) return
+  act[3](f, f - act[1])
+  $('#grain').style.transform = `translate(${Math.floor(rnd(f) * 256)}px,${Math.floor(rnd(f + 7) * 256)}px)`
+  if (act[0] === 'S') { const v = $('#S_v'), want = (f - 237) / FPS + 1; if (Math.abs(v.currentTime - want) > .001) await new Promise(r => { v.onseeked = r; v.currentTime = want }) }
+}
+window.ready = Promise.all([document.fonts.ready, ...[...document.images, ...Object.values(IM), BRONZ].map(i => i.decode().catch(() => {})),
+  new Promise(r => { const v = $('#S_v'); v.readyState >= 2 ? r() : v.addEventListener('loadeddata', r, { once: true }) })])
+</script>
+</body>
+</html>
